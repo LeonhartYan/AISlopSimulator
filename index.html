@@ -1381,6 +1381,227 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
 /* 挑牌的时候不显示 Plan 按钮（它是两行的，会把面板撑出滚动条）；翻牌前、选完以后、招聘页里都能升 */
 #dramaBody.picking #btnPlan{display:none}
 
+/* ===== lite.css ===== */
+/* ============================================================================
+   简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
+
+   一次只看一样：
+     机器页   3D 机器铺满整个窗口，直接点机器操作。机器上没有的按钮（发到哪个平台、买量、AI 声明、叫停、解锁）在底下一小条里。
+     界面页   平台（手机 mockup）/ 招聘 / 运营，三选一，居中一列。
+   顶上只留：Token、指标和目标、账期、警示灯、（有了才出现的）监管条。
+   不出现：通知条、通知页、结算小票、监控小窗、提示条、车间 / 行情 / 作品 / 评论页签、平台规则、各处的说明小字。
+   通知和提示走弹幕；平台页里另有推送和消息列表（mods/feed.js）。
+   ============================================================================ */
+body.lite .game{display:block;position:relative;height:100%;padding:0;gap:0}
+body.lite .mid{display:contents}
+body.lite .notebar,body.lite .ticker,body.lite #extra,body.lite .toast-anchor,body.lite .pip,body.lite .mini,body.lite #pnNews,body.lite #btnNews{display:none!important}
+
+/* ---------- 舞台：整个窗口 ---------- */
+body.lite .stage{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;display:block}
+body.lite .stage-inner{position:absolute;inset:0}
+body.lite .game:not([data-view="work"]) .stage{visibility:visible;pointer-events:none}
+body.lite .game:not([data-view="work"]) #cv,
+body.lite .game:not([data-view="work"]) .danmaku,
+body.lite .game:not([data-view="work"]) .combo,
+body.lite .game:not([data-view="work"]) .banner,
+body.lite .game:not([data-view="work"]) .camctl,
+body.lite .game:not([data-view="work"]) .stations,
+body.lite .game:not([data-view="work"]) .ctl,
+body.lite .game:not([data-view="work"]) #hot{visibility:hidden;pointer-events:none}
+body.lite .camctl{right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));flex-direction:column}
+body.lite .camctl button:not(.camctl-r){display:none}
+body.lite #hot{position:absolute;inset:0;pointer-events:none;z-index:1}
+body.lite #hot i{position:absolute;display:block;pointer-events:none}
+body.lite .banner{top:calc(var(--hud-h) + 62px);bottom:auto}
+body.lite .combo{bottom:46%}
+body.lite .danmaku{inset:calc(var(--hud-h) + 28px) 0 auto 0;height:25%}
+body.lite .danmaku.full{top:calc(var(--hud-h) + 28px)!important;bottom:140px!important}
+/* 走弹幕的通知和提示：一块贴纸，和观众的评论分得开 */
+body.lite .dm.sys{font-family:var(--f-d);font-size:19px;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:10px;padding:0 12px;text-shadow:none;line-height:calc(var(--dm-lh) - 7px);box-shadow:3px 3px 0 rgba(26,20,32,.55);z-index:2}
+body.lite .dm.sys.bad{background:var(--red);color:#fff}
+body.lite .dm.sys.hot{background:var(--pink);color:#fff}
+body.lite .dm.sys.good{background:#7dffb3}
+body.lite .slam-s,body.lite .floater.sm{display:none}
+
+/* ---------- 顶栏：浮在最上面 ---------- */
+body.lite{--hud-h:54px}
+body.lite .top{position:absolute;left:0;right:0;top:0;z-index:30;display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top,0px)) 12px 0;pointer-events:none}
+body.lite .top>*{pointer-events:auto}
+body.lite .logo{font-size:20px;margin:9px 4px 0 2px}
+body.lite .plates{display:flex;flex:1;gap:7px;align-items:flex-start;min-width:0}
+body.lite .plate{flex:none;min-height:0;height:42px;padding:2px 10px 3px;border-radius:12px;box-shadow:0 3px 0 var(--ink);justify-content:center}
+body.lite .plate .pk{font-size:10px;letter-spacing:.06em;line-height:1.2}
+body.lite .plate .pk em,body.lite .rate>span:first-child,body.lite .rate>i{display:none}
+body.lite .plate.tok{order:0;min-width:86px}
+body.lite .plate.tok b{font-size:22px;line-height:1.05}
+body.lite .rate{display:none} body.lite .rate.warn{display:block;margin-top:1px} body.lite .rate .mbar{height:4px;margin:0}
+body.lite .plate.per{order:1;min-width:74px} body.lite .plate.per b{font-size:17px;line-height:1.05} body.lite .plate.per .mbar{height:5px;margin-top:1px}
+/* 账号：只留平台图标和三个警示灯 */
+body.lite .plate.acct{order:2;flex-direction:row;align-items:center;gap:6px;padding:2px 9px}
+body.lite .plate.acct .pk{display:flex;align-items:center;font-size:0;overflow:visible}
+body.lite .plate.acct .pk>span,body.lite .plate.acct .pk>em,body.lite #vHp,body.lite #freq,body.lite #freqTxt,body.lite #acct3{display:none!important}
+body.lite .plate.acct #acctIco{position:static;width:24px;height:24px;border-width:2px;border-radius:7px;box-shadow:none;margin:0}
+body.lite .acct-row{display:flex;align-items:center;gap:0}
+body.lite .pips{display:flex;gap:4px} body.lite .pips[hidden]{display:none} body.lite .pips i{width:12px;height:12px;border-width:2px}
+body.lite .plate.regp{order:3;min-width:74px} body.lite .plate.regp b{display:none} body.lite .plate.regp .mbar{height:7px;margin-top:3px}
+body.lite .plate.regp.nil{display:none}
+body.lite .plates::after{content:"";flex:1;order:9}
+/* 工具：三个小方钮 */
+body.lite .top>.mu-mini{display:none}
+body.lite .tools{order:10;display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;margin-top:3px;flex:none}
+body.lite #btnMotion{display:none}
+body.lite .tools button{width:38px;height:36px;padding:0;font-size:0;gap:0;justify-content:center;border-width:3px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+body.lite .tools button::before{margin:0}
+body.lite .tools button>span{display:none}
+body.lite .tools #musicBtn{display:inline-flex}
+body.lite .tools button::after{font-family:var(--f-d);font-size:16px;line-height:1;color:var(--ink)}
+body.lite #btnSound::after{content:"声"} body.lite #btnSound[aria-pressed="false"]::after{content:"静";color:var(--muted)}
+body.lite #btnPause::after{content:"停"} body.lite #musicBtn::after{content:"歌"}
+body.lite .tools button::before{display:none}
+
+/* ---------- 指标牌：顶上正中 ---------- */
+body.lite .price{position:absolute;left:50%;top:max(7px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:31;min-width:0;width:min(330px,38vw);padding:3px 12px 6px;border-radius:14px;border-width:3px;outline-width:3px;box-shadow:0 4px 0 rgba(26,20,32,.35)}
+body.lite .price.hot{animation:none} body.lite .price.beat{animation:none}
+body.lite .price-row{gap:7px;justify-content:center}
+body.lite .price-k{font-size:14px}
+body.lite .price b#vIdx{font-size:30px}
+body.lite .price-goal{margin-left:0;font-family:var(--f-d);font-size:15px;color:#fff}
+body.lite .price-goal::before{content:"/ "}
+body.lite .pbar{height:8px;margin-top:2px}
+body.lite .ctr-tab{display:none}
+body.lite .rumor{margin-top:3px;font-size:10.5px} body.lite .rumor.nil{display:none} body.lite .rumor b{display:none}
+
+/* ---------- 四台机器：左边一竖排 ---------- */
+body.lite .stations{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:9px;padding:0;background:none;align-items:stretch}
+body.lite .st{flex:none;flex-direction:column;gap:0;width:66px;height:62px;padding:4px 2px 2px;border:3px solid var(--ink);border-radius:15px;background:var(--white);box-shadow:0 4px 0 var(--ink)}
+body.lite .st svg{width:30px;height:30px;display:block}
+body.lite .st b,body.lite .st[aria-pressed="true"] b{display:block;font-size:14px;line-height:1.2}
+body.lite .st small{display:none}
+body.lite .st[aria-pressed="true"]{height:62px;background:var(--pink);color:#fff;transform:translateX(6px);box-shadow:0 2px 0 var(--ink)}
+body.lite .st.locked{background:#cfc3ad} body.lite .st.can{background:var(--yellow)}
+body.lite .lockp{display:inline-block;position:absolute;right:-9px;top:-9px;font-size:11px;line-height:16px;border:2px solid var(--ink)}
+body.lite .st.auto::after{right:-9px;top:-9px}
+
+/* ---------- 底下一小条：机器上没有的按钮 ---------- */
+body.lite .ctl,body.lite .game[data-station] .ctl{position:absolute;left:0;right:0;margin-inline:auto;width:-moz-fit-content;width:fit-content;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;max-height:none;max-width:calc(100% - 600px);overflow:visible;
+  background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:6px 10px}
+body.lite .cpanel{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+body.lite .cpanel[hidden]{display:none}
+body.lite .cpanel .crow{display:contents}
+body.lite #blogBody,body.lite #dramaBody{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+body.lite #blogBody[hidden],body.lite #dramaBody[hidden]{display:none}
+/* 机器上已经有的、和只是说明的：不出现 */
+body.lite .bubble-t,body.lite #twNote,body.lite .tw-tip,body.lite .acts,body.lite #optsMore,body.lite #emoBox,body.lite #manShare,body.lite .pp-cap,body.lite .pp-info,
+body.lite .paper,body.lite .dialbox,body.lite .meter,body.lite #btnWash,body.lite #blogNote,body.lite .lockbox p,
+body.lite #dTitle,body.lite #dShot,body.lite #dPicked,body.lite #dAskTip,body.lite #btnPlan,body.lite #dNote,
+body.lite .rl-entry,body.lite #cStreet,body.lite #btnZhou,body.lite #streetCap,body.lite .bubble.zhou .bubble-s,body.lite #dPatch .muted{display:none!important}
+body.lite .cpanel .bubble{display:contents}
+body.lite .bubble-s{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none}
+body.lite #twStars{font-size:20px;letter-spacing:1px}
+body.lite .game .opts,body.lite .game:not(.opts-open) #twOpts{display:contents!important}
+body.lite .tog small{display:none}
+body.lite .platpick.duo{gap:6px}
+body.lite .platpick.duo .pp{padding:2px 9px 2px 3px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+body.lite .platpick.duo .pp .pico{width:30px;height:30px}
+body.lite .platpick.duo .pp:not(.on):not(.out) .pp-st{display:none}
+body.lite .platpick.duo .pp.on .pp-st{display:none}
+body.lite .ctl .lockbox{border:0;padding:0;background:none}
+body.lite .ctl .lockbox .big{min-height:44px;padding:2px 18px}
+body.lite .pick-row{margin:0} body.lite .pick-h{font-size:20px}
+body.lite #dPatch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+body.lite #dPatch[hidden]{display:none}
+body.lite .bubble.zhou{display:block;margin:0;padding:2px 10px;border:0;background:none;box-shadow:none}
+body.lite .bubble.zhou::before,body.lite .bubble.zhou::after{display:none}
+body.lite .bubble.zhou .bubble-t{display:block;font-size:17px}
+body.lite .game[data-station="street"] .ctl{display:none}
+
+/* ---------- 主菜单：机器 / 平台 / 招聘 / 运营 ---------- */
+body.lite .mainnav{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:32;display:flex;gap:6px;align-items:stretch;padding:0;margin:0}
+body.lite .mn{flex:none;flex-direction:column;gap:0;width:64px;height:56px;padding:3px 2px 1px;border:3px solid var(--ink);border-radius:15px;background:var(--white);box-shadow:0 4px 0 var(--ink)}
+body.lite #btnWork{display:flex}
+body.lite .mn svg{width:25px;height:25px} body.lite .mn b{font-size:15px;line-height:1.15}
+body.lite .mn[aria-pressed="true"]{height:56px;background:var(--pink);color:#fff;border-bottom-color:var(--ink);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+body.lite .mn:hover{background:var(--white)} body.lite .mn[aria-pressed="true"]:hover{background:var(--pink)}
+body.lite .mn .dot{right:-4px;top:-6px}
+
+/* ---------- 界面页：居中一列 ---------- */
+body.lite .side{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--hud-h) + 16px);bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 20px));z-index:8;
+  display:grid;grid-template-rows:minmax(0,1fr);border-radius:20px;box-shadow:0 6px 0 var(--ink)}
+body.lite .game[data-view="work"] .side{display:none}
+body.lite .game[data-view="plat"] .side{width:min(446px,calc(100% - 20px));background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+body.lite #pnPlat,body.lite #pnPlat>.spane{background:none}
+body.lite #pnPlat{grid-template-rows:auto minmax(0,1fr)}
+body.lite #pnPlat.one-tab .stabs{display:none}
+body.lite .stabs{border:3px solid var(--ink);border-radius:13px;background:var(--paper);overflow:hidden;margin-bottom:6px}
+body.lite #fLn,body.lite #fMk,body.lite #fWk,body.lite #fCm,body.lite #lnDock,body.lite #lnChip,body.lite .ln-chip{display:none!important}
+body.lite #pnPlat>.spane{padding:0;overflow:visible;display:flex;flex-direction:column;min-height:0}
+body.lite #pnPlat>.spane[hidden]{display:none}
+body.lite #vMg{background:var(--paper);border:3px solid var(--ink);border-radius:18px;overflow:auto}
+body.lite #pnPlat .fd-bar{border:3px solid var(--ink);border-radius:14px;background:var(--paper);margin-bottom:7px;box-shadow:0 3px 0 var(--ink)}
+body.lite #pnPlat .fd-bar::before,body.lite #pnPlat .fd-bar-r{display:none}
+body.lite #pnPlat .fd-stage{flex:1;min-height:0;width:100%;margin:0;border:4px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
+/* 招聘 / 运营：去掉说明小字 */
+body.lite .up p:not(.why),body.lite .shop-h span,body.lite .lr-s,body.lite .lr-p,body.lite #shopNav .sn:last-child,body.lite .rules-h,body.lite #ruleTabs,body.lite #rulePlat,body.lite #rules,body.lite .adbox-t,body.lite #adNote,body.lite .more-h,body.lite #clipsBtn{display:none!important}
+body.lite #ops .ops-body{padding:14px}
+
+/* ---------- 合同：只留标题、目标、时间、报酬 ---------- */
+body.lite .title-tag,body.lite #contractB,body.lite .ct-feat,body.lite .ct-carry,body.lite #introFoot,body.lite .sign-tip,body.lite .bio-l,body.lite .ct-terms>div:nth-child(n+4),body.lite .ct-now{display:none!important}
+/* ---------- 结局：标题、印章、字幕、按钮 ---------- */
+body.lite .end-book{display:none}
+body.lite.ov-end .stations,body.lite.ov-end .price,body.lite.ov-end #hot,body.lite.ov-end .top,body.lite.ov-end .mainnav,body.lite.ov-end .ctl,body.lite.ov-end .side{display:none!important}
+body.lite .endcard{background:none;border:0;box-shadow:none}
+
+/* 抽卡台：窗口够宽时牌桌看得清，直接点桌上的牌和大红按钮；手机竖屏上桌子放不下，手里那把牌和抽卡按钮留着（见最下面） */
+body.lite #dCards{display:none!important}
+@media (min-width:761px){ body.lite #dFanBar,body.lite #btnPull{display:none!important} }
+
+/* ---------- 窄窗口：底下排两行，上面是按钮条，下面是主菜单 ---------- */
+@media (max-width:1100px){
+  body.lite .ctl,body.lite .game[data-station] .ctl{bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 20px)}
+  body.lite .mainnav{left:50%;right:auto;transform:translateX(-50%)}
+  body.lite .camctl{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:760px){
+  body.lite{--hud-h:98px}
+  body.lite .logo{display:none}
+  body.lite .top{padding-inline:8px;gap:6px}
+  body.lite .plates{gap:5px}
+  body.lite .plate{height:38px;padding:1px 7px 2px;border-radius:10px}
+  body.lite .plate.tok{min-width:70px} body.lite .plate.tok b{font-size:19px}
+  body.lite .plate.per{min-width:58px} body.lite .plate.per b{font-size:15px}
+  body.lite .plate.regp{min-width:54px}
+  body.lite .tools{gap:3px;margin-top:2px} body.lite .tools button{width:31px;height:33px;border-width:2.5px;border-radius:9px} body.lite .tools button::after{font-size:14px}
+  body.lite .plate.acct{padding:2px 6px;gap:4px} body.lite .plate.acct #acctIco{width:20px;height:20px} body.lite .pips{gap:3px} body.lite .pips i{width:9px;height:9px}
+  body.lite .price{top:calc(max(7px,env(safe-area-inset-top,0px)) + 46px);width:min(300px,calc(100% - 110px));padding:2px 10px 5px}
+  body.lite .price b#vIdx{font-size:26px}
+  body.lite .danmaku,body.lite .danmaku.full{top:calc(var(--hud-h) + 80px)!important;height:54px!important;bottom:auto!important}
+  body.lite .dm.sys{font-size:14.5px;border-width:2px;padding:0 8px;line-height:calc(var(--dm-lh) - 5px)}
+  body.lite .banner{top:calc(var(--hud-h) + 82px)}
+  /* 手机上四台机器横着排在指标牌下面，不压机器 */
+  body.lite .stations{left:0;right:0;top:calc(var(--hud-h) + 22px);transform:none;flex-direction:row;justify-content:center;gap:8px}
+  body.lite.rumor-on .stations{top:calc(var(--hud-h) + 38px)} body.lite.rumor-on .danmaku,body.lite.rumor-on .danmaku.full{top:calc(var(--hud-h) + 96px)!important} body.lite.rumor-on .banner{top:calc(var(--hud-h) + 98px)}
+  body.lite .st{width:54px;height:48px;border-radius:13px;padding:3px 1px 1px}
+  body.lite .st svg{width:24px;height:24px} body.lite .st b,body.lite .st[aria-pressed="true"] b{font-size:11.5px}
+  body.lite .st[aria-pressed="true"]{height:48px;transform:translateY(3px)}
+  body.lite .lockp{right:-6px;top:-8px;font-size:10px;line-height:14px}
+  body.lite .mainnav{left:8px;right:8px;transform:none;gap:5px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  body.lite .mn{flex:1 1 0;width:auto;height:50px} body.lite .mn[aria-pressed="true"]{height:50px}
+  body.lite .ctl,body.lite .game[data-station] .ctl{bottom:calc(68px + env(safe-area-inset-bottom,0px));padding:5px 7px;border-radius:14px}
+  body.lite .cpanel,body.lite #blogBody,body.lite #dramaBody{gap:6px}
+  body.lite .platpick.duo .pp b{font-size:14px} body.lite .platpick.duo .pp .pico{width:26px;height:26px}
+  body.lite #twStars{font-size:17px}
+  body.lite .tog b{font-size:13px}
+  body.lite .side{top:calc(var(--hud-h) + 8px);bottom:calc(66px + env(safe-area-inset-bottom,0px));width:calc(100% - 12px)}
+  body.lite.rumor-on .side{top:calc(var(--hud-h) + 32px)}
+  body.lite #pnPlat .fd-stage{border-width:3px;border-radius:20px}
+  body.lite .camctl{right:8px;bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:760px){
+  body.lite .game[data-station="gacha"] .ctl{width:auto;left:6px;right:6px;max-width:none}
+  body.lite #dFanBar{flex:1 1 100%;min-width:0;justify-content:center}
+  body.lite #btnPull{min-height:44px}
+}
+
 </style>
 
 <script>window.SLOP_GIFT_BASE='gift/';</script>
@@ -8997,7 +9218,9 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     const box = $('danmaku'); if (!box || box.childElementCount > 26) return; const now = performance.now();
     box.classList.toggle('full', box.parentElement.clientHeight < 160);   // 画面很矮（矮手机、或手机上抽卡挑牌时）：指标牌下面放不下两条，就用整个画面
     const DM_LH = parseFloat(getComputedStyle(box).getPropertyValue('--dm-lh')) || 32, nLane = Math.max(1, Math.min(8, Math.floor((box.clientHeight - 4) / DM_LH))); while (lanes.length < nLane) lanes.push(0);
-    let lane = -1; const order = lanes.slice(0, nLane).map((_, i) => i).sort(() => Math.random() - 0.5); for (const i of order) { if (now > lanes[i]) { lane = i; break; } } if (lane < 0) return; lanes[lane] = now + (DM_LH < 28 ? 2600 : 900) + text.length * 170;   // 手机上同一条轨道隔久一点再放下一句，先把别的轨道用上，铺得开   // 字越多，这条轨道空出来得越晚
+    let lane = -1; const order = lanes.slice(0, nLane).map((_, i) => i).sort(() => Math.random() - 0.5); for (const i of order) { if (now > lanes[i]) { lane = i; break; } }
+    const sys = /(^| )sys( |$)/.test(kind || ''); if (lane < 0 && sys) { lane = 0; for (let i = 1; i < nLane; i++) if (lanes[i] < lanes[lane]) lane = i; }
+    if (lane < 0) return; lanes[lane] = Math.max(now, sys ? lanes[lane] - 1400 : now) + (DM_LH < 28 ? 2600 : 900) + text.length * 170;   // 手机上同一条轨道隔久一点再放下一句，先把别的轨道用上，铺得开   // 字越多，这条轨道空出来得越晚
     const d = el('dm ' + (kind || ''), text); d.style.top = (2 + lane * DM_LH) + 'px'; const dur = rnd(6.5, 9.5); d.style.animationDuration = dur + 's'; box.append(d); d.style.setProperty('--dx', -(box.clientWidth + d.offsetWidth) + 'px'); later(d, dur * 1000 + 100);   // 走多远用像素算好交给动画，不靠容器单位（旧手机浏览器不认）
   };
   // 速度线
@@ -10038,7 +10261,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
   'use strict';
   const THREE = window.THREE, T = window.SlopToon;
   if (!THREE || !T) {   // 3D 库没加载到：给一个空壳，游戏用按钮照样能玩
-    window.SlopStage = { ok: false, station: 'slot', models: {}, init() { return false; }, go(n) { this.station = n; }, punch() {}, shake() {}, setPip() {}, refreshText() {}, screenPos() { return null; }, step() { return null; }, orbit() {}, zoom() {}, resetView() {}, view() { return { yaw: 0, pitch: 0, zoom: 1 }; } };
+    window.SlopStage = { ok: false, station: 'slot', models: {}, init() { return false; }, go(n) { this.station = n; }, punch() {}, shake() {}, setPip() {}, refreshText() {}, screenPos() { return null; }, partRect() { return null; }, step() { return null; }, orbit() {}, zoom() {}, resetView() {}, view() { return { yaw: 0, pitch: 0, zoom: 1 }; } };
     return;
   }
   const X = { slot: 0, washer: 9, gacha: 18, street: 30 };
@@ -10050,12 +10273,15 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     gacha: { look: [17.8, 0.95, 0.62], dir: [0, 1.32, 1], dist: 3.2, desk: 0.88 },
     street: { look: [30, 1.95, 0], dir: [0.16, 0.2, 1], dist: 12.6 },
   };
+  // 简化版界面（body.lite）：画布是整个窗口，上面压着一条顶栏、下面压着一排按钮。lite[0] 是横屏再乘的距离倍数，lite[1] 是镜头对准的高度再加多少（正数 = 机器在画面里往下挪）；lite[2]、lite[3] 是竖屏的
+  const LITE_V = { slot: [1.36, -0.02, 0.8, 0.1, 0], washer: [1.28, 0, 0.8, 0.1, 0], gacha: [1.2, 0, 1.02, 0.9, 0.32], street: [0.95, 0, 0.85, 0, 0] };   // 第五个数：横屏时镜头对准的点往右挪多少
+  const lite = () => !!window.SlopLite;
   const DISC = { slot: '#ff4f8b', washer: '#27c7e8', gacha: '#7b5cff', street: '#9aa3b8' };
   let renderer, scene, cam, pipCam, canvas, H = {}, ok = false, station = 'slot';
   const models = {};
   const cur = { look: new THREE.Vector3(), pos: new THREE.Vector3() }, from = { look: new THREE.Vector3(), pos: new THREE.Vector3() }, to = { look: new THREE.Vector3(), pos: new THREE.Vector3() };
   let tweenK = 1, punchK = 0, shakeK = 0, time = 0, last = 0, pipEl = null, pipOn = true, aspect = 1.6;
-  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), pBox = new THREE.Box3(), pV = new THREE.Vector3();
   let drag = null, hoverName = null, downName = null, downAt = [0, 0];
   /* 玩家自己转的视角：每个工位各记一份。yaw / pitch 是在默认视角上加的角度（弧度），zoom 是距离的倍数（小于 1 是拉近） */
   const ORB = { slot: { yaw: 0, pitch: 0, zoom: 1 }, washer: { yaw: 0, pitch: 0, zoom: 1 }, gacha: { yaw: 0, pitch: 0, zoom: 1 }, street: { yaw: 0, pitch: 0, zoom: 1 } };
@@ -10068,12 +10294,13 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     const v = VIEW[name], look = new THREE.Vector3().fromArray(v.look), dir = new THREE.Vector3().fromArray(v.dir).normalize();
     const k = aspect < 1.25 ? Math.min(2.3, Math.pow(1.25 / aspect, 0.92)) : 1;   // 竖屏时把镜头拉远，免得机器被裁掉
     const wide = clampN((aspect - 1.25) / 0.35, 0, 1), kd = v.desk ? 1 + (v.desk - 1) * wide : 1; if (v.deskY != null) look.y += (v.deskY - v.look[1]) * wide;   // 画面比 1.25 宽才开始拉近，到 1.6 拉满，中间平滑过渡
+    let kl = 1; if (lite() && LITE_V[name]) { const L = LITE_V[name], tall = 1 - wide; kl = L[0] * wide + L[2] * tall; look.y += L[1] * wide + L[3] * tall; look.x += (L[4] || 0) * wide; }
     const o = ORB[name];
     if (o && (o.yaw || o.pitch)) {   // 绕着看的那个点转：先把默认方向拆成水平角和俯仰角，再加上玩家转的量
       const yaw = Math.atan2(dir.x, dir.z) + o.yaw, pitch = clampN(Math.asin(clampN(dir.y, -1, 1)) + o.pitch, PITCH_MIN, PITCH_MAX), c = Math.cos(pitch);
       dir.set(Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c);
     }
-    return { look, pos: look.clone().addScaledVector(dir, v.dist * k * kd * (o ? o.zoom : 1)) };
+    return { look, pos: look.clone().addScaledVector(dir, v.dist * k * kd * kl * (o ? o.zoom : 1)) };
   }
   // 玩家转了视角 / 缩放以后，把镜头立刻放到新位置（正在工位之间滑动时只改终点）
   function applyOrbit() {
@@ -10205,7 +10432,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
   }
   window.SlopWheelKind = wheelKind;
   const Stage = {
-    get ok() { return ok; }, get station() { return station; }, models,
+    get ok() { return ok; }, get station() { return station; }, models, liteV: LITE_V,
     init(cv, handlers) {
       canvas = cv; H = handlers || {};
       if (!THREE || !T) return false;
@@ -10261,6 +10488,16 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       if (!ok) return null; const v = new THREE.Vector3(X[name] + (x || 0), y == null ? 1.4 : y, z || 0).project(cam), r = canvas.getBoundingClientRect();
       return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height };
     },
+    // 当前工位上几个能点的零件（interactive 里的名字）合起来在画面上占的框，单位是画布里的像素；找不到、在镜头背后、正在换工位时返回 null
+    partRect(names) {
+      if (!ok || tweenK < 1) return null; const m = models[station]; if (!m || !m.interactive) return null; const r = canvas.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
+      for (const it of m.interactive) { if (names.indexOf(it.name) < 0 || !it.object) continue; let vis = true; for (let o = it.object; o; o = o.parent) if (!o.visible) { vis = false; break; } if (!vis) continue;
+        pBox.setFromObject(it.object); if (pBox.isEmpty()) continue;
+        for (let i = 0; i < 8; i++) { pV.set(i & 1 ? pBox.max.x : pBox.min.x, i & 2 ? pBox.max.y : pBox.min.y, i & 4 ? pBox.max.z : pBox.min.z).project(cam); if (pV.z > 1) return null;
+          const x = (pV.x + 1) / 2 * r.width, y = (1 - pV.y) / 2 * r.height; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } n++; }
+      if (!n) return null; x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(r.width, x1); y1 = Math.min(r.height, y1); if (x1 - x0 < 4 || y1 - y0 < 4) return null;
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    },
     // 测试用：页面在后台时手动推进并渲染
     step(sec) { if (!ok) return null; const n = Math.max(1, Math.round((sec || 0) / 0.033)); for (let i = 0; i < n; i++) render(0.033); return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
   };
@@ -10275,6 +10512,10 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
   const $ = id => document.getElementById(id);
   const Core = window.SlopCore, J = window.SlopJuice, Au = window.SlopAudio, Stage = window.SlopStage;
   const S = () => Core.S, T = () => Core.task, SH = Core.shared;
+  /* 简化版界面（默认）：机器铺满整个窗口，和“平台 / 招聘 / 运营”这几页二选一，不同时出现；机器上有的操作（拉杆、发布、锁词、旋钮、开洗、抽卡、挑牌）不再另给按钮；
+     通知条、通知页、结算小票、角落的监控小窗都不出现，通知和提示改走弹幕和平台界面里的消息。样式在 lite.css，都挂在 body.lite 下面。
+     网址带 ?ui=full 回到原来的完整界面。 */
+  const LITE = !/[?&]ui=full\b/.test(location.search); window.SlopLite = LITE; if (LITE) document.body.classList.add('lite');
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   let speed = 1, station = 'slot', spinning = false, washing = false, dealing = false, cardsReady = false, spinTick = 0, comboT = 0, streetKey = '', idxSmooth = 100, setTimer = 0, tickerList = [], zhouTier = 0, justPub = false, setOpenAt = 0, miniT = 0;
   let curCarry = null, endInfo = null, patchChoices = [];
@@ -10301,7 +10542,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     { const R = T().reels; for (let i = 0; i < 3; i++) $('h' + i).firstElementChild.textContent = R[i][s.reel[i]].t; $('twTitle').classList.remove('rolling'); }
     // 星：本来的是橙色，买量买来的是粉色。旁边的按钮再买一颗
     $('twStars').innerHTML = '★'.repeat(bi.base) + (st > bi.base ? '<i>' + '★'.repeat(st - bi.base) + '</i>' : '') + '☆'.repeat(5 - st); $('twStars').title = bi.n ? '其中 ' + (st - bi.base) + ' 颗是买量买的' : '';
-    { const b = $('btnBuy'); b.disabled = bi.full || justPub || dup; b.textContent = bi.full ? (bi.n ? '买到五星了' : '已经五星') : '买量 +1★ · ' + bi.cost + ' Token'; }          // 刚发过、或者和上一条一样的标题：先换词再买
+    { const b = $('btnBuy'); b.disabled = bi.full || justPub || dup; b.textContent = LITE ? (bi.full ? '★ 满' : '+★ ' + bi.cost) : bi.full ? (bi.n ? '买到五星了' : '已经五星') : '买量 +1★ · ' + bi.cost + ' Token'; b.title = '买量：花 Token 给这一条加一颗星'; }          // 刚发过、或者和上一条一样的标题：先换词再买
     const dupSay = Core.mods.platform ? '和刚发过的一样，没人看' : '和刚发过的一样，机器人也看腻了';
     $('twNote').textContent = justPub ? '已发出 · 先拉杆换词' : dup ? dupSay : ['没人看', '一般', '还行', '能爆', '大爆款'][st - 1];
     $('twTitle').parentNode.classList.toggle('dup', dup && !justPub);
@@ -10544,7 +10785,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     const tier = i < 125 ? 0 : i < 170 ? 1 : 2; if (tier !== zhouTier || force) { zhouTier = tier; $('zhouSay').textContent = pick(T().zhou[tier]); }
     const c = st.caps || {}; $('streetCap').textContent = sign === 'empty' ? c.empty : sign ? c.limit : queue > 0 ? String(c.queue || '').replace('{n}', queue) : stock < 0.75 ? c.less : c.calm;
   }
-  function zhou(quiet) { const i = S().index, tier = i < 125 ? 0 : i < 170 ? 1 : 2; $('zhouSay').textContent = pick(T().zhou[tier]); if (!quiet) { J.pulse($('zhouSay').parentNode); Au.sfx('pop'); call('street', 'react', 'surge'); } }
+  function zhou(quiet) { const i = S().index, tier = i < 125 ? 0 : i < 170 ? 1 : 2; $('zhouSay').textContent = pick(T().zhou[tier]); if (!quiet) { J.pulse($('zhouSay').parentNode); Au.sfx('pop'); call('street', 'react', 'surge'); if (LITE) J.danmaku('老周：' + $('zhouSay').textContent, 'sys good'); } }
 
   /* ---------- 舆论侧栏 ---------- */
   function drawComment(c) {
@@ -10771,6 +11012,24 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     Core.A.closeSet();
   }
 
+  // 简化版的结算：不弹小票、不停表。到手的 Token 在 Token 牌下面飘一下；最后一单的尾款等大字放完直接进结局
+  function liteSettle(d) {
+    if (d.mode === 'final') { finalT = setTimeout(() => Core.A.closeSet(), 2600); return; }
+    Core.A.closeSet(); Au.sfx('cash'); J.pulse($('pTok')); J.count($('vTok'), Math.floor(S().token));
+    if (d.tok) { const r = $('pTok').getBoundingClientRect(), g = $('stageInner').getBoundingClientRect(); J.floater((d.tok > 0 ? '+' : '') + d.tok, r.left - g.left + r.width / 2, r.bottom - g.top + 30, d.tok > 0 ? 'good' : 'bad'); }
+  }
+  /* 简化版：机器上能操作的零件在画面上的位置。每个零件一个看不见、点不到的小框（#hot 里），只给小克的高亮框当目标用（mods/xiaoke.js 里把原来指着按钮的目标换成这些框） */
+  const HOT = { slot: [['hsLever', ['lever']], ['hsPub', ['publish']], ['hsHold', ['hold0', 'hold1', 'hold2']]], washer: [['hsDial', ['dial']], ['hsStart', ['start']]],
+    gacha: [['hsPull', ['pull']], ['hsCards', ['card0', 'card1', 'card2', 'card3', 'card4', 'card5', 'card6', 'card7', 'card8', 'card9']]], street: [['hsZhou', ['zhou']]] };
+  let hotAt = 0;
+  function liteHot() {
+    const now = performance.now(); if (now - hotAt < 160) return; hotAt = now; let box = $('hot');
+    if (!box) { box = el('div', 'hot'); box.id = 'hot'; box.setAttribute('aria-hidden', 'true'); for (const k in HOT) for (const h of HOT[k]) { const d = el('i'); d.id = h[0]; d.hidden = true; box.append(d); } $('stageInner').append(box); }
+    const on = view === 'work' && Stage.ok && typeof Stage.partRect === 'function';
+    for (const k in HOT) for (const h of HOT[k]) { const e = $(h[0]), r = on && k === station ? Stage.partRect(h[1]) : null; if (!r) { if (!e.hidden) e.hidden = true; continue; }
+      e.hidden = false; e.style.left = r.x.toFixed(0) + 'px'; e.style.top = r.y.toFixed(0) + 'px'; e.style.width = r.w.toFixed(0) + 'px'; e.style.height = r.h.toFixed(0) + 'px'; }
+  }
+
   /* ---------- 接单：合同、盖章、回看 ---------- */
   const MACH = [['tw', '图文机', '图文'], ['blog', '洗稿机', '博客'], ['drama', '抽卡台', '短剧']];
   const UP_SHORT = { intern: '实习生', course: '规则内部课', typo: '错别字喷枪', human: '按发布键的真人', pro: 'Pro 套餐', site: '自动导入博客', gacha: '抽卡师', max: 'Max 套餐' };
@@ -10851,7 +11110,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       signing = false; clearTimeout(signT); $('ovIntro').hidden = true; $('signed').hidden = true; $('introForm').classList.remove('is-signed');
       Core.start(name); Au.sfx('up'); J.pulse($('pPer')); J.pulse($('pTok'));
       J.slam('开工', { size: 'xl', color: 'var(--yellow)', stutter: true, sub: '合同生效 · 开始计时 · 第 1/' + M.deadline + ' 账期', hold: 1400 });
-      J.toast('开始计时。左上角能回看合同。', 'good');
+      if (!LITE) J.toast('开始计时。左上角能回看合同。', 'good');
     };
     Au.init(); if (!delay) { begin(); return true; }
     signing = true; $('signed').classList.remove('still'); $('signed').hidden = false; $('introForm').classList.add('is-signed'); Au.sfx('stamp');
@@ -10960,8 +11219,10 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     });
     on('comment', c => { drawComment(c); J.danmaku(c.text, c.kind === 'bot' ? 'bot' : c.kind === 'ai' ? 'ai' : c.kind === 'dm' ? 'dm' : c.kind === 'mock' ? 'mock' : c.kind === 'panic' ? 'panic' : ''); });
     on('news', n => { drawNews(n); tickerList.push(n.tag + '｜' + n.text.slice(0, 46)); if (tickerList.length > 8) tickerList.shift(); setTicker();
-      const big = ['hot', 'police', 'reg', 'debunk', 'plat'].includes(n.type); noteBar(n.tag, n.text, n.type, big); if ($('pnNews').hidden) setUnread(unread + 1); if (big) Au.sfx('pop'); });
-    on('first', d => { if (d.what === 'comment') { J.toast('第一次有陌生人回复你：“' + d.text + '”', 'good'); Au.sfx('pop'); }
+      const big = ['hot', 'police', 'reg', 'debunk', 'plat'].includes(n.type);
+      if (LITE) { J.danmaku(n.text.length > 40 ? n.text.slice(0, 39) + '…' : n.text, 'sys' + (isWarn(n.tag, n.text) ? ' bad' : big ? ' hot' : '')); if (big) Au.sfx('pop'); return; }
+      noteBar(n.tag, n.text, n.type, big); if ($('pnNews').hidden) setUnread(unread + 1); if (big) Au.sfx('pop'); });
+    on('first', d => { if (d.what === 'comment') { if (!LITE) J.toast('第一次有陌生人回复你：“' + d.text + '”', 'good'); Au.sfx('pop'); }
       if (d.what === 'hot') { J.slam('上热搜了', { size: 'lg', color: 'var(--pink)', stutter: true, sub: d.text.replace(/#/g, '').trim() }); Au.sfx('up'); J.speed(700); } });
     on('milestone', d => { J.slam(pick(T().stutter), { size: 'xl', color: 'var(--orange)', stutter: true, sub: T().metric + '到 ' + d.n + ' · 进度款 ¥' + d.pay + ' 待结算', hold: 1100 }); Au.sfx('up'); Au.stutter(10); J.speed(900); J.shake(10); Stage.punch(1);
       J.glitch(4, () => { Stage.punch(0.7); if (station === 'slot') call('slot', 'press', 'lever'); }); Au.sfx('riser'); J.sun(S().index); call('street', 'react', 'surge'); updateStreet(); });
@@ -10994,7 +11255,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       $('adV').textContent = v + '%'; $('adNote').textContent = '下个账期曝光 ×' + Core.boostOf(s.ad).toFixed(2) + '（本账期 ×' + s.boost.toFixed(2) + '）'; });
     on('mark', () => drawMarks());
     on('sample', () => { drawChart(); if (!$('vWk').hidden) drawWorks(); });
-    on('settle', d => { if (d.mode === 'final') finalT = setTimeout(() => openReceipt(d), 3200); else if (d.mode === 'fee' || S().period > 1) miniReceipt(d); else openReceipt(d); });
+    on('settle', d => { if (LITE) { liteSettle(d); return; } if (d.mode === 'final') finalT = setTimeout(() => openReceipt(d), 3200); else if (d.mode === 'fee' || S().period > 1) miniReceipt(d); else openReceipt(d); });
     on('period', d => { J.slam('第 ' + d.n + ' 账期', { size: 'md', color: 'var(--white)', y: 30, hold: 700 }); drawUps(); });
     on('win', () => { J.slam(pick(T().stutter), { size: 'xl', color: 'var(--yellow)', stutter: true, hold: 1600, sub: T().endWin }); J.speed(1500); J.shake(16); J.glitch(5, () => Stage.punch(0.8)); Au.sfx('riser'); setTimeout(() => go('street'), 900); });
     on('end', d => showEnd(d));
@@ -11043,6 +11304,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     else if (s.camp) { ban.hidden = false; ban.textContent = ((Core.PLATS[s.camp.plat] || {}).name || '平台') + '要查' + (s.camp.name === '同质化' ? '重复内容' : '是不是真人在发') + '：还有 ' + (s.camp.at - s.period) + ' 个账期'; }
     else if (s.period === M.deadline && s.started && !s.done) { ban.hidden = false; ban.textContent = '最后一个账期。到 200 还差 ' + Math.max(0, 200 - s.index).toFixed(0) + ' 点'; }
     else if (s.started && !s.done && !s.failed && s.index >= 190 && s.index < 200) { ban.hidden = false; ban.textContent = '到 200 还差 ' + (200 - s.index).toFixed(1) + ' 点'; } else ban.hidden = true;
+    if (LITE) { if (!halt) ban.hidden = true; $('pReg').classList.toggle('nil', s.reg < 1); $('rumorBox').classList.toggle('nil', s.rumor < 1); document.body.classList.toggle('rumor-on', s.rumor >= 1); $('pnPlat').classList.toggle('one-tab', $('fMg').hidden); liteHot(); }
     // “目标值 0%”是老板的愿望；平台专项治理查的是不能低于 10%。两个数写在一起，免得看反
     const msTxt = s.up.intern || s.up.boss ? '人工参与度 ' + Math.round(man0 * 100) + '% · 老板想要 0%' : ''; if ($('manShare').textContent !== msTxt) $('manShare').textContent = msTxt;
     // 第 1 单的抽卡台有解锁条件：锁着的时候按钮按不了，说明里写清还差什么
@@ -11077,7 +11339,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
        第一级  工位 / 平台 / 通知 / 招聘 / 运营（#mainNav）。宽屏：左边永远是工位，右边那一列在后四个里换；窄屏：整块区域五选一。
        第二级  工位里的四台机器（#stations，go()）；平台里的 动态 / 监控 / 行情 / 作品（.stabs，tabs()）；招聘里的分区（#shopNav）。
      同一时间只有一个页面开着，没有叠在一起的抽屉。#game 上的 data-view 是窄屏正在看的那一页，data-panel 是右边那一列停在哪一页。 */
-  const PANEL_EL = { plat: 'pnPlat', news: 'pnNews', shop: 'shop', ops: 'ops' }, narrowQ = window.matchMedia ? window.matchMedia('(max-width:980px)') : { matches: false };
+  const PANEL_EL = { plat: 'pnPlat', news: 'pnNews', shop: 'shop', ops: 'ops' }, narrowQ = LITE ? { matches: true } : window.matchMedia ? window.matchMedia('(max-width:980px)') : { matches: false };
   let view = 'work', panel = 'plat', unread = 0;
   function navSyncUI() {
     const g = $('game'), narrow = narrowQ.matches; g.dataset.view = view; g.dataset.panel = panel; g.classList.toggle('feed-open', narrow && view === 'plat');
@@ -11345,6 +11607,8 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       getDial() { return S().blog.s; }, onDial(v) { if (S().un.blog) Core.A.setBlogS(v); },
     });
     if (!ok) $('game').classList.add('no3d');
+    if (LITE) { Stage.setPip(false); J.toast = (msg, kind) => J.danmaku(msg, 'sys' + (kind === 'bad' ? ' bad' : kind === 'good' ? ' good' : '')); $('btnWork').querySelector('b').textContent = '机器';
+      $('studio').placeholder = '工作室简介（可不写）'; $('declareBtn').querySelector('b').textContent = 'AI 声明'; $('declareBtn').title = '声明为 AI 生成：流量 −90%'; }
     wire(); bind(); bindPause();
     // 有存档就读回来；没有、或者读不了，照常从第 1 单的合同开始。读不了的那一份另存一个 .bad，免得马上被新的存档盖掉
     { const sv = readSave(); if (!(sv && applySave(sv))) { if (sv) { try { const t = window.localStorage.getItem(SAVE_KEY); if (t && t.length < 1500000) window.localStorage.setItem(SAVE_KEY + '.bad', t); } catch (e) { /* 存不了就算了 */ } } reset(0, null); drawPause(); } }
@@ -16353,6 +16617,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
   let Core = null, J = null, $ = null;
   let pane = null, barEl = null, stage = null, app = null, vp = null;
   let toTop = false, view = 'dalv', pinned = false, station = 'slot', dirty = true, rafOn = false, fakeSeq = 0;
+  let inboxOpen = false, unreadN = 0, pushT = 0, pushEl = null;   // 消息列表开没开、没看的通知有几条、顶部推送的定时器
   const pending = [];
   let store = {};
 
@@ -16678,7 +16943,27 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
   function drawBar() {
     if (!barEl) return; const ids = Object.keys(Core.PLATS).filter(id => shown(id) || id === view), fp = followPlat();
     barEl.innerHTML = ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
-      (pinned && fp && fp !== view ? '<button type="button" class="fd-bk" data-a="follow" title="回到当前工位发的平台">看正在发的</button>' : '<span class="fd-bar-r">' + (station === 'street' ? '楼下不发东西' : '跟着工位') + '</span>');
+      (pinned && fp && fp !== view ? '<button type="button" class="fd-bk" data-a="follow" title="回到当前工位发的平台">看正在发的</button>' : '<span class="fd-bar-r">' + (station === 'street' ? '楼下不发东西' : '跟着工位') + '</span>') +
+      '<button type="button" class="fd-bell' + (unreadN ? ' has' : '') + '" data-a="inbox" title="消息" aria-label="消息' + (unreadN ? '，' + unreadN + ' 条没看' : '') + '">' + BELL + (unreadN ? '<i>' + (unreadN > 99 ? '99+' : unreadN) + '</i>' : '') + '</button>';
+  }
+  /* ---------- 通知：游戏里的通知（Core 的 news）在这台“手机”里看 ----------
+     来一条：顶上滑下来一条推送，几秒后收回去；平台条右边的铃铛记着没看的条数。点铃铛（或点推送）打开消息列表，新的在上面。
+     列表直接读 Core.S.news（存档里本来就有），这里不另存。 */
+  const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" fill="#ffd23a"/><path d="M10 21h4"/></svg>';
+  const ntWarn = n => /警告|警示|封号|封禁|限流|处罚|下架|约谈|停工|罚款/.test((n.tag || '') + (n.text || '').slice(0, 40));
+  function inboxHTML() {
+    const list = ((Core.S && Core.S.news) || []).slice(-40).reverse();
+    return '<div class="fd-inbox" data-a="inboxX"><div class="fd-inbox-c" data-a="none"><h4>消息<button type="button" data-a="inboxX" aria-label="关闭">×</button></h4><div class="fd-inbox-l">' +
+      (list.length ? list.map(n => '<div class="fd-nt' + (ntWarn(n) ? ' bad' : '') + '"><b>' + esc(n.tag) + '</b><p>' + esc(n.text) + '</p><small>' + esc(n.at || '') + '</small></div>').join('') : '<p class="fd-cm0">还没有消息。</p>') + '</div></div></div>';
+  }
+  function drawInbox() { if (!stage) return; for (const n of stage.querySelectorAll('.fd-inbox')) n.remove(); if (inboxOpen) stage.appendChild(frag(inboxHTML())); }
+  function setInbox(on) { inboxOpen = !!on; if (inboxOpen) { unreadN = 0; if (stage) for (const n of stage.querySelectorAll('.fd-push')) n.remove(); } drawInbox(); drawBar(); }
+  function onNews(n) {
+    if (!n) return; if (inboxOpen && visible()) { drawInbox(); return; }
+    unreadN++; drawBar(); if (!stage || !visible()) return;
+    for (const o of stage.querySelectorAll('.fd-push')) o.remove();
+    const d = frag('<button type="button" class="fd-push' + (ntWarn(n) ? ' bad' : '') + '" data-a="inbox"><i>' + BELL + '</i><span><b>' + esc(n.tag) + '</b>' + esc(n.text) + '</span></button>'); stage.appendChild(d); pushEl = d; d.__until = performance.now() + 4600;
+    clearTimeout(pushT); pushT = setTimeout(() => { d.classList.add('out'); setTimeout(() => { d.remove(); if (pushEl === d) pushEl = null; }, 260); }, 4600);
   }
   function render() {
     if (!visible()) { dirty = true; return; }
@@ -16688,6 +16973,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     stage.innerHTML = sk.head() + '<div class="fd-vp"><div class="fd-app">' + sk.list() + '</div></div>' + noteHTML() + (sk.nav ? sk.nav() : '');
     vp = stage.querySelector('.fd-vp'); app = stage.querySelector('.fd-app');
     if (st.open) { const e = findEntry(view, st.open); if (e && sk.detail) openDetail(e, true); else st.open = null; }
+    if (inboxOpen) drawInbox(); else if (pushEl && pushEl.__until > performance.now()) stage.appendChild(pushEl);   // 整台手机重画了（换平台、刚切回这一页）：还没收回去的那条推送接着挂着
   }
   // 详情盖住整台“手机”（连顶栏和底栏）；短视频的评论抽屉只盖下面一截
   function closeDetail() { if (!stage) return; for (const n of stage.querySelectorAll('.fd-detail,.fd-shade')) n.remove(); if (store[view]) store[view].open = null; }
@@ -16749,7 +17035,10 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
   function onClick(ev) {
     const t = ev.target && ev.target.closest ? ev.target.closest('[data-a]') : null; if (!t || !pane.contains(t)) return;
     const a = t.dataset.a, kn = t.closest('[data-k]'), key = kn ? kn.dataset.k : null, e = key ? findEntry(view, key) : null;
-    if (a === 'plat') setView(t.dataset.p, true);
+    if (a === 'inbox') setInbox(!inboxOpen);
+    else if (a === 'inboxX') setInbox(false);
+    else if (a === 'none') { /* 消息列表里面：点了不关 */ }
+    else if (a === 'plat') setView(t.dataset.p, true);
     else if (a === 'follow') follow();
     else if (a === 'back') closeDetail();
     else if (a === 'open' || a === 'note') { if (e) { if (view === 'languo') { store.languo.sel = e.key; relist(); const c = app.querySelector('.fd-lg-cm'); if (c) app.scrollTop = c.offsetTop - 40; } else openDetail(e); } }
@@ -16786,6 +17075,19 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     '.fd-app,.fd-detail{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}',
     '.fd-detail{z-index:5;background:#fff;animation:fdSlide .22s ease-out}.fd-detail.fd-q{animation:none}',
     '.fd-shade{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.35)}',
+    '.fd-bell{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:11px;background:var(--white);color:var(--ink);box-shadow:0 3px 0 var(--ink);padding:0}.fd-bell svg{width:22px;height:22px}',
+    '.fd-bar-r+.fd-bell{margin-left:auto}.fd-bk+.fd-bell{margin-left:6px}',
+    '.fd-bell i{position:absolute;right:-7px;top:-8px;min-width:19px;height:19px;line-height:19px;padding:0 4px;box-sizing:content-box;border:2px solid var(--ink);border-radius:11px;background:var(--red);color:#fff;font:700 11px/19px var(--f-n);font-style:normal;text-align:center}.fd-bell.has{animation:fdBell .5s ease-in-out 2}',
+    '@keyframes fdBell{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}',
+    '.fd-stage .fd-push{position:absolute;left:8px;right:8px;top:8px;z-index:8;display:flex;align-items:center;gap:8px;padding:8px 11px;min-height:50px;border:0;border-radius:15px;background:rgba(248,248,250,.97);color:#1a1420;font-family:inherit;box-shadow:0 6px 22px rgba(0,0,0,.32);text-align:left;font-size:12.5px;line-height:1.35;animation:fdPush .32s cubic-bezier(.3,1.5,.5,1);cursor:pointer}',
+    '.fd-stage .fd-push i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#1a1420;color:#fff}.fd-stage .fd-push i svg{width:19px;height:19px}.fd-stage .fd-push span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.fd-stage .fd-push b{display:block;font-size:11px;color:#777;font-weight:700}',
+    '.fd-stage .fd-push.bad{background:#fff0ee}.fd-stage .fd-push.bad i{background:#e8382b}.fd-stage .fd-push.out{transition:transform .25s,opacity .25s;transform:translateY(-130%);opacity:0}',
+    '@keyframes fdPush{from{transform:translateY(-130%)}to{transform:none}}',
+    '.fd-stage .fd-inbox{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.42);display:flex;flex-direction:column;justify-content:flex-start}',
+    '.fd-stage .fd-inbox-c{margin:8px;max-height:calc(100% - 16px);display:flex;flex-direction:column;border-radius:16px;background:#f6f6f8;color:#1a1420;box-shadow:0 8px 26px rgba(0,0,0,.35);overflow:hidden;animation:fdPush .28s cubic-bezier(.3,1.3,.5,1)}',
+    '.fd-stage .fd-inbox-c h4{flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 8px 8px 14px;font-size:15px;font-weight:700;border-bottom:1px solid #e3e3e8}.fd-stage .fd-inbox-c h4 button{width:32px;height:32px;border:0;border-radius:50%;background:#e6e6ec;font-size:19px;line-height:1;color:#555}',
+    '.fd-stage .fd-inbox-l{flex:1;min-height:0;overflow-y:auto;padding:4px 10px 10px}.fd-stage .fd-nt{padding:9px 4px;border-bottom:1px solid #e9e9ee;font-size:13px;line-height:1.45}.fd-stage .fd-nt:last-child{border-bottom:0}',
+    '.fd-stage .fd-nt b{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#1a1420;border-radius:5px;padding:0 6px;margin-bottom:2px}.fd-stage .fd-nt.bad b{background:#e8382b}.fd-stage .fd-nt p{margin:0;overflow-wrap:anywhere}.fd-stage .fd-nt small{font-size:10.5px;color:#999}',
     '.fd-sheet{top:32%;border-radius:14px 14px 0 0;animation-name:fdUp;display:flex;flex-direction:column;overflow:hidden}.fd-sheet .fd-cms{flex:1;min-height:0;overflow-y:auto;padding:0 12px}',
     '@keyframes fdSlide{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}@keyframes fdUp{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}',
     '@keyframes fdIn{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}@keyframes fdPop{from{background:var(--pc)}to{background:var(--nb,#fff)}}',
@@ -16843,10 +17145,10 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     '.fd-s-dalv{background:#f5f5f5}.fd-dl-h{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 2px;background:#fff}.fd-dl-h nav{flex:1;display:flex;justify-content:center;gap:18px;font-size:14px;color:#999}.fd-dl-h nav b{color:#222;position:relative}.fd-dl-h nav b::after{content:"";position:absolute;left:25%;right:25%;bottom:-3px;height:2.5px;border-radius:2px;background:var(--pc)}',
     '.fd-dl-ch{flex:none;display:flex;gap:14px;padding:7px 12px;background:#fff;font-size:12.5px;color:#888;white-space:nowrap;overflow:hidden}.fd-dl-ch .on{color:#222;font-weight:700}',
     '.fd-wf{display:flex;gap:5px;padding:5px;align-items:flex-start}.fd-wf-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}',
-    '.fd-nt{background:#fff;border-radius:7px;overflow:hidden;cursor:pointer}.fd-nt-cv{position:relative}.fd-nt-cv .fd-me{position:absolute;right:5px;top:5px;z-index:1}',
-    '.fd-nt h4{font-size:12.5px;font-weight:500;line-height:1.4;padding:6px 7px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}',
-    '.fd-nt-f{display:flex;align-items:center;gap:4px;padding:5px 7px 7px;font-size:10.5px;color:#888}.fd-nt-f .fd-av{width:16px;height:16px;font-size:9px}.fd-nt-f span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fd-nt-f em{display:flex;align-items:center;gap:2px}.fd-nt-f em svg{font-size:13px}.fd-nt-f b{font-weight:400}',
-    '.fd-nt-lim{font-size:10px;color:#999;background:#f3f3f3;padding:2px 7px}',
+    '.fd-stage .fd-nt{background:#fff;border-radius:7px;overflow:hidden;cursor:pointer}.fd-stage .fd-nt-cv{position:relative}.fd-stage .fd-nt-cv .fd-me{position:absolute;right:5px;top:5px;z-index:1}',
+    '.fd-stage .fd-nt h4{font-size:12.5px;font-weight:500;line-height:1.4;padding:6px 7px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}',
+    '.fd-stage .fd-nt-f{display:flex;align-items:center;gap:4px;padding:5px 7px 7px;font-size:10.5px;color:#888}.fd-stage .fd-nt-f .fd-av{width:16px;height:16px;font-size:9px}.fd-stage .fd-nt-f span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fd-stage .fd-nt-f em{display:flex;align-items:center;gap:2px}.fd-stage .fd-nt-f em svg{font-size:13px}.fd-stage .fd-nt-f b{font-weight:400}',
+    '.fd-stage .fd-nt-lim{font-size:10px;color:#999;background:#f3f3f3;padding:2px 7px}',
     '.fd-tp{background:linear-gradient(160deg,var(--pc),#fff 140%);border-radius:7px;padding:9px 9px 10px;display:flex;flex-direction:column;gap:1px;color:#10240f}.fd-tp>b{font-size:15px}.fd-tp span{font-size:11.5px}.fd-tp small{font-size:10px;opacity:.7;margin-top:3px}',
     '.fd-dl-dcv{position:relative;background:#f5f5f5}.fd-dl-db{padding:11px 13px 12px}.fd-dl-db h3{font-size:16px;line-height:1.4;margin-bottom:7px;overflow-wrap:anywhere}.fd-dl-db p{font-size:14px;line-height:1.7;margin-bottom:4px;overflow-wrap:anywhere}.fd-tags{color:#2a5db0}',
     '.fd-dl-dc{border-top:1px solid #eee;padding:10px 13px 4px}.fd-dl-dc h5{font-size:12px;font-weight:400;color:#777}.fd-dl-dc h5 b{font-weight:400}',
@@ -16940,8 +17242,9 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       try {
         if (type === 'post') onPost(d);
         else if (type === 'comment') onComment(d);
+        else if (type === 'news') onNews(d);
         else if (type === 'sample') tickNums();
-        else if (type === 'reset') { resetStore(); pinned = false; pending.length = 0; view = followPlat() || 'dalv'; render(); }
+        else if (type === 'reset') { resetStore(); inboxOpen = false; unreadN = 0; pinned = false; pending.length = 0; view = followPlat() || 'dalv'; render(); }
         else if (type === 'start') render();
         else if (type === 'platChange') { if (d && PL(view).line === d.line) setView(d.plat, false); else drawBar(); }
         else if (type === 'unlock' || type === 'platJoin') drawBar();
@@ -18623,12 +18926,15 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       } catch (x) { /* 老浏览器 */ }
     }
     // 目标的写法：选择器 / 选择器列表（按顺序找第一个看得见的）/ 元素 / 返回前面任意一种（或一组元素）的函数。找不到返回空数组。lv 见上面，不写是 1。
+    // 简化版界面（body.lite）：拉杆、发布这些按钮不在了，操作都在机器上。原来指着按钮的目标，换成机器上那个零件在画面上的小框（#hot 里的 hs*，ui.js 的 liteHot 摆的）
+    const LMAP = window.SlopLite ? { '#btnSpin': '#hsLever', '#btnPub': '#hsPub', '#cSlot .bubble': '#hsHold', '#twTitle': '#hsHold', '#btnWash': '#hsStart', '#spinBox': '#hsDial', '#blogNote': '#hsDial', '#cWasher .paper': '#hsDial', '#blogBody': '#hsStart',
+      '#btnPull': '#hsPull', '#dCards': '#hsCards', '#dPicked': '#hsPull', '#dramaBody': '#hsPull', '#mini .mini-rc': '#pTok', '#noteBar': '#btnFeed', '#fFd': '#btnFeed', '#freq': '#pHp', '#btnZhou': '#hsZhou' } : null;
     function resolve(t, lv) {
       if (lv == null) lv = 1;
       if (!t) return [];
       if (typeof t === 'function') { try { t = t(); } catch (e) { return []; } if (!t) return []; }
       if (t.nodeType) return seen(t, lv) ? [t] : [];
-      if (typeof t === 'string') { let e = null; try { e = doc.querySelector(t); } catch (x) { e = null; }
+      if (typeof t === 'string') { if (LMAP && LMAP[t]) t = LMAP[t]; let e = null; try { e = doc.querySelector(t); } catch (x) { e = null; }
         // 手机上“更多选项”收着的时候，要指的东西在里面：先替玩家展开
         if (e && !vis(e) && e.closest && e.closest('#twOpts')) { const g = $('game'), b = $('optsMore'); if (g && b && vis(b) && !g.classList.contains('opts-open')) b.click(); }
         return e && seen(e, lv) ? [e] : []; }
@@ -19049,7 +19355,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
         const one = sel => { const e = doc.querySelector(sel); return e && vis(e) ? e.getBoundingClientRect() : null; };
         r = narrow ? (vw <= 620 ? -Math.round(w * 0.14) : 6) : 18;
         // 平时站在 3D 画面的右下角：监控小窗的上面（小窗不在就站在工位页签上面），靠着舞台右边。宽屏窄屏同一条规则
-        { const a = one('#pip') || one('#stations') || one('#ctl') || one('.mainnav'), sg = one('#stageInner'); b = a ? vh - a.top + 4 : 120; if (sg && !narrow) r = Math.max(r, vw - sg.right + 8); }
+        { const a = window.SlopLite ? one('.mainnav') : one('#pip') || one('#stations') || one('#ctl') || one('.mainnav'), sg = one('#stageInner'); b = a ? vh - a.top + 4 : 120; if (sg && !narrow) r = Math.max(r, vw - sg.right + 8); }
       }
       r = clamp(r, -w * 0.2, vw - w - 2); b = clamp(b, 2, vh - h - 2);
       const box = (rr, bb) => ({ left: vw - rr - w, right: vw - rr, top: vh - bb - h, bottom: vh - bb });
@@ -19513,6 +19819,14 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
       { id: 'stations', hold: true, dim: true, target: T_ST, cond: uiSee(T_ST), face: 'think', text: '这一排是工位，现在用的是图文机。另外两台晚点解锁。' },
       { id: 'shop', hold: true, dim: true, last: true, target: ['#btnShop'], face: 'smirk', text: () => (didPost() ? '牌子上的数也涨了。' : '') + '以后钱多了，点这里雇人替您发。' },
     ];
+    if (window.SlopLite) {
+      const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, ctBio: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
+      for (let i = STEPS.length - 1; i >= 0; i--) if (DROP[STEPS[i].id]) STEPS.splice(i, 1);
+      const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
+        spin: '拉一下右边的杆，换一条标题。', pub: '满意了，就按红色的“发布”。',
+        feed: () => (didPost() ? '发出去啦！' : '') + '发的东西、评论和通知，都在“平台”里看。', shop: () => '钱多了，点这里雇人替您发。' };
+      for (const st of STEPS) if (TX[st.id]) st.text = TX[st.id];
+    }
     function startGuide(fromId) {
       if (OFF) return; let i = 0; if (fromId != null) { const k = typeof fromId === 'number' ? fromId : STEPS.findIndex(s => s.id === fromId); if (k >= 0) i = k; }
       if (giftOpen()) { guideWait = { i: i }; return; }   // 全屏欢迎页开着：主线先不开，等它关了再从这一步讲（见 tick）
@@ -19537,12 +19851,15 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
        名字还叫 guide*，管的已经是全部教程：主线、情境讲解、“现在该干嘛？”。 */
     const guideLocked = () => !OFF && !pet.hidden && !endMode && (isTeach(cur) || !!susp);
     const lockPage = () => (cur && cur.kind === 'guide' ? pageOf(cur) : null);
-    function guideAllows(t) {
+    let cvPass = false;
+    function guideAllows(t, ev) {
       if (!t || !t.closest) return false;
       if (inPass(t) || t.closest(ALLOW_SEL)) return true;
+      if (ev && cvPass && t.id === 'cv' && ev.type !== 'pointerdown') return true;
       if (!cur) return !!t.closest('.ov');   // 主线让给浮层（结算小票、回看合同）的那一会儿没有气泡可点：浮层里的东西照常能用，不然关不掉它
       const p = lockPage(); if (!p || !(actStep(p) || p.allow)) return false;
-      for (const e of resolve(p.target)) { if (e === t || e.contains(t)) return true; if (p.ov && !p.allow) { const o = e.closest('.ov'); if (o && o.contains(t)) return true; } }   // allow（讲到乙方落款）：只放行目标那一块（输入框），合同上别的还不能点
+      for (const e of resolve(p.target)) { if (e === t || e.contains(t)) return true;
+        if (ev && ev.type === 'pointerdown' && t.id === 'cv' && e.parentNode && e.parentNode.id === 'hot') { const r = e.getBoundingClientRect(), m = 16; if (ev.clientX >= r.left - m && ev.clientX <= r.right + m && ev.clientY >= r.top - m && ev.clientY <= r.bottom + m) { cvPass = true; return true; } } if (p.ov && !p.allow) { const o = e.closest('.ov'); if (o && o.contains(t)) return true; } }   // allow（讲到乙方落款）：只放行目标那一块（输入框），合同上别的还不能点
       return false;
     }
     let lastNudge = 0;
@@ -19562,12 +19879,12 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
     function guideGuard(e) {
       if (!e.isTrusted) return; const tp = e.type, t = now(), pass = inPass(e.target);
       if (tp === 'pointerdown' && e.isPrimary !== false) {
-        gest = null;
-        if (!pass && guideLocked() && !guideAllows(e.target)) { gest = { menu: menuOpen, btn: e.button || 0, done: false, until: 0 }; noHold = false; unattended = false; lastInput = t; if (menuOpen) closeMenu(); }
+        gest = null; cvPass = false;
+        if (!pass && guideLocked() && !guideAllows(e.target, e)) { gest = { menu: menuOpen, btn: e.button || 0, done: false, until: 0 }; noHold = false; unattended = false; lastInput = t; if (menuOpen) closeMenu(); }
       }
       if (pass) return;   // 标了 data-xk-pass 的元素里面：一律放行，也不算“下一句”
       const eat = !!gest && !!GEST[tp] && (!gest.until || t < gest.until);
-      if (!eat && (!guideLocked() || guideAllows(e.target))) return;
+      if (!eat && (!guideLocked() || guideAllows(e.target, e))) return;
       e.stopPropagation(); if (e.cancelable) e.preventDefault();
       if (tp === 'pointerup' && gest && !gest.done) { gest.done = true; gest.until = t + 350; if (!gest.menu && !gest.btn) advance('screen'); }   // 触摸没有后续的 click：过 350ms 这个手势就算完
       else if (tp === 'click') gest = null;
