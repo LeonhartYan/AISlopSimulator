@@ -41,7 +41,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .top{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{font-family:var(--f-d);font-size:26px;line-height:1;display:flex;align-items:baseline;gap:2px;transform:rotate(-3deg);white-space:nowrap;flex:none}
 .lg-a{background:var(--ink);color:var(--yellow);padding:2px 6px;border-radius:6px}
-.lg-b{color:var(--red);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:1.25em;letter-spacing:.02em}
+/* 描边字：用一圈 text-shadow 画描边（--o 是描边粗细，--oc 是颜色；--ring-s 是整体偏移 --sx/--sy 的那一圈，用来做硬投影）。
+   以前是 -webkit-text-stroke 加 paint-order:stroke fill，不支持后者的浏览器（比如 123 版以前的 Chrome）会把描边画在字上面，整个字糊成黑的 */
+.lg-b,.dm,.combo,.slam-t,.floater,#endTitle,.rl-sub,.rl-hook b{--o:2.5px;--oc:var(--ink);--sc:var(--oc);--sx:0px;--sy:0px;--ring:calc(var(--o)*1) 0 0 var(--oc),calc(var(--o)*0.924) calc(var(--o)*0.383) 0 var(--oc),calc(var(--o)*0.707) calc(var(--o)*0.707) 0 var(--oc),calc(var(--o)*0.383) calc(var(--o)*0.924) 0 var(--oc),0 calc(var(--o)*1) 0 var(--oc),calc(var(--o)*-0.383) calc(var(--o)*0.924) 0 var(--oc),calc(var(--o)*-0.707) calc(var(--o)*0.707) 0 var(--oc),calc(var(--o)*-0.924) calc(var(--o)*0.383) 0 var(--oc),calc(var(--o)*-1) 0 0 var(--oc),calc(var(--o)*-0.924) calc(var(--o)*-0.383) 0 var(--oc),calc(var(--o)*-0.707) calc(var(--o)*-0.707) 0 var(--oc),calc(var(--o)*-0.383) calc(var(--o)*-0.924) 0 var(--oc),0 calc(var(--o)*-1) 0 var(--oc),calc(var(--o)*0.383) calc(var(--o)*-0.924) 0 var(--oc),calc(var(--o)*0.707) calc(var(--o)*-0.707) 0 var(--oc),calc(var(--o)*0.924) calc(var(--o)*-0.383) 0 var(--oc),calc(var(--o)*0.5) 0 0 var(--oc),calc(var(--o)*0.354) calc(var(--o)*0.354) 0 var(--oc),0 calc(var(--o)*0.5) 0 var(--oc),calc(var(--o)*-0.354) calc(var(--o)*0.354) 0 var(--oc),calc(var(--o)*-0.5) 0 0 var(--oc),calc(var(--o)*-0.354) calc(var(--o)*-0.354) 0 var(--oc),0 calc(var(--o)*-0.5) 0 var(--oc),calc(var(--o)*0.354) calc(var(--o)*-0.354) 0 var(--oc);--ring-s:calc(var(--sx) + var(--o)*1) var(--sy) 0 var(--sc),calc(var(--sx) + var(--o)*0.924) calc(var(--sy) + var(--o)*0.383) 0 var(--sc),calc(var(--sx) + var(--o)*0.707) calc(var(--sy) + var(--o)*0.707) 0 var(--sc),calc(var(--sx) + var(--o)*0.383) calc(var(--sy) + var(--o)*0.924) 0 var(--sc),var(--sx) calc(var(--sy) + var(--o)*1) 0 var(--sc),calc(var(--sx) + var(--o)*-0.383) calc(var(--sy) + var(--o)*0.924) 0 var(--sc),calc(var(--sx) + var(--o)*-0.707) calc(var(--sy) + var(--o)*0.707) 0 var(--sc),calc(var(--sx) + var(--o)*-0.924) calc(var(--sy) + var(--o)*0.383) 0 var(--sc),calc(var(--sx) + var(--o)*-1) var(--sy) 0 var(--sc),calc(var(--sx) + var(--o)*-0.924) calc(var(--sy) + var(--o)*-0.383) 0 var(--sc),calc(var(--sx) + var(--o)*-0.707) calc(var(--sy) + var(--o)*-0.707) 0 var(--sc),calc(var(--sx) + var(--o)*-0.383) calc(var(--sy) + var(--o)*-0.924) 0 var(--sc),var(--sx) calc(var(--sy) + var(--o)*-1) 0 var(--sc),calc(var(--sx) + var(--o)*0.383) calc(var(--sy) + var(--o)*-0.924) 0 var(--sc),calc(var(--sx) + var(--o)*0.707) calc(var(--sy) + var(--o)*-0.707) 0 var(--sc),calc(var(--sx) + var(--o)*0.924) calc(var(--sy) + var(--o)*-0.383) 0 var(--sc),var(--sx) var(--sy) 0 var(--sc);text-shadow:var(--ring)}
+.lg-b{color:var(--red);font-size:1.25em;letter-spacing:.02em}
 .lg-c{color:var(--ink);font-size:.7em;margin-left:3px}
 .plates{display:flex;gap:8px;flex:1;min-width:0}
 .plate{flex:1;min-width:0;background:var(--white);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:3px 9px 4px;display:flex;flex-direction:column;justify-content:center}
@@ -81,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   -webkit-mask-image:radial-gradient(ellipse at 50% 46%,transparent 34%,#000 78%);mask-image:radial-gradient(ellipse at 50% 46%,transparent 34%,#000 78%)}
 .speed.on{opacity:.6}
 .danmaku{--dm-lh:32px;position:absolute;inset:0 0 auto 0;height:64%;overflow:hidden;pointer-events:none;container-type:inline-size}
-.dm{position:absolute;left:100%;white-space:nowrap;line-height:calc(var(--dm-lh) - 2px);font-family:var(--f-k);font-size:21px;color:var(--white);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;
+.dm{position:absolute;left:100%;white-space:nowrap;line-height:calc(var(--dm-lh) - 2px);font-family:var(--f-k);font-size:21px;color:var(--white);
   animation:dm linear forwards;will-change:transform}
 .dm.bot{color:#cfc8d6;font-size:16px} .dm.ai{color:var(--cyan)} .dm.dm{color:var(--yellow);font-size:24px} .dm.mock{color:#ff9dbf} .dm.panic{color:#ffb38a;font-size:23px}
 @keyframes dm{from{transform:translateX(0)}to{transform:translateX(var(--dx,-200vw))}}
@@ -109,15 +112,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .pip-view{position:absolute;inset:0}
 .pip-hud{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:space-between;align-items:center;background:rgba(26,20,32,.72);color:var(--white);font-family:var(--f-n);font-size:10.5px;padding:2px 6px;white-space:nowrap}
 .pip-hud .rec{color:#ff6b5e} .pip-hud b{color:var(--yellow)}
-.combo{position:absolute;right:14px;top:14px;font-family:var(--f-d);text-align:center;transform:rotate(8deg);color:var(--pink);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none}
+.combo{position:absolute;right:14px;top:14px;font-family:var(--f-d);text-align:center;transform:rotate(8deg);color:var(--pink);--o:3px;pointer-events:none}
 .combo b{display:block;font-size:54px;line-height:.9} .combo span{font-size:18px}
 
 /* 特效层 */
 .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .slam{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot));font-family:var(--f-d);text-align:center;white-space:nowrap;
   animation:slamIn .22s cubic-bezier(.2,1.7,.4,1) both,slamOut .3s ease-in var(--hold) forwards}
-.slam-t{position:relative;display:block;color:var(--c);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--ink);line-height:1.05}
-.slam.xl .slam-t{font-size:clamp(54px,11vw,128px)} .slam.lg .slam-t{font-size:clamp(40px,7vw,78px)} .slam.md .slam-t{font-size:clamp(26px,4vw,42px);-webkit-text-stroke-width:7px;text-shadow:3px 3px 0 var(--ink)}
+.slam-t{position:relative;display:block;color:var(--c);--o:5px;--sx:6px;--sy:6px;text-shadow:var(--ring),var(--ring-s);line-height:1.05}
+.slam.xl .slam-t{font-size:clamp(54px,11vw,128px)} .slam.lg .slam-t{font-size:clamp(40px,7vw,78px)} .slam.md .slam-t{font-size:clamp(26px,4vw,42px);--o:3.5px;--sx:3px;--sy:3px}
 .slam-s{display:inline-block;margin-top:4px;background:var(--ink);color:var(--white);font-family:var(--f-b);font-size:14px;font-weight:700;padding:2px 12px;border-radius:6px}
 .slam.stutter .slam-t::before,.slam.stutter .slam-t::after{content:attr(data-t);position:absolute;left:0;top:0;-webkit-text-stroke:0;text-shadow:none;mix-blend-mode:multiply}
 .slam.stutter .slam-t::before{color:var(--cyan);animation:stA .09s steps(2) 9}
@@ -128,8 +131,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 @keyframes stA{0%{transform:translate(-9px,3px)}100%{transform:translate(7px,-4px)}}
 @keyframes stB{0%{transform:translate(8px,-3px)}100%{transform:translate(-7px,5px)}}
 @keyframes stJ{0%{transform:translate(-50%,-50%) rotate(var(--rot)) scale(1.06,.95)}100%{transform:translate(calc(-50% + 5px),-50%) rotate(var(--rot)) scale(.96,1.05)}}
-.floater{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-d);font-size:26px;color:var(--yellow);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;animation:floatUp 1.25s cubic-bezier(.2,.8,.3,1) forwards}
-.floater.bad{color:#ff8478} .floater.good{color:#7dffb3} .floater.sm{font-size:17px;-webkit-text-stroke-width:4px} .floater.tok{color:var(--white)}
+.floater{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-d);font-size:26px;color:var(--yellow);white-space:nowrap;animation:floatUp 1.25s cubic-bezier(.2,.8,.3,1) forwards}
+.floater.bad{color:#ff8478} .floater.good{color:#7dffb3} .floater.sm{font-size:17px;--o:2px} .floater.tok{color:var(--white)}
 @keyframes floatUp{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}15%{transform:translate(-50%,-70%) scale(1.25);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-260%) scale(1);opacity:0}}
 .stamp{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot));font-family:var(--f-d);font-size:clamp(44px,8vw,92px);line-height:1.05;color:var(--c);border:8px solid var(--c);border-radius:14px;padding:2px 26px;white-space:nowrap;
   background:rgba(255,255,255,.14);animation:stampIn .17s cubic-bezier(.3,1.9,.5,1) both,stampOut .4s ease 1.2s forwards;
@@ -683,16 +686,16 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .end-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:endIn .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes endIn{from{transform:scale(1.7);opacity:0}}
 .end-tag{font-family:var(--f-d);font-size:15px;line-height:1.5;background:var(--ink);color:var(--yellow);border:2px solid var(--yellow);border-radius:999px;padding:0 14px}
-#endTitle{margin:0;padding:0 .25em;font-family:var(--f-d);font-weight:400;font-size:clamp(34px,min(6.4vw,10.5vh),84px);line-height:1.1;color:var(--yellow);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;text-shadow:.07em .09em 0 var(--ink);transform:rotate(-2.5deg);text-wrap:balance}
+#endTitle{margin:0;padding:0 .25em;font-family:var(--f-d);font-weight:400;font-size:clamp(34px,min(6.4vw,10.5vh),84px);line-height:1.1;color:var(--yellow);--o:.08em;--sx:.07em;--sy:.09em;text-shadow:var(--ring),var(--ring-s);transform:rotate(-2.5deg);text-wrap:balance}
 .end-seal{align-self:flex-end;margin:-.7em 3% -.2em 0;position:relative;z-index:1;font-family:var(--f-d);font-size:clamp(22px,2.9vw,36px);line-height:1.15;white-space:nowrap;color:var(--red);border:5px solid var(--red);border-radius:10px;padding:0 13px 1px;
   outline:3px solid var(--red);outline-offset:3px;background:rgba(255,246,230,.94);transform:rotate(-12deg);animation:endSeal .42s cubic-bezier(.3,1.5,.5,1) .55s both}
 @keyframes endSeal{0%{scale:4;opacity:0}45%{scale:.92;opacity:1}70%{scale:1.06}100%{scale:1}}
 #endSub{margin:4px 0 0;max-width:min(640px,100%);font-size:13.5px;font-weight:700;line-height:1.45;color:var(--white);background:rgba(26,20,32,.86);border-radius:8px;padding:3px 13px}
 #ovEnd[data-end="lose"] .end-tag{color:#cfd8ee;border-color:#cfd8ee}
-#ovEnd[data-end="lose"] #endTitle{font-size:clamp(28px,min(5vw,8vh),64px);color:#d7deee;text-shadow:.07em .09em 0 #46527a;transform:rotate(1.5deg)}
+#ovEnd[data-end="lose"] #endTitle{font-size:clamp(28px,min(5vw,8vh),64px);color:#d7deee;--sc:#46527a;transform:rotate(1.5deg)}
 #ovEnd[data-end="lose"] .end-seal{align-self:center;margin:-.28em 0 0;font-size:clamp(28px,4.4vw,56px);border-width:6px;transform:rotate(-8deg)}
 #ovEnd[data-end="final"] .end-tag{background:var(--pink);color:var(--white);border-color:var(--ink)}
-#ovEnd[data-end="final"] #endTitle{font-size:clamp(36px,min(7vw,11.5vh),94px);color:var(--pink);text-shadow:.08em .1em 0 var(--yellow)}
+#ovEnd[data-end="final"] #endTitle{font-size:clamp(36px,min(7vw,11.5vh),94px);color:var(--pink);--sx:.08em;--sy:.1em;--sc:var(--yellow)}
 #ovEnd[data-end="final"] .end-seal{color:var(--ink);border-color:var(--ink);outline-color:var(--red);background:var(--yellow);border-radius:999px;padding-inline:18px;transform:rotate(7deg)}
 /* 字幕：一条一条出（出场时间是 showEnd 写的 animation-delay）；点一下空白处全部出完 */
 #ovEnd>.end-subs{margin-top:auto;width:min(1060px,100%);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
@@ -1157,7 +1160,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   #lnChip{display:none!important}
   .danmaku{--dm-lh:23px;top:86px;bottom:6px;height:auto}
   /* 手机上弹幕字小一号、描边细一点，轨道多、铺得开 */
-  .dm{font-size:15px;-webkit-text-stroke-width:3.5px} .dm.dm{font-size:15px} .dm.bot{font-size:12.5px} .dm.panic{font-size:16px}   /* .dm.dm 会匹配到每一条弹幕（类名是 dm dm 的那种写法），所以大小要在它这里定 */   /* 指标牌下面一直到画面底：原来只有 26% 高，三条轨道挤在一起，最下面一条被裁掉一半 */
+  .dm{font-size:15px;--o:1.75px} .dm.dm{font-size:15px} .dm.bot{font-size:12.5px} .dm.panic{font-size:16px}   /* .dm.dm 会匹配到每一条弹幕（类名是 dm dm 的那种写法），所以大小要在它这里定 */   /* 指标牌下面一直到画面底：原来只有 26% 高，三条轨道挤在一起，最下面一条被裁掉一半 */
 }
 /* —— 平台页自己的平台切换条：每个平台都带名字，像按钮 —— */
 #pnPlat .fd-bar{min-height:40px;gap:5px;padding:4px 8px;overflow-x:auto;scrollbar-width:none}
@@ -14611,7 +14614,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 .rl-tm{top:3%} .rl-tm .rl-art{display:block}
 .rl-tt{position:absolute;left:0;right:0;top:4%;font-size:2.7778cqw}
 /* 字幕、片头、结尾 */
-.rl-sub{position:absolute;left:4%;right:15%;bottom:26.500%;z-index:6;pointer-events:none;text-align:center;font:900 2.050em/1.28 var(--f-b);color:#ffe600;-webkit-text-stroke:.3em #000;paint-order:stroke fill;text-shadow:0 .1em .2em rgba(0,0,0,.6);letter-spacing:.02em}
+.rl-sub{position:absolute;left:4%;right:15%;bottom:26.500%;z-index:6;pointer-events:none;text-align:center;font:900 2.050em/1.28 var(--f-b);color:#ffe600;--o:.15em;--oc:#000;text-shadow:var(--ring),0 .14em .3em rgba(0,0,0,.6);letter-spacing:.02em}
 .rl-sub b{color:#fff;font-size:.82em}
 .rl-p-languo .rl-sub{right:4%;bottom:27.500%}
 .rl-in[data-ph=intro] .rl-sub,.rl-in[data-ph=hook] .rl-sub,.rl-in:not([data-ph]) .rl-sub{visibility:hidden}
@@ -14624,7 +14627,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 @keyframes rl-flash{0%{opacity:1}70%{opacity:1}78%{opacity:.2}84%{opacity:1}92%{opacity:0}100%{opacity:0}}
 .rl-hook{background:radial-gradient(circle at 50% 45%,rgba(120,0,20,.55),rgba(0,0,0,.86));z-index:7}
 .rl-in[data-ph=hook] .rl-hook{opacity:1}
-.rl-hook b{font:900 4.200em/1.1 'Noto Serif SC','Songti SC','SimSun',serif;color:#ffe94d;-webkit-text-stroke:.16em #7a0000;paint-order:stroke fill;text-shadow:.06em .08em 0 #7a0000,0 0 .5em #ff9a00;transform:rotate(-4deg)}
+.rl-hook b{font:900 4.200em/1.1 'Noto Serif SC','Songti SC','SimSun',serif;color:#ffe94d;--o:.08em;--oc:#7a0000;--sx:.06em;--sy:.08em;text-shadow:var(--ring),var(--ring-s),0 0 .6em #ff9a00;transform:rotate(-4deg)}
 .rl-in[data-ph=hook] .rl-hook b{animation:rl-pop .3s cubic-bezier(.2,1.8,.4,1)}
 .rl-hook p{margin:0;font:900 1.9em/1.3 var(--f-b);max-width:84%}
 .rl-hook span{font:700 1.5em/1.9 var(--f-b);background:#ffe94d;color:#1a1420;border-radius:1em;padding:0 1.1em;margin-top:.3em;box-shadow:0 .2em 0 #b98a00}
