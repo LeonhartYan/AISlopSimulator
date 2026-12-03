@@ -1385,7 +1385,7 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
 
-   一次只看一样：
+   一次只看一样（横屏够宽时例外：平台那台手机停在右边，和机器同时看得到，见最下面 body.dock）：
      机器页   3D 机器铺满整个窗口，直接点机器操作。机器上没有的按钮（发到哪个平台、买量、AI 声明、叫停、解锁）在底下一小条里。
      界面页   平台（手机 mockup）/ 招聘 / 运营，三选一，居中一列。
    顶上只留：Token、指标和目标、账期、警示灯、（有了才出现的）监管条。
@@ -1560,7 +1560,9 @@ body.lite #dCards{display:none!important}
   body.lite .ctl,body.lite .game[data-station] .ctl{bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 20px)}
   body.lite .mainnav{left:50%;right:auto;transform:translateX(-50%)}
   body.lite .camctl{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  body.lite .logo{display:none}   /* 让出位置，免得中间的指标牌压住账号牌 */
 }
+@media (min-width:761px) and (max-width:1100px){ body.lite .price{left:auto;right:150px;transform:none} }   /* 指标牌靠右边那三个按钮放，不压左边的牌子 */
 @media (max-width:760px){
   body.lite{--hud-h:98px}
   body.lite .logo{display:none}
@@ -1601,6 +1603,14 @@ body.lite #dCards{display:none!important}
   body.lite #dFanBar{flex:1 1 100%;min-width:0;justify-content:center}
   body.lite #btnPull{min-height:44px}
 }
+
+/* ---------- 横屏够宽（body.dock，ui.js 的 dockSync 定，手机多宽是 --dock-w）：平台这台手机停在右边，机器页里一直看得到 ---------- */
+body.lite.dock #btnFeed{display:none}
+body.lite.dock .game[data-view="work"] .side{display:grid;left:auto;right:12px;transform:none;top:calc(var(--hud-h) + 10px);bottom:calc(80px + env(safe-area-inset-bottom,0px));width:var(--dock-w);background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+body.lite.dock .ctl,body.lite.dock .game[data-station] .ctl{right:calc(var(--dock-w) + 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100% - var(--dock-w) - 130px)}
+body.lite.dock .mainnav{left:auto;right:12px;transform:none;width:var(--dock-w);justify-content:center}
+body.lite.dock .camctl{right:calc(var(--dock-w) + 24px);bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
 
 </style>
 
@@ -10261,7 +10271,7 @@ body.lite #dCards{display:none!important}
   'use strict';
   const THREE = window.THREE, T = window.SlopToon;
   if (!THREE || !T) {   // 3D 库没加载到：给一个空壳，游戏用按钮照样能玩
-    window.SlopStage = { ok: false, station: 'slot', models: {}, init() { return false; }, go(n) { this.station = n; }, punch() {}, shake() {}, setPip() {}, refreshText() {}, screenPos() { return null; }, partRect() { return null; }, step() { return null; }, orbit() {}, zoom() {}, resetView() {}, view() { return { yaw: 0, pitch: 0, zoom: 1 }; } };
+    window.SlopStage = { ok: false, station: 'slot', models: {}, init() { return false; }, go(n) { this.station = n; }, punch() {}, shake() {}, setPip() {}, refreshText() {}, screenPos() { return null; }, partRect() { return null; }, setDock() {}, step() { return null; }, orbit() {}, zoom() {}, resetView() {}, view() { return { yaw: 0, pitch: 0, zoom: 1 }; } };
     return;
   }
   const X = { slot: 0, washer: 9, gacha: 18, street: 30 };
@@ -10274,8 +10284,9 @@ body.lite #dCards{display:none!important}
     street: { look: [30, 1.95, 0], dir: [0.16, 0.2, 1], dist: 12.6 },
   };
   // 简化版界面（body.lite）：画布是整个窗口，上面压着一条顶栏、下面压着一排按钮。lite[0] 是横屏再乘的距离倍数，lite[1] 是镜头对准的高度再加多少（正数 = 机器在画面里往下挪）；lite[2]、lite[3] 是竖屏的
-  const LITE_V = { slot: [1.36, -0.02, 0.8, 0.1, 0], washer: [1.28, 0, 0.8, 0.1, 0], gacha: [1.2, 0, 1.02, 0.9, 0.32], street: [0.95, 0, 0.85, 0, 0] };   // 第五个数：横屏时镜头对准的点往右挪多少
+  const LITE_V = { slot: [1.36, -0.02, 0.8, 0.1, 0], washer: [1.28, 0, 0.8, 0.1, 0], gacha: [1.2, 0, 1.02, 0.9, 0.32, 1.3], street: [0.95, 0, 0.85, 0, 0, 1.6] };   // 第五个数：横屏时镜头对准的点往右挪多少
   const lite = () => !!window.SlopLite;
+  let dockPx = 0;   // 简化版横屏：画面右边被平台那台手机占掉多宽（像素）。机器按剩下那块的宽高比取景，再整体往左挪半个这么宽，正好落在剩下那块的中间
   const DISC = { slot: '#ff4f8b', washer: '#27c7e8', gacha: '#7b5cff', street: '#9aa3b8' };
   let renderer, scene, cam, pipCam, canvas, H = {}, ok = false, station = 'slot';
   const models = {};
@@ -10293,14 +10304,15 @@ body.lite #dCards{display:none!important}
   function viewOf(name) {
     const v = VIEW[name], look = new THREE.Vector3().fromArray(v.look), dir = new THREE.Vector3().fromArray(v.dir).normalize();
     const k = aspect < 1.25 ? Math.min(2.3, Math.pow(1.25 / aspect, 0.92)) : 1;   // 竖屏时把镜头拉远，免得机器被裁掉
-    const wide = clampN((aspect - 1.25) / 0.35, 0, 1), kd = v.desk ? 1 + (v.desk - 1) * wide : 1; if (v.deskY != null) look.y += (v.deskY - v.look[1]) * wide;   // 画面比 1.25 宽才开始拉近，到 1.6 拉满，中间平滑过渡
-    let kl = 1; if (lite() && LITE_V[name]) { const L = LITE_V[name], tall = 1 - wide; kl = L[0] * wide + L[2] * tall; look.y += L[1] * wide + L[3] * tall; look.x += (L[4] || 0) * wide; }
+    const L = lite() ? LITE_V[name] : null, wide = L ? clampN((aspect - 0.6) / 0.4, 0, 1) : clampN((aspect - 1.25) / 0.35, 0, 1), kd = v.desk ? 1 + (v.desk - 1) * wide : 1; if (v.deskY != null) look.y += (v.deskY - v.look[1]) * wide;   // 画面比 1.25 宽才开始拉近，到 1.6 拉满，中间平滑过渡
+    // 简化版：距离取“高度放得下”（L[0]，够宽时由它定）和“宽度放得下”（L[2] 乘竖屏拉远的倍数）里远的那个，中间的宽高比（方窗口、右边停着手机的横屏）才不会把机器裁掉；对准点的偏移在宽高比 0.6 到 1 之间从竖屏的过渡到横屏的
+    let kAll = k * kd; if (L) { const tall = 1 - wide; const a0 = L[5] || 1.25, kw = aspect < a0 ? Math.min(2.3, Math.pow(a0 / aspect, 0.92)) : 1; kAll = Math.max(L[0] * (v.desk || 1), L[2] * kw); /* L[5]：这个场景比这个宽高比窄就开始按宽度拉远（牌桌和楼下那条街比机器宽，要早一点） */ look.y += L[1] * wide + L[3] * tall; look.x += (L[4] || 0) * wide; }
     const o = ORB[name];
     if (o && (o.yaw || o.pitch)) {   // 绕着看的那个点转：先把默认方向拆成水平角和俯仰角，再加上玩家转的量
       const yaw = Math.atan2(dir.x, dir.z) + o.yaw, pitch = clampN(Math.asin(clampN(dir.y, -1, 1)) + o.pitch, PITCH_MIN, PITCH_MAX), c = Math.cos(pitch);
       dir.set(Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c);
     }
-    return { look, pos: look.clone().addScaledVector(dir, v.dist * k * kd * kl * (o ? o.zoom : 1)) };
+    return { look, pos: look.clone().addScaledVector(dir, v.dist * kAll * (o ? o.zoom : 1)) };
   }
   // 玩家转了视角 / 缩放以后，把镜头立刻放到新位置（正在工位之间滑动时只改终点）
   function applyOrbit() {
@@ -10333,7 +10345,8 @@ body.lite #dCards{display:none!important}
   }
   function resize() {
     const r = canvas.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const pr = Math.min(2, window.devicePixelRatio || 1);
-    renderer.setPixelRatio(pr); renderer.setSize(r.width, r.height, false); aspect = r.width / r.height; cam.aspect = aspect; cam.updateProjectionMatrix();
+    renderer.setPixelRatio(pr); renderer.setSize(r.width, r.height, false); const dk = Math.min(dockPx, r.width * 0.5); aspect = (r.width - dk) / r.height; cam.aspect = r.width / r.height;
+    if (dk > 0) cam.setViewOffset(r.width, r.height, dk / 2, 0, r.width, r.height); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
     const v = viewOf(station); to.look.copy(v.look); to.pos.copy(v.pos); if (tweenK >= 1) { cur.look.copy(v.look); cur.pos.copy(v.pos); }
   }
   function render(dt) {
@@ -10489,6 +10502,7 @@ body.lite #dCards{display:none!important}
       return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height };
     },
     // 当前工位上几个能点的零件（interactive 里的名字）合起来在画面上占的框，单位是画布里的像素；找不到、在镜头背后、正在换工位时返回 null
+    setDock(px) { px = Math.max(0, Math.round(px) || 0); if (px === dockPx) return; dockPx = px; if (ok) resize(); },
     partRect(names) {
       if (!ok || tweenK < 1) return null; const m = models[station]; if (!m || !m.interactive) return null; const r = canvas.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
       for (const it of m.interactive) { if (names.indexOf(it.name) < 0 || !it.object) continue; let vis = true; for (let o = it.object; o; o = o.parent) if (!o.visible) { vis = false; break; } if (!vis) continue;
@@ -11341,12 +11355,23 @@ body.lite #dCards{display:none!important}
      同一时间只有一个页面开着，没有叠在一起的抽屉。#game 上的 data-view 是窄屏正在看的那一页，data-panel 是右边那一列停在哪一页。 */
   const PANEL_EL = { plat: 'pnPlat', news: 'pnNews', shop: 'shop', ops: 'ops' }, narrowQ = LITE ? { matches: true } : window.matchMedia ? window.matchMedia('(max-width:980px)') : { matches: false };
   let view = 'work', panel = 'plat', unread = 0;
+  /* 简化版、横屏够宽时（body.dock）：平台那台手机停在右边，机器页里一直看得到，发了马上能看到反馈；这时不再有单独的“平台”页，主菜单里那个按钮收掉。
+     竖屏和窄窗口放不下，还是切换。手机多宽在这里算（--dock-w），3D 画面按这个宽度让位（Stage.setDock）。 */
+  let dock = false, dockW = 0;
+  function dockSync() {
+    if (!LITE) return; const vw = window.innerWidth, vh = window.innerHeight, on = vw >= 960 && vh >= 560 && vw / vh >= 1.2;
+    const w = on ? Math.round(Math.max(290, Math.min(400, vw * 0.3, (vh - 150) * 0.62))) : 0; if (on === dock && w === dockW) return; dock = on; dockW = w;
+    document.body.classList.toggle('dock', on); document.body.style.setProperty('--dock-w', w + 'px'); if (Stage.setDock) Stage.setDock(on ? w + 24 : 0);
+    if (on && view === 'plat') view = 'work'; navSyncUI();
+    try { document.dispatchEvent(new CustomEvent('slop:nav', { detail: { view: view, panel: panel } })); } catch (e) { /* 老浏览器 */ }
+  }
   function navSyncUI() {
     const g = $('game'), narrow = narrowQ.matches; g.dataset.view = view; g.dataset.panel = panel; g.classList.toggle('feed-open', narrow && view === 'plat');
-    for (const k in PANEL_EL) $(PANEL_EL[k]).hidden = narrow ? view !== k : panel !== k;
+    for (const k in PANEL_EL) $(PANEL_EL[k]).hidden = narrow ? view !== k && !(dock && k === 'plat' && view === 'work') : panel !== k;
     for (const b of $('mainNav').children) { const on = narrow ? b.dataset.view === view : b.dataset.view === panel; b.setAttribute('aria-pressed', on); }
   }
   function nav(v, quiet) {
+    if (dock && v === 'plat') v = 'work';   // 手机已经停在右边了
     if (v !== 'work' && !PANEL_EL[v]) return; const was = view + '|' + panel;
     if (v === 'work') view = 'work'; else { view = v; panel = v; }
     navSyncUI();
@@ -11607,7 +11632,7 @@ body.lite #dCards{display:none!important}
       getDial() { return S().blog.s; }, onDial(v) { if (S().un.blog) Core.A.setBlogS(v); },
     });
     if (!ok) $('game').classList.add('no3d');
-    if (LITE) { Stage.setPip(false); J.toast = (msg, kind) => J.danmaku(msg, 'sys' + (kind === 'bad' ? ' bad' : kind === 'good' ? ' good' : '')); $('btnWork').querySelector('b').textContent = '机器';
+    if (LITE) { dockSync(); window.addEventListener('resize', dockSync); Stage.setPip(false); J.toast = (msg, kind) => J.danmaku(msg, 'sys' + (kind === 'bad' ? ' bad' : kind === 'good' ? ' good' : '')); $('btnWork').querySelector('b').textContent = '机器';
       $('studio').placeholder = '工作室简介（可不写）'; $('declareBtn').querySelector('b').textContent = 'AI 声明'; $('declareBtn').title = '声明为 AI 生成：流量 −90%'; }
     wire(); bind(); bindPause();
     // 有存档就读回来；没有、或者读不了，照常从第 1 单的合同开始。读不了的那一份另存一个 .bad，免得马上被新的存档盖掉
@@ -11621,7 +11646,7 @@ body.lite #dCards{display:none!important}
       if (i >= 170 || n % 2 === 0) { Stage.punch(0.16 + Math.min(1, (i - 150) / 50) * 0.3); J.pulse($('price'), 'beat'); }
       $('stage').classList.toggle('beat-b', i >= 180 && n % 2 === 1);
     };
-    window.SlopNav = { go: nav, home: navHome, sub: subTab, get view() { return view; }, get panel() { return panel; }, get narrow() { return narrowQ.matches; } };
+    window.SlopNav = { go: nav, home: navHome, sub: subTab, get view() { return view; }, get panel() { return panel; }, get narrow() { return narrowQ.matches; }, get dock() { return dock; } };
     window.__slop = { nav: nav, get S() { return S(); }, core: Core, stage: Stage, tick(n) { for (let i = 0; i < n && !Core.paused; i++) Core.tick(0.2); hud(); }, go: go, reset: reset,
       // 等于玩家盖章接单：立刻生效并开始计时。这一单已经开始了就返回 false
       accept(studio) { return sign(studio == null ? null : studio, 0); }, openContract: openContract, closeContract: closeContract,
@@ -18934,7 +18959,8 @@ body.lite #dCards{display:none!important}
       if (!t) return [];
       if (typeof t === 'function') { try { t = t(); } catch (e) { return []; } if (!t) return []; }
       if (t.nodeType) return seen(t, lv) ? [t] : [];
-      if (typeof t === 'string') { if (LMAP && LMAP[t]) t = LMAP[t]; let e = null; try { e = doc.querySelector(t); } catch (x) { e = null; }
+      if (typeof t === 'string') { if (LMAP && LMAP[t]) t = LMAP[t]; if (t === '#btnFeed' && doc.body.classList.contains('dock')) t = '#pnPlat .fd-stage';   // 横屏：平台那台手机就停在右边，直接指它
+        let e = null; try { e = doc.querySelector(t); } catch (x) { e = null; }
         // 手机上“更多选项”收着的时候，要指的东西在里面：先替玩家展开
         if (e && !vis(e) && e.closest && e.closest('#twOpts')) { const g = $('game'), b = $('optsMore'); if (g && b && vis(b) && !g.classList.contains('opts-open')) b.click(); }
         return e && seen(e, lv) ? [e] : []; }
@@ -19355,7 +19381,8 @@ body.lite #dCards{display:none!important}
         const one = sel => { const e = doc.querySelector(sel); return e && vis(e) ? e.getBoundingClientRect() : null; };
         r = narrow ? (vw <= 620 ? -Math.round(w * 0.14) : 6) : 18;
         // 平时站在 3D 画面的右下角：监控小窗的上面（小窗不在就站在工位页签上面），靠着舞台右边。宽屏窄屏同一条规则
-        { const a = window.SlopLite ? one('.mainnav') : one('#pip') || one('#stations') || one('#ctl') || one('.mainnav'), sg = one('#stageInner'); b = a ? vh - a.top + 4 : 120; if (sg && !narrow) r = Math.max(r, vw - sg.right + 8); }
+        { const a = window.SlopLite ? one('.mainnav') : one('#pip') || one('#stations') || one('#ctl') || one('.mainnav'), sg = one('#stageInner'); b = a ? vh - a.top + 4 : 120; if (sg && !narrow) r = Math.max(r, vw - sg.right + 8);
+          const dk = window.SlopLite && doc.body.classList.contains('dock') ? one('#pnPlat') : null; if (dk) { r = vw - dk.left + 10; b = 12; const c = one('#ctl'); if (c && c.right > vw - r - w - 4) b = vh - c.top + 4; } }   // 横屏：右边是那台手机，站到它左边的角上
       }
       r = clamp(r, -w * 0.2, vw - w - 2); b = clamp(b, 2, vh - h - 2);
       const box = (rr, bb) => ({ left: vw - rr - w, right: vw - rr, top: vh - bb - h, bottom: vh - bb });
@@ -19824,7 +19851,7 @@ body.lite #dCards{display:none!important}
       for (let i = STEPS.length - 1; i >= 0; i--) if (DROP[STEPS[i].id]) STEPS.splice(i, 1);
       const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
         spin: '拉一下右边的杆，换一条标题。', pub: '满意了，就按红色的“发布”。',
-        feed: () => (didPost() ? '发出去啦！' : '') + '发的东西、评论和通知，都在“平台”里看。', shop: () => '钱多了，点这里雇人替您发。' };
+        feed: () => (didPost() ? '发出去啦！' : '') + (doc.body.classList.contains('dock') ? '发的东西、评论和通知，都在右边这台手机里。' : '发的东西、评论和通知，都在“平台”里看。'), shop: () => '钱多了，点这里雇人替您发。' };
       for (const st of STEPS) if (TX[st.id]) st.text = TX[st.id];
     }
     function startGuide(fromId) {
