@@ -942,6 +942,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 
 </style>
 
+<script>window.SLOP_GIFT_BASE='gift/';</script>
 </head>
 <body>
 <div class="game" id="game" data-station="slot">
@@ -10637,7 +10638,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
   function orderOut() {
     const ids = P.list.map(t => t.id), have = new Set(ids), old = P.ghost || [];
     old.forEach((id, k) => {
-      if (!/^g-/.test(id) || have.has(id)) return; let prev = -1;
+      if (!/^[gp]-/.test(id) || have.has(id)) return; let prev = -1;
       for (let j = k - 1; j >= 0 && prev < 0; j--) prev = ids.indexOf(old[j]);
       ids.splice(prev + 1, 0, id); have.add(id);
     });
@@ -10858,6 +10859,23 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
     const want = P.giftWait; if (want && fresh.some(t => t.id === want)) { P.giftWait = null; if (P.mode !== 'follow') { const i = P.list.findIndex(t => t.id === want); if (i >= 0 && i !== P.cur) switchTo(i); } }
     listVer++; uiDirty = true; emit('list'); return fresh.length;
   }
+  // 公共歌单（mods/gift.js 开局交进来）：所有人不用口令就能听的那批，{ id, title, by, dur, load() → Promise<地址> }。待遇和音乐文件夹里的歌一样，音频第一次放才取回来。
+  // 已经在列表里的（本机预览的音乐文件夹、或者这个人自己的私人订制歌单里有同一首）就不重复加
+  function addPublic(list) {
+    const fresh = [];
+    for (const it of list || []) {
+      if (!it || !it.id || !it.load || fresh.some(t => t.id === it.id)) continue;
+      if (P.list.some(t => t.id === it.id || ((t.gift || t.remote) && t.title === it.title && t.by === it.by))) continue;
+      const t = localTrack({ id: it.id, remote: true, title: it.title, by: it.by, url: null, img: it.img || null }); t.pub = true; t.genre = '公共歌单'; t.load = it.load;
+      if (!t.dur && it.dur) t.dur = it.dur; fresh.push(t);
+    }
+    if (!fresh.length) return 0;
+    relist(() => { P.list.push(...fresh); });
+    if (P.ghost && fresh.some(t => P.ghost.includes(t.id))) applyOrder(P.ghost);
+    P.order = null;
+    const want = P.giftWait; if (want && fresh.some(t => t.id === want)) { P.giftWait = null; if (P.mode !== 'follow') { const i = P.list.findIndex(t => t.id === want); if (i >= 0 && i !== P.cur) switchTo(i); } }
+    listVer++; uiDirty = true; emit('list'); return fresh.length;
+  }
   function dropGift(owner) {
     const cur = curTrack(), hit = P.list.filter(t => t.gift && (!owner || t.owner === owner)); if (!hit.length) return 0;
     if (cur && hit.includes(cur)) stopLocal();
@@ -10902,7 +10920,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
     } catch (e) { console.error('[music]', e); }
     applyOrder(prefs.order);
     P.ghost = prefs.order || null;
-    const want = P.wait; P.wait = null; if (want && /^g-/.test(want) && !P.list.some(t => t.id === want)) P.giftWait = want;   // 上次放的是专属曲目：等它解密回来
+    const want = P.wait; P.wait = null; if (want && /^[gp]-/.test(want) && !P.list.some(t => t.id === want)) P.giftWait = want;   // 上次放的是专属曲目：等它解密回来
     if (want && P.mode !== 'follow') { const i = P.list.findIndex(t => t.id === want && !t.bad); if (i >= 0 && i !== P.cur) switchTo(i); }
     listVer++; uiDirty = true; probeDur(); emit('list');
   }
@@ -10972,7 +10990,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
       else { killSess(); P.pos = Math.floor(frac * tr.bars) * 16; P.nextT = 0; P.stut = 0; } uiDirty = true; },
     addFiles, addRemote, removeLocal,
     // 专属曲目：addGift 交进来、dropGift 收回去、giftImg 补封面；codeBox(fn) 把播放器底下的口令框露出来，玩家填了就调 fn(口令) → Promise<提示文字>
-    addGift, dropGift, giftImg(id, url) { const t = P.list.find(x => x.id === id); if (t) { t.img = url; listVer++; uiDirty = true; emit('list'); } },
+    addGift, addPublic, dropGift, giftImg(id, url) { const t = P.list.find(x => x.id === id); if (t) { t.img = url; listVer++; uiDirty = true; emit('list'); } },
     codeBox(fn) { U.codeFn = fn || null; if (U.code) U.code.hidden = !fn; },
     open(v) { if (U.open) U.open(v !== false); },
     // 把列表里第 from 首挪到第 to 首的位置（都是整张列表里的下标），顺序自动保存
@@ -17492,16 +17510,25 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
   /* ---------- 取密文、解密 ---------- */
   async function getFile(name) {
     if (PACK) return PACK[name] ? unb64(PACK[name]) : null;
-    try { const r = await fetch(base() + name); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
+    // 名单索引每次都向服务器核对一下：网站刚更新时，浏览器里存着的旧索引（比如还是空的那份）不会挡路
+    try { const r = await fetch(base() + name, /\.json$/.test(name) ? { cache: 'no-cache' } : undefined); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
   }
-  let indexP = null;
+  let indexP = null, indexBad = 0;
   function loadIndex() {
-    if (!indexP) indexP = (async () => {
+    // 上一次没取到（网不好、网站还没更新完）的话，过 15 秒可以再取一次，不会一直记着“没有”
+    if (indexP && indexBad && Date.now() - indexBad > 15000) { indexP = null; indexBad = 0; }
+    if (!indexP) (indexP = (async () => {
       if (!subtle) return null;
       const buf = await getFile('index.json'); if (!buf) return null;
       try { const j = JSON.parse(new TextDecoder().decode(buf)); return j && j.v === 1 && Array.isArray(j.ids) && j.ids.length ? j : null; } catch (e) { return null; }
-    })();
+    })()).then(v => { if (!v) indexBad = Date.now(); });
     return indexP;
+  }
+  // 公共歌单：所有人不用口令就能听的那批。没有这份清单（老的打包结果、取不到）就当没有
+  async function loadPublic() {
+    if (!subtle) return [];
+    const buf = await getFile('public.json'); if (!buf) return [];
+    try { const j = JSON.parse(new TextDecoder().decode(buf)); return j && j.v === 1 && Array.isArray(j.tracks) ? j.tracks : []; } catch (e) { return []; }
   }
   async function derive(word, idx) {
     const k = await subtle.importKey('raw', new TextEncoder().encode(norm(word)), 'PBKDF2', false, ['deriveBits']);
@@ -17569,7 +17596,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
       if (!api || !api.addGift) return;   // 没有播放器就没地方放，整个功能不开
       window.SlopMods.css('gift', CSS);
       const open = new Map();   // 编号 → 这一份的内容（称呼、曲目）
-      let ov = null, busy = false; const tried = new Set();
+      let ov = null, busy = false, st = 0; const tried = new Set(), studio = document.getElementById('studio');
 
       // 把一份解开的内容交给播放器。first：刚解锁（置顶）；不然是下次打开页面认回来（回到上次的位置）
       function install(id, man, first) {
@@ -17621,11 +17648,11 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
       // 试一个口令。返回 { ok, text }：text 是给播放器口令框显示的那句话
       async function tryWord(word, quiet) {
         const w = norm(word); if (!w) return { ok: false, text: '先填口令。' };
-        const idx = await loadIndex(); if (!idx) return { ok: false, text: '这一版里没有可以兑换的东西。' };
+        const idx = await loadIndex(); if (!idx) return { ok: false, none: true, text: '这一版里没有可以兑换的东西。' };
         const d = await derive(w, idx);
         if (idx.ids.indexOf(d.id) < 0) return { ok: false, text: '口令不对。' };
         if (open.has(d.id)) { if (!quiet) welcome(d.id, open.get(d.id)); return { ok: true, text: '这个口令已经兑换过了，曲目在列表最上面。' }; }
-        const man = await openGift(d.id, d.key); if (!man) return { ok: false, text: '口令对上了，但内容取不回来。' };
+        const man = await openGift(d.id, d.key); if (!man) return { ok: false, none: true, text: '口令对上了，但内容取不回来。' };
         keep(got().filter(g => g.id !== d.id).concat([{ id: d.id, k: b64(d.key) }]));
         install(d.id, man, true); welcome(d.id, man);
         return { ok: true, text: '兑换成功：' + man.name + ' 的专属曲目已经放到列表最上面。' };
@@ -17635,8 +17662,11 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
         if (busy || ov) return; const full = norm(text); if (!full) return;
         const cand = [full].concat(full.split(/[\s,，。.!！?？、;；:：“”"'()（）]+/)).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).filter(x => !tried.has(x)).slice(0, 5);
         if (!cand.length) return; busy = true;
-        try { for (const c of cand) { tried.add(c); const r = await tryWord(c, true); if (r.ok) break; } } catch (e) { console.error('[gift]', e); }
+        // 只有真验过、确实不对的才记成“试过了”；名单没取到、内容没取回来的不记，下次还能再试
+        try { for (const c of cand) { const r = await tryWord(c, true); if (r.ok) break; if (r.none) break; tried.add(c); } } catch (e) { console.error('[gift]', e); }
         busy = false;
+        // 验的这会儿框里的字又变了（打字快、或者用输入法）的话，把最新的再验一遍，不漏掉
+        if (!ov && studio && norm(studio.value) !== full) { clearTimeout(st); st = setTimeout(() => tryText(studio.value), 200); }
       }
 
       // 下次打开页面：把解锁过的认回来
@@ -17646,15 +17676,23 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
         return n;
       }
 
-      const studio = document.getElementById('studio'); let st = 0;
       if (studio) {
-        studio.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => tryText(studio.value), 650); });
+        studio.addEventListener('input', e => { clearTimeout(st); if (e.isComposing) return; st = setTimeout(() => tryText(studio.value), 650); });   // 输入法还在拼的时候不验，等字上屏
+        studio.addEventListener('compositionend', () => { clearTimeout(st); st = setTimeout(() => tryText(studio.value), 650); });
         studio.addEventListener('change', () => { clearTimeout(st); tryText(studio.value); });
       }
       // 口令框：确定这一版里有东西可换才露出来（单文件版、本地预览、指定了目录时开局就查；别的情况等有人在合同上填了字再查）
+      // 公共歌单交给播放器。忘掉口令（测试用）以后也再交一遍，把被私人订制那份顶掉的公共歌补回来
+      let pubList = null;
+      const showPublic = async () => {
+        if (!api.addPublic) return 0; if (!pubList) pubList = await loadPublic();
+        const n = api.addPublic(pubList.map(t => { let p = null; return { id: 'p-' + t.h, title: t.title, by: t.by, dur: t.dur, load: () => p || (p = blobUrl(t).catch(e => { p = null; throw e; })) }; }));
+        for (const t of pubList) if (t.cover) blobUrl(t.cover).then(u => api.giftImg('p-' + t.h, u), () => {});
+        return n;
+      };
       const showBox = () => loadIndex().then(idx => { if (idx) api.codeBox(w => tryWord(w, false)); return !!idx; });
       const eager = !!PACK || isLocal || typeof window.SLOP_GIFT_BASE === 'string' || got().length > 0;
-      MOD.ready = (music.ready || Promise.resolve()).then(() => (eager ? showBox().then(restore) : 0)).catch(e => { console.error('[gift]', e); });
+      MOD.ready = (music.ready || Promise.resolve()).then(() => (eager ? showPublic().catch(() => 0).then(showBox).then(restore) : 0)).catch(e => { console.error('[gift]', e); });
       if (!eager && studio) studio.addEventListener('input', function once() { studio.removeEventListener('input', once); showBox(); });
 
       MOD.debug = {
@@ -17663,7 +17701,8 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
         index: () => loadIndex().then(i => i && { iter: i.iter, n: i.ids.length }),
         close: play => { if (ov) (play ? ov.querySelector('.gf-go') : ov.querySelector('.gf-later')).click(); },
         // 忘掉这个浏览器里解锁过的（测试用）：曲目从播放器里拿走，下次要重新填口令
-        forget() { keep([]); open.clear(); tried.clear(); return api.dropGift(); },
+        forget() { keep([]); open.clear(); tried.clear(); const n = api.dropGift(); showPublic(); return n; },
+        public: () => loadPublic().then(l => l.length),
       };
     },
   };
