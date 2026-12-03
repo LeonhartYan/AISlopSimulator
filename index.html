@@ -1556,7 +1556,7 @@ body.lite .price-goal{margin-left:0;font-family:var(--f-d);font-size:17px;color:
 body.lite .price-goal::before{content:"/ "}
 body.lite .pbar{height:9px;margin-top:3px}
 body.lite .ctr-tab{display:none}
-body.lite .rumor{margin-top:3px;font-size:11.5px} body.lite .rumor.nil{display:none} body.lite .rumor b{display:none}
+body.lite .rumor{margin-top:3px;font-size:11.5px} body.lite .rumor b{display:none}
 @media (min-width:1400px){ body.lite .price{width:360px} }
 @media (max-width:999px){
   body.lite{--hud-h:146px}
@@ -1583,7 +1583,7 @@ body.lite .cpanel .crow{display:contents}
 body.lite #blogBody,body.lite #dramaBody{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 body.lite #blogBody[hidden],body.lite #dramaBody[hidden]{display:none}
 /* 机器上已经有的、和只是说明的：不出现 */
-body.lite .tw-tip,body.lite .acts,body.lite #optsMore,body.lite #emoBox,body.lite #manShare,body.lite .pp-info,
+body.lite .tw-tip,body.lite .acts,body.lite #optsMore,body.lite #manShare,body.lite .pp-info,
 body.lite .paper,body.lite .dialbox,body.lite #btnWash,body.lite .lockbox p,
 body.lite #dAskTip,body.lite #btnPlan,
 body.lite .rl-entry,body.lite #cStreet,body.lite #btnZhou,body.lite #streetCap,body.lite .bubble.zhou .bubble-s,body.lite #dPatch .muted{display:none!important}
@@ -1853,6 +1853,68 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
 }
 @media (max-width:980px){ body:not(.lite) .camhint{display:none} }   /* 工作台窄屏：画面很小，说明不放 */
 
+/* 工作台：指标牌搬进顶栏（ui.js 的 liteTop），样子和位置都和沉浸式一样。宽 1000 以上夹在牌子和右边按钮中间，窄了单独占顶栏最后一行、居中 */
+body.ut .top>.price{position:absolute;left:50%;top:-1px;right:auto;bottom:auto;rotate:none;transform:translateX(-50%);z-index:31;min-width:0;width:min(330px,28vw);padding:4px 14px 7px;border-radius:16px;border-width:3px;outline-width:3px;box-shadow:0 4px 0 rgba(26,20,32,.35);cursor:pointer}
+body.ut .top>.price.hot{animation:none} body.ut .top>.price.beat{animation:none}
+body.ut .top>.price .price-row{gap:8px;justify-content:center;white-space:nowrap}
+body.ut .top>.price .price-k{font-size:15px}
+body.ut .top>.price b#vIdx{font-size:34px;font-variant-numeric:tabular-nums;min-width:2.9em;text-align:right}
+body.ut .top>.price .price-goal{margin-left:0;font-family:var(--f-d);font-size:17px;color:#fff}
+body.ut .top>.price .price-goal::before{content:"/ "}
+body.ut .top>.price .pbar{height:9px;margin-top:3px}
+body.ut .top>.price .ctr-tab{display:none}
+body.ut .top>.price .rumor{margin-top:3px;font-size:11.5px} body.ut .top>.price .rumor b{display:none}
+@media (min-width:1400px){ body.ut .top>.price{width:360px} }
+body.ut:not(.lite) .top>.price{transform:translateX(-50%)}
+
+/* 合同底下的盖章按钮：居中 */
+.signbar{justify-content:center;text-align:center}
+.signbar .sign-tip{flex-basis:100%;text-align:center}
+
+/* 发到哪个平台：选中的不下沉（以前往下挪 3 像素，两个按钮看起来不在一行） */
+.platpick.duo .pp.on,.platpick.duo .pp.on.flip{transform:none;box-shadow:0 4px 0 var(--ink);animation:none}
+.platpick.duo .pp.pp-alt:hover,.platpick.duo .pp.pp-alt:active{transform:none}
+.platpick.duo .pp.pp-alt:active{box-shadow:0 2px 0 var(--ink);filter:brightness(.96)}
+.platpick.duo{align-items:stretch}
+@media (min-width:1000px){ body.ut:not(.lite) .top:has(>.price){min-height:88px} }   /* 指标牌一直带着“辟谣进度”那一行，顶栏按它的高度留出来，不压住通知条 */
+
+/* 3D 画面里没解锁的机器：锁画在机器正中，解锁按钮在机器上方（ui.js 的 lock3d，位置由 stage.js 每帧对准机器） */
+.lk3{position:absolute;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lk3[hidden]{display:none}
+.lk3-ico{position:relative;flex:none;width:clamp(40px,var(--lk,80px),96px);transform:rotate(-6deg);filter:drop-shadow(0 4px 0 rgba(26,20,32,.35))}
+.lk3-ico svg{display:block;width:100%;height:auto}
+.lk3-b{position:relative;flex:none;pointer-events:auto;white-space:nowrap;min-height:46px;padding:3px 20px;z-index:1}
+.lk3-b b{display:block} .lk3-b small{display:block}
+.lk3-b.off{filter:grayscale(1);opacity:.85;cursor:not-allowed}
+.lk3-b.rdy{animation:lk3Glow 1.3s ease-in-out infinite}
+@keyframes lk3Glow{0%,100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,212,59,.0)}50%{box-shadow:0 4px 0 var(--ink),0 0 0 7px rgba(255,212,59,.75)}}
+.lk3:not(.cur) .lk3-b{display:none}
+.lk3:not(.cur) .lk3-ico{width:clamp(30px,var(--lk,60px),70px)}
+body.lk3d .ctl .lockbox .big{display:none}
+@media (max-width:999px){
+  body.ut:not(.lite) .top{flex-wrap:wrap}
+  body.ut:not(.lite) .top>.price{position:relative;left:auto!important;top:auto;transform:none;order:99;flex:0 0 100%;max-width:380px;margin:2px auto 4px}
+}
+
+/* 解锁那一下：锁扣弹开、整把锁跳一下后淡出，按钮先淡掉 */
+.lk3-sh{transform-box:view-box;transform-origin:47px 34px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.lk3.open .lk3-sh{transform:translateY(-12px) rotate(28deg)}
+.lk3.open .lk3-ico{animation:lk3Open 1.05s ease-in forwards}
+.lk3.open .lk3-b{opacity:0;transform:scale(.9);transition:opacity .2s,transform .2s;pointer-events:none}
+@keyframes lk3Open{0%{transform:rotate(-6deg)}30%{transform:rotate(4deg) scale(1.12)}55%{transform:rotate(0) scale(1.08);opacity:1}100%{transform:translateY(-26px) scale(.9);opacity:0}}
+/* 3D 零件能按的时候是材质变亮（stage.js），不再画 2D 的光圈 */
+#hot i.rdy::before,#hot i.rdy::after{display:none!important}
+/* 顶栏：播放器、各个按钮和 Token / 账期那几块牌子一样高、顶端对齐 */
+body.ut #btnTools{height:58px;margin-top:0;align-self:flex-start}
+@media (min-width:1280px){ body.ut .top>.mu-mini{height:58px;margin-top:0;align-self:flex-start;box-sizing:border-box} }
+@media (min-width:1600px){ body.ut .top>.tools{margin-top:0;align-self:flex-start;align-items:stretch} body.ut .top>.tools>button{height:58px;box-sizing:border-box} }
+@media (max-width:760px){ body.ut #btnTools{height:44px} }
+/* 沉浸式：表情浓度放进底下那条（机器上调不了） */
+body.lite #cSlot #emoBox{display:flex!important;align-items:center;gap:5px;flex:none}
+body.lite #cSlot #emoBox .optk{font-size:12px;white-space:nowrap}
+body.lite #cSlot #emoBox .seg-b{padding:1px 7px;font-size:12px}
+body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBox .seg-b{padding:0 5px;font-size:11px}
+
 </style>
 
 <script>window.SLOP_GIFT_BASE='gift/';</script>
@@ -1927,10 +1989,10 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
           <div class="platpick" id="ppTw" role="group" aria-label="图文发到哪个平台"></div>
           <!-- 标题分三段，每一段都是一个按钮：点一下锁住这个词（拉杆时它不换），和机器上滚轮下面的锁定键是同一个 -->
           <div class="bubble"><div class="bubble-t" id="twTitle"><button type="button" class="tw-w" id="h0" aria-pressed="false" aria-label="锁住情绪词" title="点一下锁住这个词，拉杆时它不换"><span></span></button><i class="tw-p">！</i><button type="button" class="tw-w" id="h1" aria-pressed="false" aria-label="锁住身份" title="点一下锁住这个词，拉杆时它不换"><span></span></button><i class="tw-p">：</i><button type="button" class="tw-w" id="h2" aria-pressed="false" aria-label="锁住钩子" title="点一下锁住这个词，拉杆时它不换"><span></span></button></div><div class="bubble-s"><span class="stars" id="twStars"></span><button type="button" class="tw-buy" id="btnBuy" title="花 Token 给下一条图文买一颗星，发出去才生效；换词不会丢"></button><span id="twNote">预计爆款程度</span><span class="tw-tip">点哪个词，就锁住哪个词</span></div></div>
-          <!-- 左发布、右拉杆：和机器上红色发布键、右侧拉杆的位置一致 -->
+          <!-- 左拉杆、右发布：先拉杆换词，再发 -->
           <div class="crow acts">
-            <button class="big b-pub" id="btnPub"><b>发布</b><small>2 Token<span class="kh"> · 回车</span></small></button>
             <button class="big b-spin" id="btnSpin"><b>拉杆</b><small>1 Token<span class="kh"> · 空格</span></small></button>
+            <button class="big b-pub" id="btnPub"><b>发布</b><small>2 Token<span class="kh"> · 回车</span></small></button>
           </div>
           <!-- 手机上次要的选项默认收起，点这一条展开（宽屏不显示这个按钮，选项一直在） -->
           <button type="button" class="more-t" id="optsMore" aria-expanded="false" aria-controls="twOpts"><span>更多选项</span><small>表情浓度 · AI 声明</small><i aria-hidden="true">▾</i></button>
@@ -2121,7 +2183,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     </div>
     <div class="biowrap" id="bioWrap">
       <label class="bio-l" for="studio">乙方落款：给你的工作室写一句简介。之后的所有内容都不用你写了。</label>
-      <input type="text" id="studio" maxlength="40" placeholder="例：认真做内容的两人小团队" autocomplete="off" enterkeyhint="done">
+      <input type="text" id="studio" maxlength="40" placeholder="工作室简介（可选，建议写）" autocomplete="off" enterkeyhint="done">
     </div>
     <p class="muted small" id="introFoot">有声音 · 全部内容提前写好，不接任何模型。</p>
     <button type="button" class="reset-link" id="introReset" data-xk-pass hidden>重置进度，回到第 1 单</button>
@@ -3305,7 +3367,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     uniform vec3 uColor; uniform vec3 uShade; uniform vec3 uRimColor; uniform vec3 uEmissive; uniform vec3 uSpecColor;
     uniform float uRim; uniform float uSpec; uniform float uShin; uniform float uBands; uniform float uHalftone;
     uniform float uShadeAt; uniform float uOpacity; uniform float uUseMap; uniform float uMapMix; uniform float uAlphaTest;
-    uniform float uUnlit;
+    uniform float uUnlit; uniform float uGray; uniform float uGlow;
     uniform vec3 uLightDirV; uniform sampler2D uMap;
     varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vTint;
     void main(){
@@ -3346,6 +3408,8 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
       float rw = fwidth(r) + 0.01;
       col += uRimColor * smoothstep(0.66 - rw, 0.66 + rw, r) * uRim * (0.35 + 0.65 * lit);
       col += uEmissive;
+      if(uGlow > 0.0){ col = col * (1.0 + 0.85 * uGlow) + col * smoothstep(0.35, 0.95, r) * 1.4 * uGlow + base * 0.18 * uGlow; }   // 能按的零件：整块变亮，原来的颜色不变
+      if(uGray > 0.0){ float lum = dot(col, vec3(0.299, 0.587, 0.114)); col = mix(col, vec3(lum * 0.62 + 0.24), uGray); }   // 没解锁的机器：褪成灰的
       gl_FragColor = vec4(col, alpha);
     }`;
 
@@ -3389,7 +3453,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
         uRim: { value: opts.rim == null ? 0.25 : opts.rim }, uSpec: { value: opts.spec || 0 }, uShin: { value: opts.shininess || 40 },
         uBands: { value: opts.bands || 2 }, uHalftone: { value: opts.halftone || 0 }, uShadeAt: { value: opts.shadeAt == null ? 0.05 : opts.shadeAt },
         uOpacity: { value: opts.opacity == null ? 1 : opts.opacity }, uUseMap: { value: opts.map ? 1 : 0 }, uMap: { value: opts.map || null },
-        uMapMix: { value: opts.mapMode === 'replace' ? 1 : 0 }, uAlphaTest: { value: opts.alphaTest || 0 }, uUnlit: { value: opts.unlit ? 1 : 0 },
+        uMapMix: { value: opts.mapMode === 'replace' ? 1 : 0 }, uAlphaTest: { value: opts.alphaTest || 0 }, uUnlit: { value: opts.unlit ? 1 : 0 }, uGray: { value: 0 }, uGlow: { value: 0 },
         uLightDirV: G.uLightDirV,
       },
       vertexShader: VERT, fragmentShader: FRAG,
@@ -6036,6 +6100,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     const api = {
       group, update, refreshText, setItems, setReels, spin, leverPull, setHeld, press, burst, setJackpot, setTheme, setProgress,
       getTheme() { return { id: themeId, k: themeK }; },
+      focus: [leverG, holds[0].cap, holds[1].cap, holds[2].cap, pub, glass],   // 画面小的时候默认视角一定要露出来的部分：拉杆、三个锁定键、发布键、转轮窗口
       interactive: [{ object: leverG, name: 'lever' }, { object: holds[0].cap, name: 'hold0' }, { object: holds[1].cap, name: 'hold1' }, { object: holds[2].cap, name: 'hold2' }, { object: pub, name: 'publish' }],
       onClick(name) {
         if (name === 'lever') api.demo['拉杆转一把']();
@@ -7021,6 +7086,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     let dragDemo = null;
     return {
       group, update(dt, t) { if (dragDemo) dragDemo(dt); update(dt, t); }, refreshText, setTheme,
+      focus: [knob, startBtn, screen],   // 画面小的时候默认视角一定要露出来的部分：旋钮、开始键、屏幕
       interactive: [{ object: knob, name: 'dial' }, { object: startBtn, name: 'start' }, { object: door, name: 'door' }],
       setStrength, dialDrag, loadPaper, run, press,
       onClick(name) {
@@ -9263,6 +9329,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     let demoHover = -1, demoStep = -1;
     const api = {
       setReady(on) { btnReady = on ? 1 : 0; },
+      focus: [new THREE.Box3(new THREE.Vector3(-0.8 - CW / 2, TY, 0.04 - CH / 2), new THREE.Vector3(-0.8 + 4 * 0.37 + CW / 2, TY + 0.05, 0.56 + CH / 2)), strip, btnG],   // 画面小的时候默认视角一定要露出来的部分：牌桌上那 10 个格子、胶片、抽卡键（格子用机器自己坐标里的框）
       group: group, update: update, interactive: interactive, refreshText: refreshText, setLabels: setLabels,
       deal: deal, hover: hover, pick: pick, setPicked: setPicked, setStep: setStep, clear: clear, press: press, showSeal: showSeal,
       onClick: function (name) { if (name === 'pull') { press('pull'); deal(randomOf(Math.max(0, step))); } else if (/^card\d$/.test(name)) pick(Number(name.slice(4))); },
@@ -9596,7 +9663,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     flowCostMul: 1.5, flowQ: 1.45, flowQIdle: 1.25, flowWatch: 60,        // 工作流：每条内容的 Token 是原来的几倍（三个智能体各烧一遍）；每条内容的效果是原来的几倍
     wage: 0.2,                            // 每个实习生每秒的工资（Token）。叫停了也照发，开除才停
     hire: { tw: [40, 60, 90, 130], blog: [50, 80, 120, 170], drama: [150, 220, 300, 400] },   // 招第 1–4 个人的价钱
-    distillNeed: { tw: 40, blog: 20, drama: 3 },    // 炼 Skill 要的训练数据：这条线的实习生累计产出多少条
+    distillNeed: { tw: 30, blog: 15, drama: 2 },    // 炼 Skill 要的训练数据：这条线的实习生累计产出多少条（原来 40 / 20 / 3，降到 3/4）
     distillStaff: 2,                      // 炼 Skill 时这条线至少有几个实习生
     distillCost: { tw: 200, blog: 250, drama: 500 },
     flowCost: { tw: 500, blog: 500, drama: 900 },  // 升级成工作流的价钱
@@ -10207,7 +10274,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
   // 接下一条活：这一条是谁做、做什么，现在就定下来
   function rollJob(k, L) {
     const need = lineEvery(k, L), q = (st, key) => !!st && st.q === key; let st = null;
-    if (L.tier === 1) { st = L.staff[L.rr++ % L.staff.length]; if (q(st, 'slack') && Math.random() < BAL.slackP) { L.job = { t: 0, need: Math.min(need, BAL.slackMax), slack: true, st }; L.cur = { title: pick(SLACK), p: 0, who: st.name }; return; } }
+    if (L.tier === 1) { st = L.staff[L.rr++ % L.staff.length]; const woke = L.woke; L.woke = 0; if (q(st, 'slack') && !woke && Math.random() < BAL.slackP) { L.job = { t: 0, need: Math.min(need, BAL.slackMax), slack: true, st }; L.cur = { title: pick(SLACK), p: 0, who: st.name }; return; } }
     const J = { t: 0, need, st }; let title;
     if (k === 'tw') {
       if (L.tier >= 2) J.c = bestCombo(L.tier >= 3 ? 3 : 2);
@@ -10359,6 +10426,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
       if (S.t < S.haltUntil) return false; const info = twBuyInfo(); if (info.full) { toast('已经五星了，再买也是五星。', 'info'); return false; }
       if (!spend(info.cost, false)) return false; S.twBuy = (S.twBuy || 0) + 1; if (once('buyStar')) log('第一次给图文买量：星是买的'); emit('twBuy', { n: S.twBuy, cost: info.cost }); return true;
     },
+    wake(k) { const L = S.lines[k]; if (!L || !L.job || !L.job.slack) return false; const who = L.job.st ? L.job.st.name : '实习生'; L.job = null; L.cur = null; L.woke = 1; if (L.staff && L.staff.length) L.rr = (L.rr + L.staff.length - 1) % L.staff.length; toast(who + ' 被叫醒了，回去干活。', 'info'); emit('wake', { line: k }); return true; },
     setEmoji(v) { S.emoji = v; }, setDeclare(v) { S.declare = v; },
     setBlogS(v) { S.blog.s = clamp(Math.round(v), 0, 100); emit('blogS'); },
     publishBlog() { if (S.t < S.haltUntil) return false; if (S.t < acc('blog').cool) { toast('站点刚被' + PLAT.blog.name + '除名，新域名还要 ' + Math.ceil(acc('blog').cool - S.t) + ' 秒才抓取。', 'info'); return false; } if (!spend(3, true)) return false; publishBlog(S.blog.s, true); return true; },
@@ -10563,19 +10631,57 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
   const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
   const ptrs = new Map(); let pinch = null, ctlEl = null;
   const bases = {}; let swAt = 0, hovSt = null, hovAt = 0;   // 每个工位脚下的台子；上一次点别的机器切工位的时刻；鼠标正指着哪台别的机器
+  const FIT = { slot: { k: 1, x: 0, y: 0 }, washer: { k: 1, x: 0, y: 0 }, gacha: { k: 1, x: 0, y: 0 }, street: { k: 1, x: 0, y: 0 } };   // 画面小时为了露出重要部分，默认视角要拉远多少倍、往哪边挪（镜头平面里的距离）
+  let SAFE = { t: 0, r: 0, b: 0, l: 0 }; const fBox = new THREE.Box3(), fCam = new THREE.PerspectiveCamera();   // 画布四边被网页元素盖住的宽度（像素）
+  const gray = {}, mBox = {}, pins = {}; let safeT = 0;
+  const glow = {};   // 能按的零件发光：名字（interactive 里的）→ { u: uGlow, on }
+  function glowOf(st, part) {
+    const key = st + ':' + part; if (glow[key]) return glow[key]; const m = models[st], it = m && m.interactive && m.interactive.find(i => i.name === part); if (!it || !it.object) return null;
+    const g = glow[key] = { u: { value: 0 }, on: false }, dup = new Map();
+    it.object.traverse(o => { if (!o.material || o.userData.outlineOf) return; const fix = (mt) => { if (!mt || !mt.uniforms || !mt.uniforms.uGlow || mt.uniforms.uGlow === g.u) return mt; if (!dup.has(mt)) { const c = mt.clone(); c.uniforms = Object.assign({}, mt.uniforms, { uGlow: g.u }); c.userData = Object.assign({}, mt.userData, { glowOwner: key }); dup.set(mt, c); } return dup.get(mt); };
+      o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); });
+    return g;
+  }   // 变灰的程度（每台机器一份）；整台机器的包围盒；跟着机器走的网页元素（锁和解锁按钮）；画面顶上被顶栏盖住多高
+  /* 让一台机器（连同脚下的台子）变灰：它用到的三渲二材质都接到同一个 uGray 上。别的机器也在用的材质先复制一份，免得一起变灰 */
+  function grayOf(name) {
+    if (gray[name]) return gray[name]; const g = gray[name] = { u: { value: 0 }, t: 0 }, dup = new Map();
+    const take = (m) => { if (!m || !m.uniforms || !m.uniforms.uGray) return m; if (m.uniforms.uGray === g.u) return m;
+      if (m.userData.grayOwner && m.userData.grayOwner !== name) { if (!dup.has(m)) { const c = m.clone(); c.uniforms = Object.assign({}, m.uniforms, { uGray: g.u }); c.userData = { grayOwner: name }; dup.set(m, c); } return dup.get(m); }
+      m.userData.grayOwner = name; m.uniforms.uGray = g.u; return m; };
+    for (const root of [models[name] && models[name].group, bases[name]]) if (root) root.traverse(o => { if (!o.material) return; o.material = Array.isArray(o.material) ? o.material.map(take) : take(o.material); });
+    return g;
+  }
+  // 整台机器在画面上占的框（画布里的像素，不裁到画布里面）。包围盒只算一次：机器不会挪
+  function modelRect(name) {
+    const m = models[name]; if (!ok || !m) return null; let b = mBox[name]; if (!b) { b = mBox[name] = new THREE.Box3(); m.group.updateMatrixWorld(true); m.group.traverse(o => { if (o.isMesh && o.visible && o.geometry && !o.userData.outlineOf) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.union(pBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); }
+    if (b.isEmpty()) return null; const r = canvas.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < 8; i++) { pV.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); if (pV.z > 1) return null; const x = (pV.x + 1) / 2 * r.width, y = (1 - pV.y) / 2 * r.height; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cw: r.width, ch: r.height };
+  }
+  // 每帧把锁和解锁按钮挪到机器身上：框就是机器在画面上占的那块。机器的中心跑出画面了就藏起来
+  function placePins() {
+    for (const name in pins) { const el = pins[name]; if (!el || !el.isConnected) continue; const q = modelRect(name);
+      // 只算机器露在画面里（顶栏下面）的那一块：锁画在这块的正中；按钮尽量放在机器顶上，顶上被盖住了就往下挪到露出来的地方
+      const vx0 = q ? Math.max(SAFE.l, q.x) : 0, vx1 = q ? Math.min(q.cw - Math.max(SAFE.r, Math.min(dockPx, q.cw * 0.5)), q.x + q.w) : 0, vy0 = q ? Math.max(safeT, SAFE.t, q.y) : 0, vy1 = q ? Math.min(q.ch - SAFE.b, q.y + q.h) : 0;   // 扣掉右边的手机、底下那条、左边的工位按钮
+      const off = !q || vx1 - vx0 < 60 || vy1 - vy0 < 60 || (q.x + q.w / 2 < 0 || q.x + q.w / 2 > q.cw); if (el.hidden !== off) el.hidden = off; if (off) continue;
+      const by = Math.max(safeT + 28, Math.min(q.y - 30, vy1 - 28)), v = [vx0, vy0, vx1 - vx0, vy1 - vy0].map(n => Math.round(n)), key = v.join(',') + ',' + Math.round(by); if (el._k === key) continue; el._k = key;
+      el.style.left = v[0] + 'px'; el.style.top = v[1] + 'px'; el.style.width = v[2] + 'px'; el.style.height = v[3] + 'px';
+      el.style.setProperty('--bt', Math.round(by - v[1]) + 'px'); el.style.setProperty('--lk', Math.round(Math.min(v[2], v[3]) * 0.34) + 'px'); }
+  }
 
-  function viewOf(name) {
+  function viewOf(name, noOrb) {
     const v = VIEW[name], look = new THREE.Vector3().fromArray(v.look), dir = new THREE.Vector3().fromArray(v.dir).normalize();
     const k = aspect < 1.25 ? Math.min(2.3, Math.pow(1.25 / aspect, 0.92)) : 1;   // 竖屏时把镜头拉远，免得机器被裁掉
     const L = lite() ? LITE_V[name] : null, wide = L ? clampN((aspect - 0.6) / 0.4, 0, 1) : clampN((aspect - 1.25) / 0.35, 0, 1), kd = v.desk ? 1 + (v.desk - 1) * wide : 1; if (v.deskY != null) look.y += (v.deskY - v.look[1]) * wide;   // 画面比 1.25 宽才开始拉近，到 1.6 拉满，中间平滑过渡
     // 简化版：距离取“高度放得下”（L[0]，够宽时由它定）和“宽度放得下”（L[2] 乘竖屏拉远的倍数）里远的那个，中间的宽高比（方窗口、右边停着手机的横屏）才不会把机器裁掉；对准点的偏移在宽高比 0.6 到 1 之间从竖屏的过渡到横屏的
     let kAll = k * kd; if (L) { const tall = 1 - wide; const a0 = L[5] || 1.25, kw = aspect < a0 ? Math.min(2.3, Math.pow(a0 / aspect, 0.92)) : 1; kAll = Math.max(L[0] * (v.desk || 1), L[2] * kw); /* L[5]：这个场景比这个宽高比窄就开始按宽度拉远（牌桌和楼下那条街比机器宽，要早一点） */ look.y += L[1] * wide + L[3] * tall; look.x += (L[4] || 0) * wide; }
-    const o = ORB[name];
+    const F = FIT[name]; if (F && (F.x || F.y)) { const rt0 = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up0 = dir.clone().cross(rt0).normalize(); look.addScaledVector(rt0, F.x).addScaledVector(up0, F.y); }
+    const o = noOrb ? null : ORB[name];
     if (o && (o.yaw || o.pitch)) {   // 绕着看的那个点转：先把默认方向拆成水平角和俯仰角，再加上玩家转的量
       const yaw = Math.atan2(dir.x, dir.z) + o.yaw, pitch = clampN(Math.asin(clampN(dir.y, -1, 1)) + o.pitch, PITCH_MIN, PITCH_MAX), c = Math.cos(pitch);
       dir.set(Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c);
     }
-    const dist = v.dist * kAll * (lite() ? kIns : 1) * (o ? o.zoom : 1);
+    const dist = v.dist * kAll * (lite() ? kIns : 1) * (F ? F.k : 1) * (o ? o.zoom : 1);
     if (o && (o.px || o.py)) { const rt = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(rt).normalize(); look.addScaledVector(rt, o.px).addScaledVector(up, o.py); }   // 平移：看的点和镜头一起在镜头平面里挪
     return { look, pos: look.clone().addScaledVector(dir, dist), dist };
   }
@@ -10613,10 +10719,38 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
       base.position.set(X[name], name === 'street' ? -0.16 : -0.115, 0); base.userData.noOutline = name !== 'street' ? false : false; scene.add(base); T.outline(base, { thickness: 0.03 }); bases[name] = base;
     }
   }
+  function focusBox(name) {
+    const m = models[name]; fBox.makeEmpty(); if (!m) return fBox; const objs = m.focus || (m.interactive || []).map(i => i.object);
+    // 按机器摆好时的位置算（开场动画里机器可能还在半空、缩着），所以先换到机器自己的坐标里，再放回它该在的地方
+    m.group.updateMatrixWorld(true); const inv = m.group.matrixWorld.clone().invert();
+    for (const o of objs) { if (!o) continue; if (o.isBox3) { fBox.union(o); continue; } let vis = true; for (let p = o; p && p !== m.group; p = p.parent) if (!p.visible) { vis = false; break; } if (vis) fBox.union(pBox.setFromObject(o).applyMatrix4(inv)); }
+    if (!fBox.isEmpty()) fBox.translate(pV.set(X[name], 0, 0));
+    return fBox;
+  }
+  function fitStation(name, W, Hh) {
+    const f = FIT[name]; if (!f) return; f.k = 1; f.x = 0; f.y = 0; const b = focusBox(name); if (b.isEmpty()) return;
+    const S = { x0: Math.max(SAFE.l, Math.min(insL, W * 0.2)) + 8, y0: SAFE.t + 8, x1: W - Math.max(SAFE.r, Math.min(dockPx, W * 0.5)) - 8, y1: Hh - SAFE.b - 8 }, sw = S.x1 - S.x0, sh = S.y1 - S.y0; if (sw < 80 || sh < 80) return;
+    for (let it = 0; it < 8; it++) {
+      const v = viewOf(name, true); fCam.copy(cam); fCam.fov = 34; fCam.updateProjectionMatrix(); fCam.position.copy(v.pos); fCam.lookAt(v.look); fCam.updateMatrixWorld();
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, behind = false;
+      for (let i = 0; i < 8; i++) { pV.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(fCam); if (pV.z > 1) { behind = true; break; } const x = (pV.x + 1) / 2 * W, y = (1 - pV.y) / 2 * Hh; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (behind) { f.k = Math.min(2.4, f.k * 1.3); continue; }
+      const need = Math.max((x1 - x0) / sw, (y1 - y0) / sh); if (need > 1.005 && f.k < 2.4) { f.k = Math.min(2.4, f.k * need * 1.02); continue; }
+      let dx = 0, dy = 0; if (x0 < S.x0) dx = S.x0 - x0; else if (x1 > S.x1) dx = S.x1 - x1; if (y0 < S.y0) dy = S.y0 - y0; else if (y1 > S.y1) dy = S.y1 - y1;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) break; const wpp = 2 * v.dist * Math.tan(34 * Math.PI / 360) / Hh; f.x -= dx * wpp; f.y += dy * wpp;
+    }
+  }
+  function fitAll() { const r = canvas.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; scene.updateMatrixWorld(true); for (const n in FIT) fitStation(n, r.width, r.height); }
+  // 盖住的地方没变时也隔一会儿重算一次（刚开局时机器的零件可能还没摆好、字体还没加载完），真变了才挪镜头
+  function refitQuiet() {
+    const o = FIT[station], k = o.k, x = o.x, y = o.y; fitAll(); if (Math.abs(o.k - k) < 1e-3 && Math.abs(o.x - x) < 1e-3 && Math.abs(o.y - y) < 1e-3) return;
+    const v = viewOf(station); to.look.copy(v.look); to.pos.copy(v.pos); if (tweenK >= 1) { cur.look.copy(v.look); cur.pos.copy(v.pos); }
+  }
   function resize() {
     const r = canvas.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const pr = Math.min(2, window.devicePixelRatio || 1);
     renderer.setPixelRatio(pr); renderer.setSize(r.width, r.height, false); const dk = Math.min(dockPx, r.width * 0.5), il = Math.min(insL, r.width * 0.2), it = Math.min(insT, r.height * 0.45); aspect = (r.width - dk - il) / (r.height - it); kIns = it > 0 ? Math.max(1, 0.82 * r.height / (r.height - it)) : 1; cam.aspect = r.width / r.height;
     if (dk > 0 || il > 0 || it > 0) cam.setViewOffset(r.width, r.height, (dk - il) / 2, -it / 2, r.width, r.height); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
+    fitAll();
     const v = viewOf(station); to.look.copy(v.look); to.pos.copy(v.pos); if (tweenK >= 1) { cur.look.copy(v.look); cur.pos.copy(v.pos); }
   }
   function render(dt) {
@@ -10628,9 +10762,11 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     cam.position.copy(cur.pos); if (shakeK > 0.001) { cam.position.x += (Math.random() - 0.5) * shakeK; cam.position.y += (Math.random() - 0.5) * shakeK; }   // 镜头平时不动，只有震屏时抖
     cam.lookAt(cur.look); cam.updateMatrixWorld();
     for (const k in models) { try { if (models[k].update) models[k].update(dt, time); } catch (e) { if (!models[k]._err) { models[k]._err = 1; console.error(e); } } }
+    for (const k in gray) { const g = gray[k]; if (g.wait > 0) { g.wait -= dt; continue; } if (g.t < g.u.value) g.u.value = Math.max(g.t, g.u.value - dt / 1.4); else if (Math.abs(g.t - g.u.value) > 0.002) g.u.value += (g.t - g.u.value) * (1 - Math.pow(0.004, dt)); else g.u.value = g.t; }   // 解锁时等锁打开（0.45 秒），再用 1.4 秒从灰慢慢变回彩色
+    for (const k in glow) { const g = glow[k], to = g.on ? 0.55 + 0.3 * Math.sin(time * 4.2) : 0; g.u.value += (to - g.u.value) * Math.min(1, dt * 8); if (!g.on && g.u.value < 0.004) g.u.value = 0; }
     const r = canvas.getBoundingClientRect();
     renderer.setScissorTest(false); renderer.setViewport(0, 0, r.width, r.height); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, true);
-    T.setCamera(cam); renderer.render(scene, cam);
+    T.setCamera(cam); renderer.render(scene, cam); placePins();
     // 监控小窗
     if (pipOn && pipEl && station !== 'street' && tweenK >= 1) {
       const p = pipEl.getBoundingClientRect(); if (p.width > 8 && p.height > 8) {
@@ -10673,8 +10809,8 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     if (ptrs.size === 2 && (!drag || drag.kind === 'orbit')) {   // 第二根手指落下：改成双指捏合缩放
       const p = Array.from(ptrs.values()); drag = null; downName = null; pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 }; return;
     }
-    // 按住中键，或者按着 Shift 再按左键：拖动整个画面（平移）。这时不管鼠标底下是不是按钮，都只是拖画面
-    if (e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && e.shiftKey))) { e.preventDefault(); downName = null; downAt = [e.clientX, e.clientY]; const pan = e.shiftKey; drag = { kind: pan ? 'pan' : 'orbit', x: e.clientX, y: e.clientY }; capture(e); canvas.style.cursor = pan ? 'move' : 'grabbing'; return; }
+    // 按住中键拖，或者按着 Shift 拖：平移整个画面。这时不管鼠标底下是不是按钮，都只是拖画面
+    if (e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && e.shiftKey))) { e.preventDefault(); downName = null; downAt = [e.clientX, e.clientY]; drag = { kind: 'pan', x: e.clientX, y: e.clientY }; capture(e); canvas.style.cursor = 'move'; return; }
     const name = hit(e); downName = name; downAt = [e.clientX, e.clientY];
     if (name === 'dial') { drag = { kind: 'dial', x: e.clientX, y: e.clientY, v: H.getDial ? H.getDial() : 0, moved: 0 }; capture(e); }
   }
@@ -10756,7 +10892,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
       }
       ctlEl.lastChild.className = 'camctl-r'; canvas.parentNode.appendChild(ctlEl);
       const hint = document.createElement('div'); hint.className = 'camhint'; hint.setAttribute('aria-hidden', 'true');
-      hint.innerHTML = '<span class="ch-m"><b>拖动 / 中键拖</b> 转视角<br><b>Shift + 拖</b> 平移<br><b>滚轮</b> 缩放 · <b>双击空白</b> 复位</span><span class="ch-t"><b>单指拖</b> 转视角 · <b>双指捏</b> 缩放</span>';
+      hint.innerHTML = '<span class="ch-m"><b>拖动</b> 转视角<br><b>中键拖 / Shift + 拖</b> 平移<br><b>滚轮</b> 缩放 · <b>双击空白</b> 复位</span><span class="ch-t"><b>单指拖</b> 转视角 · <b>双指捏</b> 缩放</span>';
       canvas.parentNode.appendChild(hint);
       canvas.addEventListener('pointerleave', () => { hovSt = null; canvas.title = ''; if (hoverName) { hoverName = null; if (H.onHover) H.onHover(null); } });
       ok = true; last = performance.now(); requestAnimationFrame(loop);
@@ -10791,6 +10927,17 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
       if (!n) return null; x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(r.width, x1); y1 = Math.min(r.height, y1); if (x1 - x0 < 4 || y1 - y0 < 4) return null;
       return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     },
+    // 没解锁的机器：变灰（on 为 true）或者变回来。第一次调用时直接到位，不慢慢褪
+    setGray(name, on) { if (!ok || !models[name]) return; const g = grayOf(name), t = on ? 1 : 0; if (g.t === t) return; if (!g.seen) g.u.value = t; else if (!on) g.wait = 0.45; g.seen = 1; g.t = t; },
+    // 能按的零件发光（材质变亮，不是画框）。st：工位；part：interactive 里的名字
+    setGlow(st, part, on) { if (!ok) return; const g = glowOf(st, part); if (g) g.on = !!on; },
+    // 让一个网页元素跟着某台机器走（el 为 null 就不跟了）。元素的框会被设成机器在画面上占的那块
+    pin(name, el) { if (el) pins[name] = el; else delete pins[name]; },
+    modelRect(name) { return modelRect(name); },
+    setSafeTop(px) { safeT = Math.max(0, px || 0); },
+    // 画布四边被网页元素（顶栏、底下那条、左边的工位按钮）盖住多宽，像素。变了就重新算默认视角
+    setSafe(t, r, b, l) { const n = { t: Math.round(t) || 0, r: Math.round(r) || 0, b: Math.round(b) || 0, l: Math.round(l) || 0 }; if (n.t === SAFE.t && n.r === SAFE.r && n.b === SAFE.b && n.l === SAFE.l) { if (ok) refitQuiet(); return; } SAFE = n; if (ok) resize(); },
+    fit() { return JSON.parse(JSON.stringify({ FIT, SAFE })); },
     // 测试用：页面在后台时手动推进并渲染
     step(sec) { if (!ok) return null; const n = Math.max(1, Math.round((sec || 0) / 0.033)); for (let i = 0; i < n; i++) render(0.033); return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
   };
@@ -10810,7 +10957,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
      网址带 ?ui=full 回到原来的完整界面。 */
   /* 两种界面随时切换（顶栏右边的按钮）：沉浸式 = body.lite，只看机器；工作台 = 原来的完整界面。选的哪种记在这个浏览器里；网址带 ?ui=full / ?ui=lite 可以指定。 */
   const UI_KEY = 'slop.ui.v1';
-  let LITE = true; try { const q = /[?&]ui=(full|lite)\b/.exec(location.search), sv = window.localStorage.getItem(UI_KEY); LITE = q ? q[1] !== 'full' : sv !== 'full'; } catch (e) { LITE = !/[?&]ui=full\b/.test(location.search); }
+  let LITE = true; try { const q = /[?&]ui=(full|lite)\b/.exec(location.search), sv = window.localStorage.getItem(UI_KEY); LITE = q ? q[1] !== 'full' : true; void sv; /* 每次打开都是沉浸式；切到工作台只管这一次 */ } catch (e) { LITE = !/[?&]ui=full\b/.test(location.search); }
   window.SlopLite = LITE; if (LITE) document.body.classList.add('lite'); document.body.classList.add('ut');   // ut：顶栏两种模式共用一套排版（lite.css）
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   let speed = 1, station = 'slot', spinning = false, washing = false, dealing = false, cardsReady = false, spinTick = 0, comboT = 0, streetKey = '', idxSmooth = 100, setTimer = 0, tickerList = [], zhouTier = 0, justPub = false, setOpenAt = 0, miniT = 0;
@@ -11321,10 +11468,10 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     if (!modeOrig) modeOrig = { toast: J.toast, work: $('btnWork').querySelector('b').textContent, ph: $('studio').placeholder };
     window.SlopLite = LITE; document.body.classList.toggle('lite', LITE); document.body.classList.remove('tools-open');
     J.toast = LITE ? liteToast : modeOrig.toast; Stage.setPip(!LITE);   // 沉浸式：提示走弹幕；角落的监控小窗不画
-    $('btnWork').querySelector('b').textContent = LITE ? '机器' : modeOrig.work; $('studio').placeholder = LITE ? '工作室简介（可不写）' : modeOrig.ph;
+    $('btnWork').querySelector('b').textContent = LITE ? '机器' : modeOrig.work; $('studio').placeholder = '工作室简介（可选，建议写）';
     { const b = $('btnMode'), to = LITE ? '工作台' : '沉浸式'; b.querySelector('b').textContent = to; b.title = '现在是' + (LITE ? '沉浸式（只看机器）' : '工作台（全部面板）') + '，点一下切到' + to; b.setAttribute('aria-label', '切到' + to); }
     if (!LITE) {   // 回工作台：沉浸式留下的痕迹都清掉
-      popClose(); document.body.classList.remove('rumor-on'); $('rumorBox').classList.remove('nil'); $('pnPlat').classList.remove('one-tab'); $('price').style.left = '';
+      popClose(); document.body.classList.toggle('rumor-on', LITE); $('rumorBox').classList.remove('nil'); $('pnPlat').classList.remove('one-tab'); $('price').style.left = '';
       const hb = $('hot'); if (hb) for (const c of hb.children) c.hidden = true; const ch = $('lnChip'); if (ch) { ch.style.left = ''; ch.style.bottom = ''; }
     }
     dockSync();
@@ -11359,13 +11506,46 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
   }
   /* 沉浸式顶栏：一排放得下时（窗口宽 1000 以上），指标牌摆在左边那几块牌子和右边那排按钮之间，尽量对着机器的正中；放不下的宽度由 lite.css 排成两行，这里不管 */
   let topAt = 0;
+  /* 没解锁的洗稿机 / 抽卡台：3D 模型变灰，身上画一把锁，解锁按钮放在机器上方（点它等于点面板里原来那个解锁按钮）。
+     面板里的解锁按钮在有 3D 画面时就不显示了。看着的不是这台机器时只画锁、不放按钮 */
+  const LK3 = { blog: ['washer', 'unBlog', 'blogLock'], drama: ['gacha', 'unDrama', 'dramaLock'] }, lk3El = {};
+  const LOCK_SVG = '<svg viewBox="0 -14 64 90" aria-hidden="true"><g class="lk3-sh"><path d="M17 34V23a15 15 0 0 1 30 0v11" fill="none" stroke="#1a1420" stroke-width="13" stroke-linecap="round"/><path d="M17 34V23a15 15 0 0 1 30 0v11" fill="none" stroke="#c9ccd6" stroke-width="6" stroke-linecap="round"/></g><rect x="4" y="31" width="56" height="42" rx="9" fill="#ffd43b" stroke="#1a1420" stroke-width="4"/><path d="M32 44a6 6 0 0 0-3.2 11.1V62h6.4v-6.9A6 6 0 0 0 32 44z" fill="#1a1420"/></svg>';
+  function lock3d() {
+    const st = window.SlopStage; if (!st || !st.ok || !st.pin) return; const s = S(), host = $('cv') && $('cv').parentNode; if (!host) return;
+    document.body.classList.add('lk3d');
+    for (const k in LK3) { const [name, id, box] = LK3[k], locked = !s.un[k]; st.setGray(name, locked); let el = lk3El[k];
+      if (!locked) { if (el && !el.classList.contains('open')) { el.classList.add('open'); Au.sfx('cash'); setTimeout(() => { st.pin(name, null); el.remove(); if (lk3El[k] === el) delete lk3El[k]; }, 1100); } continue; }
+      if (!el) { el = lk3El[k] = document.createElement('div'); el.className = 'lk3'; el.hidden = true; el.innerHTML = '<span class="lk3-ico">' + LOCK_SVG + '</span><button type="button" class="big b-pub lk3-b"></button>';
+        el.querySelector('button').addEventListener('click', () => { const src = $(id); if (src.disabled) { Core.A.unlock(k); return; } src.click(); }); host.appendChild(el); st.pin(name, el); }
+      const src = $(id), b = el.querySelector('button'), p = $(box).querySelector('p'), cost = Core.UNLOCK[k];
+      if (b.innerHTML !== src.innerHTML) b.innerHTML = src.innerHTML; b.classList.toggle('off', src.disabled); b.classList.toggle('rdy', !src.disabled && s.token >= cost);
+      const tip = p ? p.textContent : ''; if (b.title !== tip) b.title = tip; el.classList.toggle('cur', st.station === name); }
+    { let bt = 0; if (LITE) for (const e of [$('price'), $('noteBar')]) { if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.05) bt = Math.max(bt, r.bottom); } st.setSafeTop(Math.max(0, bt - $('cv').getBoundingClientRect().top)); }   // 沉浸式：画面顶上被指标牌、通知条盖住的高度，锁的按钮放在它下面
+  }
+  /* 画布被哪些网页元素盖着：横着的（顶栏、指标牌、底下那条操作栏）按在上半还是下半算顶上 / 底下，竖着的（左边那排工位按钮）算左边 / 右边。
+     告诉 stage.js，它把默认视角拉远、挪开，让机器上能操作的地方和屏幕露在没被盖住的那块里 */
+  let safeAt = 0;
+  function safeSync() {
+    const now = performance.now(); if (now - safeAt < 300) return; safeAt = now; const st = window.SlopStage; if (!st || !st.ok || !st.setSafe) return;
+    const c = $('cv').getBoundingClientRect(); if (c.width < 2) return; let t = 0, r = 0, b = 0, l = 0;
+    for (const sel of LITE ? ['.top', '#price', '#stations', '#ctl'] : ['#stations', '#ctl']) {   /* 工作台窄屏时指标牌在画面左上角，只占个角，不算 */ const e = document.querySelector(sel); if (!e || e.hidden || getComputedStyle(e).display === 'none') continue; const q = e.getBoundingClientRect();
+      const x0 = Math.max(q.left, c.left), x1 = Math.min(q.right, c.right), y0 = Math.max(q.top, c.top), y1 = Math.min(q.bottom, c.bottom); if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+      // 横跨大半个画布宽的（顶栏、底下那条）按在上半还是下半算；别的按离哪条边最近算（左边那排工位按钮、矮横屏右边那块操作区、很小的一条）
+      const side = (x1 - x0) / c.width >= 0.6 ? ((y0 + y1) / 2 < c.top + c.height / 2 ? 't' : 'b') : [['t', y0 - c.top], ['b', c.bottom - y1], ['l', x0 - c.left], ['r', c.right - x1]].sort((p, q) => p[1] - q[1])[0][0];
+      if (side === 't') t = Math.max(t, y1 - c.top); else if (side === 'b') b = Math.max(b, c.bottom - y0); else if (side === 'l') l = Math.max(l, x1 - c.left); else r = Math.max(r, c.right - x0); }
+    st.setSafe(t, r, b, l);
+  }
+  let priceHome = null;
   function liteTop() {
     const now = performance.now(); if (now - topAt < 250) return; topAt = now; const p = $('price'), vw = window.innerWidth;
+    if (!priceHome) priceHome = { parent: p.parentNode, next: p.nextSibling };
+    const inTop = !LITE, top = document.querySelector('.top');
+    if (inTop && p.parentNode !== top) top.appendChild(p); else if (!inTop && p.parentNode !== priceHome.parent) priceHome.parent.insertBefore(p, priceHome.next && priceHome.next.parentNode === priceHome.parent ? priceHome.next : null);
     if (vw >= 1000 && !land) { const par = p.offsetParent, tl = $('tools'); if (par && tl) { const g = par.getBoundingClientRect(), last = $('pReg').classList.contains('nil') ? $('pHp') : $('pReg'), a = last.getBoundingClientRect().right + 12, w = p.offsetWidth; let b = 1e9; for (const e of [$('muMini'), $('btnTools'), tl]) { if (!e || e.parentNode !== tl.parentNode && e !== tl) continue; if (e === tl && getComputedStyle(tl).position === 'absolute') continue; const q = e.getBoundingClientRect(); if (q.width > 0) b = Math.min(b, q.left - 12); } if (b > 1e8) b = vw;
-        const x = Math.max(a, Math.min((dock ? (vw - dockW - 24) / 2 : vw / 2) - w / 2, b - w)), v = Math.round(x + w / 2 - g.left) + 'px'; if (p.style.left !== v) p.style.left = v; } }
+        const sr = $('stage').getBoundingClientRect(), mid = !LITE ? (sr.left + sr.right) / 2 : dock ? (vw - dockW - 24) / 2 : vw / 2, x = Math.max(a, Math.min(mid - w / 2, b - w)), v = Math.round(x + w / 2 - g.left) + 'px'; if (p.style.left !== v) p.style.left = v; } }
     else if (p.style.left) p.style.left = '';
     // 产线小牌（mods/lines.js 的 #lnChip）：手机上贴着底下那一条的左上角，宽屏在左下角
-    const ch = $('lnChip'); if (ch && !ch.hidden) { const c = $('ctl'), sg = $('stageInner'), phone = vw <= 760 && !land, cr = c.getClientRects().length ? c.getBoundingClientRect() : null, sr = sg.getBoundingClientRect();
+    const ch = $('lnChip'); if (LITE && ch && !ch.hidden) { const c = $('ctl'), sg = $('stageInner'), phone = vw <= 760 && !land, cr = c.getClientRects().length ? c.getBoundingClientRect() : null, sr = sg.getBoundingClientRect();
       const bt = phone ? Math.round(sr.bottom - (cr ? cr.top : sr.bottom - 70) + 6) + 'px' : '14px'; if (ch.style.bottom !== bt) ch.style.bottom = bt; }
   }
   // 沉浸式用到的几处点击：切换界面、手机上的菜单、点指标牌看行情、点账号牌看账号情况
@@ -11390,14 +11570,15 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
   const HOT_RDY = {
     hsLever: () => !$('btnSpin').disabled && (justPub || $('twTitle').parentNode.classList.contains('dup')),
     hsPub: () => !$('btnPub').disabled && !justPub && !$('twTitle').parentNode.classList.contains('dup'),
-    hsStart: () => !$('btnWash').disabled && !washing,
-    hsPull: () => !$('btnPull').disabled && !Core.paused };
+    hsStart: () => S().un.blog && !$('btnWash').disabled && !washing,
+    hsPull: () => S().un.drama && !$('btnPull').disabled && !Core.paused };   // 没解锁的机器不发光
+  const HOT_GLOW = { hsLever: 'lever', hsPub: 'publish', hsStart: 'start', hsPull: 'pull' };   // 哪个小框对应哪个 3D 零件（能按时让它发光）
   function liteHot() {
     const now = performance.now(); if (now - hotAt < 90) return; hotAt = now; let box = $('hot');
     if (!box) { box = el('div', 'hot'); box.id = 'hot'; box.setAttribute('aria-hidden', 'true'); for (const k in HOT) for (const h of HOT[k]) { const d = el('i'); d.id = h[0]; d.hidden = true; box.append(d); } $('stageInner').append(box); }
     const on = (view === 'work' || !LITE) && Stage.ok && typeof Stage.partRect === 'function';
     for (const k in HOT) for (const h of HOT[k]) { const e = $(h[0]), r = on && k === station ? Stage.partRect(h[1]) : null; let rd = false; try { rd = !!(r && HOT_RDY[h[0]] && HOT_RDY[h[0]]()); } catch (x) { /* 还没解锁的工位 */ } e.classList.toggle('rdy', rd);
-      if (h[0] === 'hsPull') call('gacha', 'setReady', rd); if (!r) { if (!e.hidden) e.hidden = true; continue; }
+      if (h[0] === 'hsPull') call('gacha', 'setReady', false); { const gp = HOT_GLOW[h[0]]; if (gp && Stage.setGlow) Stage.setGlow(k, gp, rd); } if (!r) { if (!e.hidden) e.hidden = true; continue; }
       e.hidden = false; e.style.left = r.x.toFixed(0) + 'px'; e.style.top = r.y.toFixed(0) + 'px'; e.style.width = r.w.toFixed(0) + 'px'; e.style.height = r.h.toFixed(0) + 'px'; }
   }
 
@@ -11677,8 +11858,8 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     else if (s.period === M.deadline && s.started && !s.done) { ban.hidden = false; ban.textContent = '最后一个账期。到 200 还差 ' + Math.max(0, 200 - s.index).toFixed(0) + ' 点'; }
     else if (s.started && !s.done && !s.failed && s.index >= 190 && s.index < 200) { ban.hidden = false; ban.textContent = '到 200 还差 ' + (200 - s.index).toFixed(1) + ' 点'; } else ban.hidden = true;
     $('pReg').classList.toggle('nil', s.reg < 1);   // 监管还没盯上你：两种模式都不放这块牌子
-    if (LITE) { if (!halt) ban.hidden = true; $('rumorBox').classList.toggle('nil', s.rumor < 1); document.body.classList.toggle('rumor-on', s.rumor >= 1); $('pnPlat').classList.toggle('one-tab', $('fMg').hidden); liteTop(); }
-    liteHot();
+    if (LITE) { if (!halt) ban.hidden = true; $('rumorBox').classList.remove('nil'); document.body.classList.add('rumor-on'); $('pnPlat').classList.toggle('one-tab', $('fMg').hidden); }
+    liteTop(); liteHot(); lock3d(); safeSync();
     // “目标值 0%”是老板的愿望；平台专项治理查的是不能低于 10%。两个数写在一起，免得看反
     const msTxt = s.up.intern || s.up.boss ? '人工参与度 ' + Math.round(man0 * 100) + '% · 老板想要 0%' : ''; if ($('manShare').textContent !== msTxt) $('manShare').textContent = msTxt;
     // 第 1 单的抽卡台有解锁条件：锁着的时候按钮按不了，说明里写清还差什么
@@ -14034,6 +14215,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     '.ln-slot.ln-is-slack .ln-head{transform:translate(0,1.5px) rotate(-9deg)} .ln-slot.ln-is-slack .ln-phone{opacity:1}',
     '.ln-node.ln-on rect{fill:#ffd23a}',
     '.ln-cur.ln-slack .ln-curk{background:#c2540a}',
+    '.ln-cur.ln-slack{cursor:pointer} .ln-cur.ln-slack:hover{filter:brightness(1.06)} .ln-cur.ln-slack .ln-curw::after{content:" · 点一下叫醒";color:#c2540a;font-weight:700}',
     '.ln-slot.ln-is-off .ln-pp{transform:translateY(-6px)} .ln-slot.ln-is-off .ln-hand{opacity:1} .ln-slot.ln-is-off .ln-ar{opacity:0}',
     '.ln-slot.ln-is-away .ln-wm{opacity:0!important}.ln-slot.ln-is-pop .ln-wm{animation:lnPopIn .34s cubic-bezier(.2,1.6,.4,1) both}',
     '.ln-slot.ln-is-scan .ln-torso,.ln-slot.ln-is-scan .ln-face{fill:#bff3ff} .ln-slot.ln-is-scan .ln-tag rect{fill:#27c7e8}',
@@ -14365,6 +14547,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
         card.append(ch, screen, cur, feedw); cards.append(card);
         name.addEventListener('click', e => { e.stopPropagation(); jump(id); });
         sw.addEventListener('click', e => { e.stopPropagation(); toggle(id); });
+        cur.addEventListener('click', e => { if (!cur.classList.contains('ln-slack')) return; e.stopPropagation(); if (Core.A.wake) Core.A.wake(id); });   // 摸鱼的那条：点一下叫醒
         card.addEventListener('click', () => { const md = card.dataset.mode; if (md === 'mini') setFocus(id, true); else if (md === 'void') { if (card.dataset.locked === '1') jump(id); else hireB.click(); } });
         return { card, name, badge, badge2, pname, acct, mS, mP, sw, screen, svg, hint, camb, hudt, hst, hudn, over, cur, curk, curt, curw, feedw, feed, empty };
       }
@@ -14683,7 +14866,7 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
           if (st !== 'work') { txt(c.curk, '停着'); txt(c.curt, idleText(L, true)); txt(c.curw, ''); c.curt.title = idleText(L, true); }
           else if (L.cur) { txt(c.curk, L.cur.slack ? '摸鱼' : '在做'); txt(c.curt, L.cur.title); txt(c.curw, L.cur.who); c.curt.title = L.cur.title; }
           else { txt(c.curk, '待命'); txt(c.curt, '下一条马上来'); txt(c.curw, ''); }
-          c.cur.classList.toggle('ln-slack', st === 'work' && !!(L.cur && L.cur.slack));
+          const sl = st === 'work' && !!(L.cur && L.cur.slack); c.cur.classList.toggle('ln-slack', sl); c.cur.title = sl ? '在摸鱼。点一下叫醒' : '';
         }
         syncScene(L);
       }
@@ -17342,8 +17525,9 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
   function drawBar() {
     if (!barEl) return; const ids = Object.keys(Core.PLATS).filter(id => shown(id) || id === view), fp = followPlat(); barEl.classList.toggle('many', ids.length > 2);
     barEl.innerHTML = ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
-      (pinned && fp && fp !== view ? '<button type="button" class="fd-bk" data-a="follow" title="回到当前工位发的平台">看正在发的</button>' : '<span class="fd-bar-r">' + (station === 'street' ? '楼下不发东西' : '跟着工位') + '</span>') +
       '<button type="button" class="fd-bell' + (unreadN ? ' has' : '') + '" data-a="inbox" title="消息" aria-label="消息' + (unreadN ? '，' + unreadN + ' 条没看' : '') + '">' + BELL + (unreadN ? '<i>' + (unreadN > 99 ? '99+' : unreadN) + '</i>' : '') + '</button>';
+    { let bk = pane.querySelector(':scope > .fd-bk-out'); if (!bk) { bk = doc.createElement('button'); bk.type = 'button'; bk.className = 'fd-bk fd-bk-out'; bk.dataset.a = 'follow'; bk.title = '回到当前工位发的平台'; bk.textContent = '看正在发的'; pane.insertBefore(bk, pane.firstChild); }
+      bk.hidden = !(pinned && fp && fp !== view); }
     { const on = barEl.querySelector('.fd-ch.on'); if (on && barEl.scrollWidth > barEl.clientWidth + 2) { const l = on.offsetLeft - barEl.offsetLeft; if (l < barEl.scrollLeft + 4 || l + on.offsetWidth > barEl.scrollLeft + barEl.clientWidth - 56) barEl.scrollLeft = Math.max(0, l - 10); } }
   }
   /* ---------- 通知：游戏里的通知（Core 的 news）在这台“手机”里看 ----------
@@ -17466,6 +17650,10 @@ body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-item
     '.fd-ch.on{opacity:1;border-color:var(--ink);background:#fff;padding:1px 6px 1px 2px;flex:0 1 auto;box-shadow:1.5px 1.5px 0 var(--ink)}.fd-ch.on b{display:block}',
     '.fd-bar-r{margin-left:auto;font-size:10.5px;color:var(--muted);white-space:nowrap;flex:none}',
     '.fd-bk{margin-left:auto;flex:none;font-size:10.5px;font-weight:700;border:2px solid var(--ink);border-radius:7px;background:var(--yellow);padding:0 5px;line-height:1.6}',
+    '#vFd{position:relative} .fd-bk-out{position:absolute;right:calc(100% + 10px);top:4px;z-index:6;margin:0;font-size:13px;padding:5px 10px;border-width:3px;border-radius:10px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}',
+    '.fd-bk-out[hidden]{display:none}',
+    '@media (max-width:760px){ .fd-bk-out{right:8px;top:auto;bottom:10px} }',
+    'body.lite.land .fd-bk-out{right:8px;top:auto;bottom:10px}',
     /* 舞台：一台“手机”。宽屏侧栏只有三百来宽，窄屏侧栏铺满一行，所以限宽居中 */
     '.fd-stage{flex:1;min-height:0;position:relative;width:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:#fff;font-family:' + FONT + ';font-size:13px;line-height:1.45;color:#222;overflow:hidden;--pd:#1f9a3a}',
     '.fd-stage.fd-l-blog{max-width:660px}',
