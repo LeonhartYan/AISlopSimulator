@@ -1381,6 +1381,63 @@ body.ov-end .game .stage{visibility:visible;pointer-events:auto}
 /* 挑牌的时候不显示 Plan 按钮（它是两行的，会把面板撑出滚动条）；翻牌前、选完以后、招聘页里都能升 */
 #dramaBody.picking #btnPlan{display:none}
 
+/* 整个游戏里不让拖动选中文字（输入框除外），图片也不让拖走 */
+html,body{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;-moz-user-select:text;user-select:text}
+img,svg,canvas{-webkit-user-drag:none}
+/* 手机沉浸式才用到的“菜单”按钮和它的关闭键：别处不显示 */
+.top .tools-t,.top .tools .tools-x{display:none}
+#btnMode i{font-style:normal}
+
+/* 3D 画面左下角：视角怎么操作（stage.js 加的 .camhint）。鼠标设备显示 .ch-m，触屏显示 .ch-t */
+.camhint{position:absolute;left:12px;bottom:10px;z-index:5;pointer-events:none;font-size:11px;line-height:1.45;color:rgba(26,20,32,.72);text-shadow:0 0 3px rgba(255,255,255,.85),0 0 1px #fff;white-space:nowrap}
+.camhint b{font-weight:700;color:var(--ink)}
+.camhint .ch-t{display:none}
+@media (hover:none){ .camhint .ch-m{display:none} .camhint .ch-t{display:inline} }
+
+/* 3D 上能按的按钮发光（ui.js 的 liteHot 给 #hot 里对应的框加 .rdy）：框本身不挡点击，只是叠一圈光 */
+#hot{position:absolute;inset:0;pointer-events:none;z-index:1}
+#hot i{position:absolute;display:block;pointer-events:none}
+#hot i.rdy::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,120,.55),rgba(255,214,58,.28) 55%,rgba(255,214,58,0) 100%);mix-blend-mode:screen;animation:hotGlow 1.3s ease-in-out infinite}
+#hot i.rdy::after{content:"";position:absolute;inset:-4px;border-radius:40%;border:3px solid rgba(255,226,74,.95);box-shadow:0 0 12px 3px rgba(255,210,58,.75);animation:hotRing 1.3s ease-in-out infinite}
+#hsPull.rdy::after{border-radius:50%}
+@keyframes hotGlow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes hotRing{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){ #hot i.rdy::before,#hot i.rdy::after{animation:none} }
+
+/* 产线卡片：字别贴着边 */
+.up.lrow{padding:11px 14px 12px}
+.staff{gap:7px;margin:8px 0 4px}
+.chip-st{gap:7px;padding:3px 4px 3px 10px;border-radius:10px}
+.up .chip-st .fire{padding:1px 9px;line-height:20px}
+.lr-a{gap:8px;margin-top:9px} .lr-n{margin-top:8px} .lr-s{margin-top:3px}
+/* 剪彩（juice.js 的 J.ribbon）：一条红绸横过画面，剪刀从右边进来剪断，两半往下掉，彩纸炸开 */
+.rib{position:absolute;left:0;right:0;top:var(--ry,34%);height:0;z-index:6;pointer-events:none}
+.rib-l,.rib-r{position:absolute;top:-15px;height:30px;width:50%;background:linear-gradient(#ff6b6f,#e01f33 55%,#a80f22);border-block:3px solid var(--ink);box-shadow:0 5px 0 rgba(26,20,32,.3)}
+.rib-l{left:0;transform-origin:0 50%;animation:ribInL .32s cubic-bezier(.2,1.3,.5,1) both} .rib-r{right:0;transform-origin:100% 50%;animation:ribInR .32s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes ribInL{from{transform:scaleX(0)}to{transform:none}} @keyframes ribInR{from{transform:scaleX(0)}to{transform:none}}
+.rib-bow{position:absolute;left:50%;top:0;width:0;height:0;animation:ribPop .3s .18s cubic-bezier(.2,1.6,.5,1) both}
+.rib-bow i{position:absolute;top:-31px;width:58px;height:62px;border:3px solid var(--ink);background:radial-gradient(circle at 35% 35%,#ff7a7e,#e01f33 60%,#b3122a);border-radius:55% 45% 50% 50%/60% 60% 40% 40%}
+.rib-bow i:first-child{left:-62px;transform:rotate(-24deg)} .rib-bow i:nth-child(2){left:4px;transform:rotate(24deg) scaleX(-1)}
+.rib-bow b{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:#ffd23a;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.12)}
+@keyframes ribPop{from{transform:scale(0)}to{transform:none}}
+.rib-sc{position:absolute;left:50%;top:-46px;width:92px;height:92px;margin-left:-46px;animation:ribSc .56s cubic-bezier(.3,.9,.4,1) both}
+.rib-sc svg{width:100%;height:100%;overflow:visible} .rib-sc .bl{transform-origin:46px 46px}
+.rib.cut .rib-sc .b1{animation:ribSnip1 .16s ease-in both} .rib.cut .rib-sc .b2{animation:ribSnip2 .16s ease-in both}
+@keyframes ribSc{from{transform:translate(min(46vw,520px),-30px) rotate(-30deg);opacity:0}25%{opacity:1}to{transform:none}}
+@keyframes ribSnip1{50%{transform:rotate(-14deg)}} @keyframes ribSnip2{50%{transform:rotate(14deg)}}
+.rib.cut .rib-sc{animation:ribScOut .5s .2s ease-in forwards}
+@keyframes ribScOut{from{transform:none;opacity:1}to{transform:translate(40px,-60px) rotate(25deg);opacity:0}}
+.rib.cut .rib-l{animation:ribFallL 1.05s .08s cubic-bezier(.45,0,.85,.55) forwards} .rib.cut .rib-r{animation:ribFallR 1.05s .08s cubic-bezier(.45,0,.85,.55) forwards}
+@keyframes ribFallL{0%{transform:none}20%{transform:rotate(-9deg)}100%{transform:rotate(-34deg) translateY(260px);opacity:0}}
+@keyframes ribFallR{0%{transform:none}20%{transform:rotate(9deg)}100%{transform:rotate(34deg) translateY(260px);opacity:0}}
+.rib.cut .rib-bow{animation:ribBowFall .9s .1s cubic-bezier(.45,0,.85,.55) forwards}
+@keyframes ribBowFall{from{transform:none}to{transform:translateY(280px) rotate(-40deg);opacity:0}}
+.rib-cf{position:absolute;left:50%;top:0;width:10px;height:15px;margin:-7px 0 0 -5px;border:2px solid var(--ink);border-radius:2px;background:var(--c,#ffd23a);opacity:0}
+.rib.cut .rib-cf{animation:ribCf 1.4s var(--d,0s) cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes ribCf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.4)}35%{opacity:1;transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * .5)) scale(1)}100%{opacity:0;transform:translate(calc(var(--x) * 1.25),calc(var(--y) + 300px)) rotate(var(--r)) scale(.9)}}
+@media (prefers-reduced-motion:reduce){ .rib *{animation-duration:.01s!important;animation-delay:0s!important} }
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -1407,7 +1464,8 @@ body.lite .game:not([data-view="work"]) .banner,
 body.lite .game:not([data-view="work"]) .camctl,
 body.lite .game:not([data-view="work"]) .stations,
 body.lite .game:not([data-view="work"]) .ctl,
-body.lite .game:not([data-view="work"]) #hot{visibility:hidden;pointer-events:none}
+body.lite .game:not([data-view="work"]) #hot,
+body.lite .game:not([data-view="work"]) .ln-chip{visibility:hidden;pointer-events:none}
 body.lite .camctl{right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));flex-direction:column}
 body.lite .camctl button:not(.camctl-r){display:none}
 body.lite #hot{position:absolute;inset:0;pointer-events:none;z-index:1}
@@ -1423,53 +1481,87 @@ body.lite .dm.sys.hot{background:var(--pink);color:#fff}
 body.lite .dm.sys.good{background:#7dffb3}
 body.lite .slam-s,body.lite .floater.sm{display:none}
 
-/* ---------- 顶栏：浮在最上面 ---------- */
-body.lite{--hud-h:54px}
-body.lite .top{position:absolute;left:0;right:0;top:0;z-index:30;display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top,0px)) 12px 0;pointer-events:none}
+/* ---------- 顶栏：浮在最上面 ----------
+   两种模式（沉浸式 / 工作台）共用这一套排版（body.ut），只是沉浸式里顶栏浮在画面上。
+   宽度分档：1600 以上一排全排开（牌子、指标牌、播放器、声音、特效、暂停、切换）；1280–1599 播放器还在顶栏，几个小按钮收进“菜单”；1000–1279 播放器也进菜单；761–999 两行（沉浸式的指标牌在第二行）；760 以下是手机，三行（见最下面）。
+   数字牌的宽度写死：数变了，牌子和它右边的东西都不跟着挪。 */
+body.lite{--hud-h:78px}
+body.lite .top{position:absolute;left:0;right:0;top:0;z-index:30;pointer-events:none}
+body.ut .top{display:flex;align-items:flex-start;gap:10px;padding:max(8px,env(safe-area-inset-top,0px)) 12px 0}
+body.ut:not(.lite) .top{position:relative;z-index:30;padding:0 2px;min-height:58px}
 body.lite .top>*{pointer-events:auto}
-body.lite .logo{font-size:20px;margin:9px 4px 0 2px}
-body.lite .plates{display:flex;flex:1;gap:7px;align-items:flex-start;min-width:0}
-body.lite .plate{flex:none;min-height:0;height:42px;padding:2px 10px 3px;border-radius:12px;box-shadow:0 3px 0 var(--ink);justify-content:center}
-body.lite .plate .pk{font-size:10px;letter-spacing:.06em;line-height:1.2}
-body.lite .plate .pk em,body.lite .rate>span:first-child,body.lite .rate>i{display:none}
-body.lite .plate.tok{order:0;min-width:86px}
-body.lite .plate.tok b{font-size:22px;line-height:1.05}
-body.lite .rate{display:none} body.lite .rate.warn{display:block;margin-top:1px} body.lite .rate .mbar{height:4px;margin:0}
-body.lite .plate.per{order:1;min-width:74px} body.lite .plate.per b{font-size:17px;line-height:1.05} body.lite .plate.per .mbar{height:5px;margin-top:1px}
-/* 账号：只留平台图标和三个警示灯 */
-body.lite .plate.acct{order:2;flex-direction:row;align-items:center;gap:6px;padding:2px 9px}
-body.lite .plate.acct .pk{display:flex;align-items:center;font-size:0;overflow:visible}
-body.lite .plate.acct .pk>span,body.lite .plate.acct .pk>em,body.lite #vHp,body.lite #freq,body.lite #freqTxt,body.lite #acct3{display:none!important}
-body.lite .plate.acct #acctIco{position:static;width:24px;height:24px;border-width:2px;border-radius:7px;box-shadow:none;margin:0}
-body.lite .acct-row{display:flex;align-items:center;gap:0}
-body.lite .pips{display:flex;gap:4px} body.lite .pips[hidden]{display:none} body.lite .pips i{width:12px;height:12px;border-width:2px}
-body.lite .plate.regp{order:3;min-width:74px} body.lite .plate.regp b{display:none} body.lite .plate.regp .mbar{height:7px;margin-top:3px}
-body.lite .plate.regp.nil{display:none}
-body.lite .plates::after{content:"";flex:1;order:9}
-/* 工具：三个小方钮 */
-body.lite .top>.mu-mini{display:none}
-body.lite .tools{order:10;display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;margin-top:3px;flex:none}
-body.lite #btnMotion{display:none}
-body.lite .tools button{width:38px;height:36px;padding:0;font-size:0;gap:0;justify-content:center;border-width:3px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
-body.lite .tools button::before{margin:0}
-body.lite .tools button>span{display:none}
-body.lite .tools #musicBtn{display:inline-flex}
-body.lite .tools button::after{font-family:var(--f-d);font-size:16px;line-height:1;color:var(--ink)}
-body.lite #btnSound::after{content:"声"} body.lite #btnSound[aria-pressed="false"]::after{content:"静";color:var(--muted)}
-body.lite #btnPause::after{content:"停"} body.lite #musicBtn::after{content:"歌"}
-body.lite .tools button::before{display:none}
+body.ut .logo{display:none}
+body.ut .plates{display:flex;flex:1;gap:8px;align-items:flex-start;min-width:0}
+body.ut .plate{flex:none;min-height:0;height:58px;padding:3px 13px 4px;border-radius:14px;box-shadow:0 4px 0 var(--ink);justify-content:center}
+body.ut .plate .pk{font-size:12.5px;letter-spacing:.05em;line-height:1.25;white-space:nowrap}
+body.ut .plate b{font-variant-numeric:tabular-nums}
+body.ut .plate .pk em,body.ut .rate>span:first-child,body.ut .rate>i{display:none}
+body.ut .plate.tok{order:0;width:118px}
+body.ut .plate.tok b{font-size:27px;line-height:1.05}
+body.ut .rate{display:none} body.ut .rate.warn{display:block;margin-top:1px} body.ut .rate .mbar{height:4px;margin:0}
+body.ut .plate.per{order:1;width:92px} body.ut .plate.per b{font-size:21px;line-height:1.05} body.ut .plate.per .mbar{height:6px;margin-top:2px}
+/* 账号：平台图标、名字、一句状况（新号养号 / 粉丝 / 被限流几次），右边是三个警示灯（不是图文号时是健康分）。点一下出账号情况 */
+body.ut .plate.acct{order:2;flex-direction:row;align-items:center;gap:10px;padding:3px 13px 3px 9px;cursor:pointer}
+body.ut .plate.acct .pk{display:grid;grid-template-columns:auto 118px;grid-template-rows:auto auto;grid-template-areas:"ico name" "ico sub";column-gap:8px;row-gap:1px;align-items:center;justify-items:start;font-size:12px;letter-spacing:0;overflow:visible}
+body.ut .plate.acct #acctIco{grid-area:ico} body.ut .plate.acct #acctName{grid-area:name;max-width:118px} body.ut .plate.acct .pk em#vStrike{grid-area:sub;max-width:118px;margin:0}
+body.ut .plate.acct #acctIco{grid-row:1 / 3;position:static;width:36px;height:36px;border-width:2px;border-radius:10px;box-shadow:none;margin:0}
+body.ut .plate.acct #acctName{font-family:var(--f-d);font-size:17px;line-height:1.2;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ut .plate.acct .pk em#vStrike{display:block;font-style:normal;font-size:12px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ut #freq,body.ut #freqTxt,body.ut #acct3{display:none!important}
+body.ut .acct-row{display:flex;align-items:center;gap:0;white-space:nowrap}
+body.ut .acct-row::before{content:"警示";margin-right:6px;font-size:12.5px;color:var(--muted)}
+body.ut .plate.acct:not(.tw) .acct-row::before{content:"健康"}
+body.ut #vHp{display:none} body.ut .plate.acct:not(.tw) #vHp{display:block;font-size:21px;line-height:1;min-width:2em}
+body.ut .pips{display:flex;gap:5px} body.ut .pips[hidden]{display:none} body.ut .pips i{width:15px;height:15px;border-width:2px}
+body.ut .plate.regp{order:3;width:92px} body.ut .plate.regp b{display:none} body.ut .plate.regp .mbar{height:8px;margin-top:5px}
+body.ut .plate.regp.nil{display:none}
+body.ut .plates::after{content:"";flex:1;order:9}
+/* 右边四个按钮：声音、暂停、音乐、切换界面，字写全 */
+body.ut #musicBtn{display:none!important}
+body.ut .mu-mini{order:10;flex:0 0 auto;width:clamp(230px,18vw,290px);height:46px;margin-top:6px;padding:3px 7px 3px 4px;gap:5px;border:3px solid var(--ink);border-radius:13px;box-shadow:0 3px 0 var(--ink)}
+body.ut .mu-mini .mu-mcv{width:36px;height:36px;border-radius:8px;font-size:19px}
+body.ut .mu-mini .mu-mtt{font-size:13px;line-height:1.25} body.ut .mu-mini .mu-mtt small{font-size:11px}
+body.ut .mu-mini .mu-mmode,body.ut .mu-mini .mu-mnext,body.ut .mu-mini .mu-mprev{display:grid;place-items:center}
+body.ut .tools>.mu-mini{order:0;width:auto;height:54px;margin:0 0 2px;flex:none;box-shadow:0 3px 0 var(--ink)}
+body.ut .tools>.mu-mini .mu-mcv{width:42px;height:42px}
+body.ut .tools{order:10;display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;margin-top:6px;flex:none}
+body.ut .tools>button{width:auto;min-width:0;height:46px;padding:0 10px;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;font-family:var(--f-d);font-size:15px;line-height:1;white-space:nowrap;color:var(--ink);border-width:3px;border-radius:13px;box-shadow:0 3px 0 var(--ink)}
+body.ut .tools>button::before{display:none}
+body.ut .tools #btnPause{flex-direction:row;gap:0;font-size:15px;line-height:1;padding:0 10px;justify-content:center}
+body.ut .tools #btnSound,body.ut .tools #btnMotion{font-size:15px;gap:5px;padding:0 10px}
+body.ut .tools>button[aria-pressed="false"]{background:#d8d0c2;color:var(--muted)}
+body.ut #btnPause>span+span{display:none}
+body.ut #musicBtn{font-size:0} body.ut #musicBtn::before{display:inline;content:"音乐";font-size:15px}
+body.ut #btnMode{background:var(--yellow)} body.ut #btnMode i{font-size:16px}
+body.ut .tools .tools-x{display:none}
+@media (max-width:1599px){
+  body.ut .tools-t{display:inline-flex;order:10;flex:none;align-items:center;justify-content:center;height:46px;margin-top:6px;padding:0 14px;font-family:var(--f-d);font-size:16px;color:var(--ink);border:3px solid var(--ink);border-radius:13px;background:var(--white);box-shadow:0 3px 0 var(--ink)}
+  body.ut.tools-open .tools-t{background:var(--pink);color:#fff}
+  body.ut .tools{display:none;position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top,0px)) + 58px);z-index:45;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:10px 12px 13px;min-width:290px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
+  body.ut.tools-open .tools{display:flex}
+  body.ut .tools>button{height:46px;font-size:17px;justify-content:flex-start;padding:0 14px}
+  body.ut .tools #btnPause,body.ut .tools #btnSound,body.ut .tools #btnMotion{font-size:17px;padding:0 14px;justify-content:flex-start}
+  body.ut #btnPause>span+span{display:inline} body.ut #musicBtn::before{font-size:17px}
+  body.ut #btnMode b::before{content:"切到"}
+  body.ut .tools .tools-x{display:inline-flex;order:-1;align-self:flex-end;width:34px;height:34px;padding:0;justify-content:center;font-size:21px;border-radius:50%;box-shadow:0 2px 0 var(--ink)}
+}
 
-/* ---------- 指标牌：顶上正中 ---------- */
-body.lite .price{position:absolute;left:50%;top:max(7px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:31;min-width:0;width:min(330px,38vw);padding:3px 12px 6px;border-radius:14px;border-width:3px;outline-width:3px;box-shadow:0 4px 0 rgba(26,20,32,.35)}
+/* ---------- 指标牌：一排时由 ui.js 的 liteTop 摆在牌子和按钮之间；点一下看行情 ---------- */
+body.lite .price{position:absolute;left:50%;top:max(7px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:31;min-width:0;width:min(330px,28vw);padding:4px 14px 7px;border-radius:16px;border-width:3px;outline-width:3px;box-shadow:0 4px 0 rgba(26,20,32,.35);cursor:pointer}
 body.lite .price.hot{animation:none} body.lite .price.beat{animation:none}
-body.lite .price-row{gap:7px;justify-content:center}
-body.lite .price-k{font-size:14px}
-body.lite .price b#vIdx{font-size:30px}
-body.lite .price-goal{margin-left:0;font-family:var(--f-d);font-size:15px;color:#fff}
+body.lite .price-row{gap:8px;justify-content:center;white-space:nowrap}
+body.lite .price-k{font-size:15px}
+body.lite .price b#vIdx{font-size:34px;font-variant-numeric:tabular-nums;min-width:2.9em;text-align:right}
+body.lite .price-goal{margin-left:0;font-family:var(--f-d);font-size:17px;color:#fff}
 body.lite .price-goal::before{content:"/ "}
-body.lite .pbar{height:8px;margin-top:2px}
+body.lite .pbar{height:9px;margin-top:3px}
 body.lite .ctr-tab{display:none}
-body.lite .rumor{margin-top:3px;font-size:10.5px} body.lite .rumor.nil{display:none} body.lite .rumor b{display:none}
+body.lite .rumor{margin-top:3px;font-size:11.5px} body.lite .rumor.nil{display:none} body.lite .rumor b{display:none}
+@media (min-width:1400px){ body.lite .price{width:360px} }
+@media (max-width:999px){
+  body.lite{--hud-h:146px}
+  body.lite .price{top:calc(max(7px,env(safe-area-inset-top,0px)) + 68px);width:min(380px,calc(100% - 24px))}
+}
 
 /* ---------- 四台机器：左边一竖排 ---------- */
 body.lite .stations{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:9px;padding:0;background:none;align-items:stretch}
@@ -1491,20 +1583,28 @@ body.lite .cpanel .crow{display:contents}
 body.lite #blogBody,body.lite #dramaBody{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 body.lite #blogBody[hidden],body.lite #dramaBody[hidden]{display:none}
 /* 机器上已经有的、和只是说明的：不出现 */
-body.lite .bubble-t,body.lite #twNote,body.lite .tw-tip,body.lite .acts,body.lite #optsMore,body.lite #emoBox,body.lite #manShare,body.lite .pp-cap,body.lite .pp-info,
-body.lite .paper,body.lite .dialbox,body.lite .meter,body.lite #btnWash,body.lite #blogNote,body.lite .lockbox p,
-body.lite #dTitle,body.lite #dShot,body.lite #dPicked,body.lite #dAskTip,body.lite #btnPlan,body.lite #dNote,
+body.lite .tw-tip,body.lite .acts,body.lite #optsMore,body.lite #emoBox,body.lite #manShare,body.lite .pp-info,
+body.lite .paper,body.lite .dialbox,body.lite #btnWash,body.lite .lockbox p,
+body.lite #dAskTip,body.lite #btnPlan,
 body.lite .rl-entry,body.lite #cStreet,body.lite #btnZhou,body.lite #streetCap,body.lite .bubble.zhou .bubble-s,body.lite #dPatch .muted{display:none!important}
 body.lite .cpanel .bubble{display:contents}
-body.lite .bubble-s{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none}
+/* 这一条要发的标题：三个词都能点，点了锁住（和机器上的锁定键一样） */
+body.lite #cSlot #twTitle{order:-2;flex:1 1 340px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 2px;margin:0;padding:3px 8px 4px;border:2.5px solid var(--ink);border-radius:12px;background:var(--white);font-size:18px;line-height:1.25}
+body.lite #cSlot #twTitle::before{content:"这一条的标题";flex:none;margin-right:7px;padding:1px 7px;border-radius:7px;background:var(--ink);color:#fff;font-family:var(--f-d);font-size:12.5px;line-height:18px}
+body.lite .bubble-s{order:-1;display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none;font-size:13px;color:var(--ink)}
+body.lite #twNote{order:-1;font-family:var(--f-d);font-size:14px;white-space:nowrap}
+body.lite .tw-buy{font-size:13px;padding:3px 10px}
+body.lite .platpick.duo .pp b{max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap}
+body.lite .pp-cap{font-size:14px}
+body.lite .meter{min-width:150px;padding:3px 9px;font-size:13px} body.lite .meter .mbar{flex:1;min-width:40px}
+body.lite #blogNote,body.lite #dNote{flex:1 1 100%;text-align:center;font-size:13px;color:var(--ink);white-space:normal;overflow:visible}
+body.lite #dTitle{font-size:17px} body.lite #dShot{font-size:13px} body.lite .picked{font-size:12.5px}
+body.lite .cpanel .crow:empty{display:none}
 body.lite #twStars{font-size:20px;letter-spacing:1px}
 body.lite .game .opts,body.lite .game:not(.opts-open) #twOpts{display:contents!important}
-body.lite .tog small{display:none}
 body.lite .platpick.duo{gap:6px}
 body.lite .platpick.duo .pp{padding:2px 9px 2px 3px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
 body.lite .platpick.duo .pp .pico{width:30px;height:30px}
-body.lite .platpick.duo .pp:not(.on):not(.out) .pp-st{display:none}
-body.lite .platpick.duo .pp.on .pp-st{display:none}
 body.lite .ctl .lockbox{border:0;padding:0;background:none}
 body.lite .ctl .lockbox .big{min-height:44px;padding:2px 18px}
 body.lite .pick-row{margin:0} body.lite .pick-h{font-size:20px}
@@ -1533,7 +1633,7 @@ body.lite #pnPlat,body.lite #pnPlat>.spane{background:none}
 body.lite #pnPlat{grid-template-rows:auto minmax(0,1fr)}
 body.lite #pnPlat.one-tab .stabs{display:none}
 body.lite .stabs{border:3px solid var(--ink);border-radius:13px;background:var(--paper);overflow:hidden;margin-bottom:6px}
-body.lite #fLn,body.lite #fMk,body.lite #fWk,body.lite #fCm,body.lite #lnDock,body.lite #lnChip,body.lite .ln-chip{display:none!important}
+body.lite #fLn,body.lite #fMk,body.lite #fWk,body.lite #fCm,body.lite #pnPlat>#lnDock{display:none!important}
 body.lite #pnPlat>.spane{padding:0;overflow:visible;display:flex;flex-direction:column;min-height:0}
 body.lite #pnPlat>.spane[hidden]{display:none}
 body.lite #vMg{background:var(--paper);border:3px solid var(--ink);border-radius:18px;overflow:auto}
@@ -1541,7 +1641,7 @@ body.lite #pnPlat .fd-bar{border:3px solid var(--ink);border-radius:14px;backgro
 body.lite #pnPlat .fd-bar::before,body.lite #pnPlat .fd-bar-r{display:none}
 body.lite #pnPlat .fd-stage{flex:1;min-height:0;width:100%;margin:0;border:4px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
 /* 招聘 / 运营：去掉说明小字 */
-body.lite .up p:not(.why),body.lite .shop-h span,body.lite .lr-s,body.lite .lr-p,body.lite #shopNav .sn:last-child,body.lite .rules-h,body.lite #ruleTabs,body.lite #rulePlat,body.lite #rules,body.lite .adbox-t,body.lite #adNote,body.lite .more-h,body.lite #clipsBtn{display:none!important}
+body.lite #shopNav .sn:last-child,body.lite .rules-h,body.lite #ruleTabs,body.lite #rulePlat,body.lite #rules,body.lite .more-h,body.lite #clipsBtn{display:none!important}
 body.lite #ops .ops-body{padding:14px}
 
 /* ---------- 合同：只留标题、目标、时间、报酬 ---------- */
@@ -1560,28 +1660,36 @@ body.lite #dCards{display:none!important}
   body.lite .ctl,body.lite .game[data-station] .ctl{bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 20px)}
   body.lite .mainnav{left:50%;right:auto;transform:translateX(-50%)}
   body.lite .camctl{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-  body.lite .logo{display:none}   /* 让出位置，免得中间的指标牌压住账号牌 */
 }
-@media (min-width:761px) and (max-width:1100px){ body.lite .price{left:auto;right:150px;transform:none} }   /* 指标牌靠右边那三个按钮放，不压左边的牌子 */
+
 @media (max-width:760px){
-  body.lite{--hud-h:98px}
-  body.lite .logo{display:none}
-  body.lite .top{padding-inline:8px;gap:6px}
-  body.lite .plates{gap:5px}
-  body.lite .plate{height:38px;padding:1px 7px 2px;border-radius:10px}
-  body.lite .plate.tok{min-width:70px} body.lite .plate.tok b{font-size:19px}
-  body.lite .plate.per{min-width:58px} body.lite .plate.per b{font-size:15px}
-  body.lite .plate.regp{min-width:54px}
-  body.lite .tools{gap:3px;margin-top:2px} body.lite .tools button{width:31px;height:33px;border-width:2.5px;border-radius:9px} body.lite .tools button::after{font-size:14px}
-  body.lite .plate.acct{padding:2px 6px;gap:4px} body.lite .plate.acct #acctIco{width:20px;height:20px} body.lite .pips{gap:3px} body.lite .pips i{width:9px;height:9px}
-  body.lite .price{top:calc(max(7px,env(safe-area-inset-top,0px)) + 46px);width:min(300px,calc(100% - 110px));padding:2px 10px 5px}
-  body.lite .price b#vIdx{font-size:26px}
-  body.lite .danmaku,body.lite .danmaku.full{top:calc(var(--hud-h) + 80px)!important;height:54px!important;bottom:auto!important}
+  /* 顶上三行：Token、账期、（监管）、菜单 ｜ 账号一整条 ｜ 指标牌 */
+  body.lite{--hud-h:140px}
+  body.ut .top{padding-inline:8px;gap:5px;flex-wrap:wrap}
+  body.ut .plates{display:contents}
+  body.ut .plate{height:44px;padding:2px 9px 3px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+  body.ut .plate .pk{font-size:11px}
+  body.ut .plate.tok{width:96px} body.ut .plate.tok b{font-size:22px}
+  body.ut .plate.per{width:76px} body.ut .plate.per b{font-size:17px}
+  body.ut .plate.regp{width:74px}
+  body.ut .tools-t{height:40px;margin-top:2px;padding:0 11px;font-size:15px;border-radius:11px}
+  body.ut .tools{right:8px;top:calc(max(8px,env(safe-area-inset-top,0px)) + 48px)}
+  body.ut .plate.acct{order:20;flex:1 1 100%;height:34px;padding:1px 10px 1px 5px;gap:8px;justify-content:space-between}
+  body.ut .plate.acct .pk{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+  body.ut .plate.acct #acctIco{width:24px;height:24px;border-radius:7px}
+  body.ut .plate.acct #acctName{font-size:15px;flex:none;max-width:46%}
+  body.ut .plate.acct .pk em#vStrike{font-size:12px;flex:1;min-width:0}
+  body.ut .acct-row::before{font-size:11.5px;margin-right:5px}
+  body.ut .pips{gap:4px} body.ut .pips i{width:12px;height:12px}
+  body.ut .plate.acct:not(.tw) #vHp{font-size:17px}
+  body.lite .price{top:calc(max(8px,env(safe-area-inset-top,0px)) + 88px);width:calc(100% - 16px);padding:2px 10px 5px;border-radius:13px}
+  body.lite .price b#vIdx{font-size:28px} body.lite .price-k{font-size:14px} body.lite .price-goal{font-size:15px} body.lite .pbar{height:7px;margin-top:2px}
+  body.lite .danmaku,body.lite .danmaku.full{top:calc(var(--hud-h) + 76px)!important;height:54px!important;bottom:auto!important}
   body.lite .dm.sys{font-size:14.5px;border-width:2px;padding:0 8px;line-height:calc(var(--dm-lh) - 5px)}
   body.lite .banner{top:calc(var(--hud-h) + 82px)}
   /* 手机上四台机器横着排在指标牌下面，不压机器 */
-  body.lite .stations{left:0;right:0;top:calc(var(--hud-h) + 22px);transform:none;flex-direction:row;justify-content:center;gap:8px}
-  body.lite.rumor-on .stations{top:calc(var(--hud-h) + 38px)} body.lite.rumor-on .danmaku,body.lite.rumor-on .danmaku.full{top:calc(var(--hud-h) + 96px)!important} body.lite.rumor-on .banner{top:calc(var(--hud-h) + 98px)}
+  body.lite .stations{left:0;right:0;top:calc(var(--hud-h) + 18px);transform:none;flex-direction:row;justify-content:center;gap:8px}
+  body.lite.rumor-on .stations{top:calc(var(--hud-h) + 34px)} body.lite.rumor-on .danmaku,body.lite.rumor-on .danmaku.full{top:calc(var(--hud-h) + 92px)!important} body.lite.rumor-on .banner{top:calc(var(--hud-h) + 98px)}
   body.lite .st{width:54px;height:48px;border-radius:13px;padding:3px 1px 1px}
   body.lite .st svg{width:24px;height:24px} body.lite .st b,body.lite .st[aria-pressed="true"] b{font-size:11.5px}
   body.lite .st[aria-pressed="true"]{height:48px;transform:translateY(3px)}
@@ -1593,7 +1701,7 @@ body.lite #dCards{display:none!important}
   body.lite .platpick.duo .pp b{font-size:14px} body.lite .platpick.duo .pp .pico{width:26px;height:26px}
   body.lite #twStars{font-size:17px}
   body.lite .tog b{font-size:13px}
-  body.lite .side{top:calc(var(--hud-h) + 8px);bottom:calc(66px + env(safe-area-inset-bottom,0px));width:calc(100% - 12px)}
+  body.lite .side{top:calc(var(--hud-h) + 16px);bottom:calc(66px + env(safe-area-inset-bottom,0px));width:calc(100% - 12px)}
   body.lite.rumor-on .side{top:calc(var(--hud-h) + 32px)}
   body.lite #pnPlat .fd-stage{border-width:3px;border-radius:20px}
   body.lite .camctl{right:8px;bottom:calc(140px + env(safe-area-inset-bottom,0px))}
@@ -1611,6 +1719,139 @@ body.lite.dock .ctl,body.lite.dock .game[data-station] .ctl{right:calc(var(--doc
 body.lite.dock .mainnav{left:auto;right:12px;transform:none;width:var(--dock-w);justify-content:center}
 body.lite.dock .camctl{right:calc(var(--dock-w) + 24px);bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
+
+/* ---------- 产线小牌：有人替你干活以后出现在左下角，点开是车间监控 ---------- */
+body.lite .ln-chip:not([hidden]){display:inline-flex;left:10px;bottom:14px;z-index:7;font-size:13px;padding:5px 11px;border-width:3px;border-radius:12px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+body.lite .ln-chip>b{font-size:15px}
+body.lite .ln-chip::after{content:"监控 ›";margin-left:4px;font-family:var(--f-d);font-size:13px;color:#fff}
+body.lite.ov-end .ln-chip{display:none!important}
+
+/* ---------- 点开才出现的面板：带标题和 × ---------- */
+.lpop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(26,20,32,.5)}
+.lpop-c{display:flex;flex-direction:column;width:min(560px,100%);max-height:min(86vh,720px);background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);overflow:hidden;animation:lpopIn .2s cubic-bezier(.3,1.5,.5,1)}
+.lpop-c.wide{width:min(760px,100%)} .lpop-c.sm{width:min(420px,100%)}
+@keyframes lpopIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.lpop-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 16px;border-bottom:3px solid var(--ink);background:var(--yellow)}
+.lpop-h b{font-family:var(--f-d);font-weight:400;font-size:19px}
+.lpop-x{flex:none;width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:24px;line-height:1;color:var(--ink);border:3px solid var(--ink);border-radius:50%;background:var(--white);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.lpop-x:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.lpop-b{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.lpop-b>*{flex:1 1 auto;min-height:0}
+.lpop-rows{padding:8px 16px 14px}
+.lpop-row{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:2px dashed #cfc3ad;font-size:15px;line-height:1.4} .lpop-row:last-child{border-bottom:0}
+.lpop-row span{flex:none;width:5.2em;color:var(--muted)} .lpop-row b{flex:1;font-weight:700}
+body.lite .lpop .lockbox p{display:block!important;margin:0;padding:18px 8px;text-align:center;font-size:15px}
+.lpop-b>.spane{display:block!important;padding:12px;overflow:auto;min-height:260px}
+.lpop-b>.ln-dock{display:flex!important;height:min(70vh,600px)!important;border-top:0!important}
+.lpop-b>.ln-dock .ln-grip,.lpop-b>.ln-dock .ln-fold{display:none!important}
+
+/* ---------- 矮的横屏（body.land，ui.js 的 dockSync 定：高不到 560、宽是高的 1.2 倍以上，比如手机横着拿；右边那一列多宽是 --land-w）----------
+   顶上一排：Token、账期、（账号）、（监管）、指标牌、菜单。窗口不到 720 宽时账号那一条放到第二行，只占机器那一侧。
+   右边一列：按钮条在上（放不下就在条里滚），主菜单在下。四台机器在左边一竖排。机器在中间剩下的地方（stage.js 按 --land-w 让位）。 */
+body.lite.land{--hud-h:58px;--land-pw:clamp(214px,32vw,300px)}
+body.lite.land .top{flex-wrap:wrap;gap:9px 5px;padding-inline:8px}
+body.lite.land .plates{display:contents}
+body.lite.land .plate{height:44px;padding:2px 9px 3px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+body.lite.land .plate .pk{font-size:11px}
+body.lite.land .plate.tok{width:86px} body.lite.land .plate.tok b{font-size:22px}
+body.lite.land .plate.per{width:64px} body.lite.land .plate.per b{font-size:17px}
+body.lite.land .plate.regp{width:62px}
+body.lite.land .plate.acct{order:2;flex:1 1 0;min-width:0;height:44px;padding:2px 10px 2px 6px;gap:8px;justify-content:space-between}
+body.lite.land .plate.acct .pk{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;min-width:0;flex:1}
+body.lite.land .plate.acct #acctIco{width:28px;height:28px;border-radius:8px}
+body.lite.land .plate.acct #acctName{font-size:15px;line-height:1.15;max-width:none}
+body.lite.land .plate.acct .pk em#vStrike{font-size:11.5px;line-height:1.2;max-width:none;min-width:0}
+body.lite.land .acct-row::before{font-size:11.5px;margin-right:5px}
+body.lite.land .pips{gap:4px} body.lite.land .pips i{width:12px;height:12px}
+body.lite.land .plate.acct:not(.tw) #vHp{font-size:17px}
+body.lite.land .tools-t{display:inline-flex;order:10;flex:none;align-items:center;justify-content:center;width:54px;height:40px;margin:2px 0 0 calc(var(--land-pw) + 5px);padding:0;font-family:var(--f-d);font-size:15px;color:var(--ink);border:3px solid var(--ink);border-radius:11px;background:var(--white);box-shadow:0 3px 0 var(--ink)}
+body.lite.land.tools-open .tools-t{background:var(--pink);color:#fff}
+body.lite.land .tools{display:none;position:absolute;right:8px;top:calc(max(8px,env(safe-area-inset-top,0px)) + 48px);z-index:45;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px 10px 11px;min-width:270px;max-height:calc(100vh - 60px);overflow-y:auto;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
+body.lite.land.tools-open .tools{display:flex}
+body.lite.land .tools>button{height:42px;font-size:16px;justify-content:flex-start;padding:0 14px}
+body.lite.land .tools #btnMotion{font-size:16px;padding:0 14px;justify-content:flex-start}
+body.lite.land .tools #btnPause,body.lite.land .tools #btnSound{font-size:16px;padding:0 14px;justify-content:flex-start}
+body.lite.land #btnPause>span+span{display:inline} body.lite.land #musicBtn::before{font-size:16px}
+body.lite.land #btnMode b::before{content:"切到"}
+body.lite.land .tools .tools-x{display:inline-flex;order:-1;align-self:flex-end;width:32px;height:32px;padding:0;justify-content:center;font-size:20px;border-radius:50%;box-shadow:0 2px 0 var(--ink)}
+body.lite.land .price{left:auto!important;right:67px;top:max(8px,env(safe-area-inset-top,0px));transform:none;width:var(--land-pw);padding:0 9px 3px;border-radius:12px}
+body.lite.land .price-row{gap:5px} body.lite.land .price-k{font-size:12px} body.lite.land .price b#vIdx{font-size:23px;line-height:25px;min-width:2.8em} body.lite.land .price-goal{font-size:13px}
+body.lite.land .pbar{height:5px;margin-top:1px} body.lite.land .rumor{margin-top:1px;font-size:10px;line-height:11px}
+@media (max-width:719px){
+  body.lite.land{--hud-h:106px}
+  body.lite.land .tools-t{margin-left:auto}
+  body.lite.land .plate.acct{order:20;flex:0 0 calc(100% - var(--land-w) - 8px);margin-right:var(--land-w);height:42px;padding:1px 10px 1px 5px}
+}
+body.lite.land .stations,body.lite.land.rumor-on .stations{left:8px;right:auto;top:calc(var(--hud-h) + 6px);transform:none;flex-direction:column;justify-content:flex-start;gap:6px}
+body.lite.land .st{width:54px;height:44px;border-radius:13px;padding:2px 1px 1px}
+body.lite.land .st svg{width:22px;height:22px} body.lite.land .st b,body.lite.land .st[aria-pressed="true"] b{font-size:11.5px}
+body.lite.land .st[aria-pressed="true"]{height:44px;transform:translateX(4px)}
+body.lite.land .lockp{right:-8px;top:-7px;font-size:10px;line-height:14px}
+body.lite.land .danmaku,body.lite.land .danmaku.full,body.lite.land.rumor-on .danmaku,body.lite.land.rumor-on .danmaku.full{left:66px;right:calc(var(--land-w) + 16px);top:calc(var(--hud-h) + 4px)!important;height:54px!important;bottom:auto!important}
+body.lite.land .dm.sys{font-size:14.5px;border-width:2px;padding:0 8px;line-height:calc(var(--dm-lh) - 5px)}
+body.lite.land .banner,body.lite.land.rumor-on .banner{top:calc(var(--hud-h) + 34px)}
+body.lite.land .ctl,body.lite.land .game[data-station] .ctl{left:auto;right:8px;margin:0;width:var(--land-w);max-width:none;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 124px);overflow-x:hidden;overflow-y:auto;padding:6px 7px;border-radius:14px}
+body.lite.land .cpanel,body.lite.land #blogBody,body.lite.land #dramaBody{gap:6px}
+body.lite.land #cSlot #twTitle{flex:1 1 100%;display:block;text-align:left;font-size:14px;line-height:1.55;padding:3px 6px 4px}
+body.lite.land #cSlot #twTitle::before{display:inline-block;margin-right:5px;font-size:11.5px;line-height:16px;vertical-align:1px}
+body.lite.land #cSlot #twTitle .tw-w{padding:0 17px 0 3px;margin:0}
+body.lite.land #twNote{font-size:12.5px} body.lite.land .bubble-s{gap:6px;font-size:12.5px}
+body.lite.land .platpick.duo{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px}
+body.lite.land .platpick.duo .pp-cap{display:inline-block;flex:none;font-size:13px}
+body.lite.land .platpick.duo .pp{flex:0 1 auto}
+body.lite.land .tw-buy{font-size:12.5px;padding:2px 9px}
+body.lite.land .ctl{scrollbar-width:thin}
+body.lite.land .platpick.duo .pp b{font-size:14px} body.lite.land .platpick.duo .pp .pico{width:26px;height:26px}
+body.lite.land #twStars{font-size:15px;letter-spacing:0} body.lite.land .tog b{font-size:13px}
+body.lite.land .game[data-station="street"] .ctl{display:none}
+body.lite.land #dFanBar{flex:1 1 100%;min-width:0;justify-content:center}
+body.lite.land .mainnav{left:auto;right:8px;transform:none;width:var(--land-w);gap:5px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.lite.land .mn{flex:1 1 0;width:auto;height:42px;padding:2px 1px 0;border-radius:12px;box-shadow:0 3px 0 var(--ink)} body.lite.land .mn[aria-pressed="true"]{height:42px;transform:translateY(2px)}
+body.lite.land .mn svg{width:19px;height:19px} body.lite.land .mn b{font-size:13px}
+body.lite.land .camctl{right:calc(var(--land-w) + 18px);bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.lite.land .side,body.lite.land.rumor-on .side,body.lite.land .game[data-view="plat"] .side{left:8px;right:calc(var(--land-w) + 16px);width:auto;transform:none;top:calc(max(8px,env(safe-area-inset-top,0px)) + 54px);bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+@media (max-width:719px){ body.lite.land .game:not([data-view="work"]) .plate.acct{display:none} }   /* 平台 / 招聘 / 运营页：账号那一条让出来，页面从第一行下面开始 */
+body.lite.land #pnPlat .fd-stage{border-width:3px;border-radius:20px}
+body.lite.land .ln-chip:not([hidden]){left:8px;bottom:8px!important}
+
+/* ---------- 图文机底下那一条（宽屏）：第一行是标题（占满一行，固定留两行高，换词时整条不跳、宽度也不变）；下一行是星级和买量、发到哪个平台、AI 声明（放不下就再折一行） ---------- */
+@media (min-width:761px){
+  body.lite:not(.land) #cSlot #twTitle{flex:1 1 100%;display:block;box-sizing:border-box;text-align:left;font-size:17px;line-height:1.62;min-height:calc(3.24em + 9px);padding:3px 10px 4px}
+  body.lite:not(.land) #cSlot #twTitle::before{display:inline-block;vertical-align:2px}
+  body.lite:not(.land) .game[data-station="slot"] .ctl{width:min(860px,100%)}
+}
+body.lite #cSlot #twTitle{min-height:calc(2.5em + 9px)}
+/* 横屏停着手机时：左下角留给视角说明 */
+body.lite.dock .ctl,body.lite.dock .game[data-station] .ctl{left:150px;max-width:calc(100% - var(--dock-w) - 186px)}
+body.lite .camhint{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+@media (max-width:1100px){ body.lite:not(.land) .camhint{display:none} }   /* 窄窗口底下排满了按钮条和主菜单，说明不放 */
+body.lite.land .camhint{left:70px;bottom:8px}
+body.lite .game:not([data-view="work"]) .camhint{visibility:hidden}
+body.lite.ov-end .camhint{display:none}
+body.lite .ln-chip:not([hidden]){bottom:70px}
+
+/* 播放器放进“菜单”时：菜单里按钮的样式（白底、粗边、深色字）不套到播放器自己的小按钮上 */
+body.ut .tools .mu-mini button{min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;box-shadow:none;background:transparent;font-size:inherit;line-height:1;justify-content:center}
+body.ut .tools .mu-mini button::before{display:none}
+body.ut .tools .mu-mini .mu-mcv{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:20px}
+body.ut .tools .mu-mini .mu-mtt{display:block;width:100%;height:auto;border-radius:0;text-align:left;color:#fff;font-size:13px}
+body.ut .tools .mu-mini .mu-i{width:30px;height:30px;display:grid;place-items:center;color:var(--mu-t)} body.ut .tools .mu-mini .mu-i[aria-pressed=true]{color:var(--mu-a)} body.ut .tools .mu-mini .mu-i.mu-skip{color:#fff}
+body.ut .tools .mu-mini .mu-mplay{width:32px;height:32px;display:grid;place-items:center;background:#fff}
+
+/* 手机竖屏：底下那一条收紧，别把机器盖掉一大半。标题靠左、留两行；星级和买量一行；发到哪个平台和 AI 声明一行 */
+@media (max-width:760px){
+  body.lite:not(.land) #cSlot #twTitle{flex:1 1 100%;display:block;box-sizing:border-box;text-align:left;font-size:15px;line-height:1.6;min-height:calc(3.2em + 8px);padding:3px 7px 4px}
+  body.lite:not(.land) #cSlot #twTitle::before{display:inline-block;margin-right:5px;font-size:11px;line-height:16px;vertical-align:1px}
+  body.lite:not(.land) #cSlot #twTitle .tw-w{padding:0 16px 0 3px;margin:0}
+  body.lite:not(.land) #cSlot .bubble-s{flex:1 1 100%;justify-content:center;flex-wrap:nowrap;gap:6px;font-size:12.5px}
+  body.lite:not(.land) #cSlot #twNote{font-size:12.5px} body.lite:not(.land) #cSlot #twStars{font-size:15px;letter-spacing:0}
+  body.lite:not(.land) .tw-buy{font-size:12px;padding:2px 8px}
+  body.lite:not(.land) #cSlot .platpick.duo{flex:none;gap:5px}
+  body.lite:not(.land) #cSlot .platpick.duo .pp{padding:1px 7px 1px 2px}
+  body.lite:not(.land) #cSlot .pp-cap{display:none}
+  body.lite:not(.land) #cSlot .tog{padding:2px 7px;gap:4px} body.lite:not(.land) #cSlot .tog b{font-size:12px} body.lite:not(.land) #cSlot .tog small{font-size:10.5px} body.lite:not(.land) #cSlot .tog-ai{transform:scale(.85)}
+}
+@media (max-width:980px){ body:not(.lite) .camhint{display:none} }   /* 工作台窄屏：画面很小，说明不放 */
 
 </style>
 
@@ -1630,10 +1871,13 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
         <div class="acct3" id="acct3" title="三条线各发哪个平台"></div></div>
       <div class="plate regp" id="pReg"><span class="pk">监管关注</span><b id="vReg">0</b><div class="mbar red"><i id="bReg"></i></div></div>
     </div>
-    <div class="tools">
+    <button type="button" class="tools-t" id="btnTools" data-xk-pass aria-expanded="false" aria-controls="tools" title="声音、暂停、音乐、切换界面">菜单</button>
+    <div class="tools" id="tools">
       <button id="btnSound" aria-pressed="true" title="声音">声音 开</button>
       <button id="btnMotion" aria-pressed="true" title="震屏和鬼畜特效">特效 全</button>
       <button type="button" id="btnPause" data-xk-pass disabled title="暂停游戏（P 键）。进度自动保存在这个浏览器里"><span>暂停</span><span>游戏</span></button>
+      <button type="button" id="btnMode" data-xk-pass title="切换界面：工作台（全部面板）/ 沉浸式（只看机器）"><i aria-hidden="true">⇄</i><b>工作台</b></button>
+      <button type="button" class="tools-x" id="toolsX" data-xk-pass aria-label="关闭菜单" title="关闭">×</button>
     </div>
   </header>
 
@@ -8919,7 +9163,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       syncInteractive();
     }
 
-    let btnFlash = 0;
+    let btnFlash = 0, btnReady = 0, btnReadyK = 0;   // btnReady：现在能不能按（ui.js 告诉它）。能按才发光
     function press(name) {
       if (name !== 'pull') return;
       const g = ++btnGen;
@@ -8973,7 +9217,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
         stepArrow.position.y = TY + (picked[step] ? 0.19 : 0.07) + 0.035 * Math.abs(Math.sin(t * 4)); stepArrow.rotation.y = t * 1.6; stepArrow.scale.setScalar(pop * 0.8); stepGlow.position.set(p.x, TY + 0.0045, p.z);
       }
       // 按钮一直在慢慢呼吸发光，按下时闪一下
-      const e = 0.07 + 0.07 * Math.sin(t * 3) + btnFlash * 0.45; capMat.uniforms.uEmissive.value.setRGB(e, e * 0.35, e * 0.2);
+      btnReadyK += (btnReady - btnReadyK) * Math.min(1, dt * 6); const e = btnReadyK * (0.2 + 0.14 * Math.sin(t * 4)) + btnFlash * 0.45; capMat.uniforms.uEmissive.value.setRGB(e, e * 0.35, e * 0.2);
       rec.visible = (t % 1.2) < 0.7;
     }
 
@@ -9018,6 +9262,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     const randomOf = (k) => (k === 1 ? plotCards(shuffled(ICONS)) : k === 2 ? faceCards(shuffled(DEFECTS.concat([null, null]))) : handCards());
     let demoHover = -1, demoStep = -1;
     const api = {
+      setReady(on) { btnReady = on ? 1 : 0; },
       group: group, update: update, interactive: interactive, refreshText: refreshText, setLabels: setLabels,
       deal: deal, hover: hover, pick: pick, setPicked: setPicked, setStep: setStep, clear: clear, press: press, showSeal: showSeal,
       onClick: function (name) { if (name === 'pull') { press('pull'); deal(randomOf(Math.max(0, step))); } else if (/^card\d$/.test(name)) pick(Number(name.slice(4))); },
@@ -9253,6 +9498,18 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     const d = el('extra-card ' + n.type); d.append(el('extra-tag', n.tag), el('extra-text', n.text)); box.append(d);
     setTimeout(() => { d.classList.add('out'); setTimeout(() => { d.remove(); nextExtra(); }, 320); }, Math.min(5200, 2200 + n.text.length * 45));
   }
+  /* 剪彩：一条红绸带横过画面，剪刀从右边进来“咔”一下，两半往下掉，彩纸炸开。onCut 在剪断那一下调 */
+  J.ribbon = function (onCut, y) {
+    const box = $('fx'); if (!box) { if (onCut) onCut(); return; }
+    const d = el('rib'); if (y != null) d.style.setProperty('--ry', y + '%');
+    d.innerHTML = '<div class="rib-l"></div><div class="rib-r"></div><div class="rib-bow"><i></i><i></i><b></b></div>' +
+      '<div class="rib-sc"><svg viewBox="0 0 92 92"><g class="bl b1"><path d="M46 46 L8 40 L10 34 Z" fill="#dfe6ee" stroke="#1a1420" stroke-width="3" stroke-linejoin="round"/><circle cx="68" cy="30" r="12" fill="#ff5aa5" stroke="#1a1420" stroke-width="4"/><path d="M46 46 L60 37" stroke="#1a1420" stroke-width="5" stroke-linecap="round"/></g>' +
+      '<g class="bl b2"><path d="M46 46 L8 52 L10 58 Z" fill="#dfe6ee" stroke="#1a1420" stroke-width="3" stroke-linejoin="round"/><circle cx="68" cy="62" r="12" fill="#ff5aa5" stroke="#1a1420" stroke-width="4"/><path d="M46 46 L60 55" stroke="#1a1420" stroke-width="5" stroke-linecap="round"/></g><circle cx="46" cy="46" r="4" fill="#ffd23a" stroke="#1a1420" stroke-width="2"/></svg></div>';
+    const COL = ['#ffd23a', '#ff5aa5', '#3ee0d0', '#7dffb3', '#ffffff', '#ff8a3d', '#9cd0ff'];
+    for (let i = 0; i < (full() ? 34 : 12); i++) { const c = el('rib-cf'); c.style.setProperty('--x', rnd(-300, 300).toFixed(0) + 'px'); c.style.setProperty('--y', rnd(-210, -30).toFixed(0) + 'px'); c.style.setProperty('--r', rnd(-720, 720).toFixed(0) + 'deg'); c.style.setProperty('--d', rnd(0, 0.12).toFixed(2) + 's'); c.style.setProperty('--c', COL[i % COL.length]); if (i % 3 === 0) { c.style.width = '7px'; c.style.height = '7px'; c.style.borderRadius = '50%'; } d.append(c); }
+    box.append(d); later(d, 2700);
+    setTimeout(() => { d.classList.add('cut'); if (window.SlopAudio) { try { window.SlopAudio.sfx('stamp'); } catch (e) { /* 没有声音 */ } } if (onCut) { try { onCut(); } catch (e) { console.error(e); } } }, 560);
+  };
   // 鬼畜：画面按拍子左右镜像翻转 n 拍，每拍调一次 onBeat
   J.glitch = function (n, onBeat) {
     if (!full()) return; const cv = $('cv'); if (!cv) return; let i = 0; n = (n || 4) * 2;
@@ -9971,6 +10228,11 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   }
   // 手上这一条做完了：发得出去就发，返回 ''；发不出去返回原因
   function runJob(k, L) {
+    const home = S.platOf[k], okP = id => { const a = S.acct[id]; return !!a && !!a.joined && S.t >= (a.cool || 0) && S.t >= (a.hold || 0); };
+    const pool = [home, PLAT_ALT[home]].filter(okP), pid = pool.length ? pool[Math.floor(Math.random() * pool.length)] : home;
+    return pid === home ? runJob1(k, L) : asPlat(pid, () => runJob1(k, L));
+  }
+  function runJob1(k, L) {
     const J = L.job, cost = lineCost(k, L);
     if (k === 'tw') { if (twMode() && freqCount() >= freqLim() - (J.st && J.st.q === 'edge' ? 1 : BAL.lineMargin)) return 'freq'; }
     if (S.token < cost) return 'token'; if (rateUsed() + cost > S.rateCap) return 'rate';
@@ -10271,7 +10533,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   'use strict';
   const THREE = window.THREE, T = window.SlopToon;
   if (!THREE || !T) {   // 3D 库没加载到：给一个空壳，游戏用按钮照样能玩
-    window.SlopStage = { ok: false, station: 'slot', models: {}, init() { return false; }, go(n) { this.station = n; }, punch() {}, shake() {}, setPip() {}, refreshText() {}, screenPos() { return null; }, partRect() { return null; }, setDock() {}, step() { return null; }, orbit() {}, zoom() {}, resetView() {}, view() { return { yaw: 0, pitch: 0, zoom: 1 }; } };
+    window.SlopStage = { ok: false, station: 'slot', models: {}, init() { return false; }, go(n) { this.station = n; }, punch() {}, shake() {}, setPip() {}, refreshText() {}, screenPos() { return null; }, partRect() { return null; }, setDock() {}, refit() {}, pan() {}, step() { return null; }, orbit() {}, zoom() {}, resetView() {}, view() { return { yaw: 0, pitch: 0, zoom: 1 }; } };
     return;
   }
   const X = { slot: 0, washer: 9, gacha: 18, street: 30 };
@@ -10286,6 +10548,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   // 简化版界面（body.lite）：画布是整个窗口，上面压着一条顶栏、下面压着一排按钮。lite[0] 是横屏再乘的距离倍数，lite[1] 是镜头对准的高度再加多少（正数 = 机器在画面里往下挪）；lite[2]、lite[3] 是竖屏的
   const LITE_V = { slot: [1.36, -0.02, 0.8, 0.1, 0], washer: [1.28, 0, 0.8, 0.1, 0], gacha: [1.2, 0, 1.02, 0.9, 0.32, 1.3], street: [0.95, 0, 0.85, 0, 0, 1.6] };   // 第五个数：横屏时镜头对准的点往右挪多少
   const lite = () => !!window.SlopLite;
+  let insT = 0, insL = 0, kIns = 1;   // 矮的横屏：顶栏比平时多占的高度、左边那一排工位按钮的宽度（像素）。机器按扣掉这些以后剩下的那块取景
   let dockPx = 0;   // 简化版横屏：画面右边被平台那台手机占掉多宽（像素）。机器按剩下那块的宽高比取景，再整体往左挪半个这么宽，正好落在剩下那块的中间
   const DISC = { slot: '#ff4f8b', washer: '#27c7e8', gacha: '#7b5cff', street: '#9aa3b8' };
   let renderer, scene, cam, pipCam, canvas, H = {}, ok = false, station = 'slot';
@@ -10295,7 +10558,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), pBox = new THREE.Box3(), pV = new THREE.Vector3();
   let drag = null, hoverName = null, downName = null, downAt = [0, 0];
   /* 玩家自己转的视角：每个工位各记一份。yaw / pitch 是在默认视角上加的角度（弧度），zoom 是距离的倍数（小于 1 是拉近） */
-  const ORB = { slot: { yaw: 0, pitch: 0, zoom: 1 }, washer: { yaw: 0, pitch: 0, zoom: 1 }, gacha: { yaw: 0, pitch: 0, zoom: 1 }, street: { yaw: 0, pitch: 0, zoom: 1 } };
+  const ORB = { slot: { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, washer: { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, gacha: { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, street: { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 } };   // px / py：按住中键或 Shift 拖出来的平移
   const YAW_MAX = 1.2, PITCH_MIN = 0.04, PITCH_MAX = 1.48, ZOOM_MIN = 0.45, ZOOM_MAX = 1.7;
   const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
   const ptrs = new Map(); let pinch = null, ctlEl = null;
@@ -10312,19 +10575,26 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       const yaw = Math.atan2(dir.x, dir.z) + o.yaw, pitch = clampN(Math.asin(clampN(dir.y, -1, 1)) + o.pitch, PITCH_MIN, PITCH_MAX), c = Math.cos(pitch);
       dir.set(Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c);
     }
-    return { look, pos: look.clone().addScaledVector(dir, v.dist * kAll * (o ? o.zoom : 1)) };
+    const dist = v.dist * kAll * (lite() ? kIns : 1) * (o ? o.zoom : 1);
+    if (o && (o.px || o.py)) { const rt = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(rt).normalize(); look.addScaledVector(rt, o.px).addScaledVector(up, o.py); }   // 平移：看的点和镜头一起在镜头平面里挪
+    return { look, pos: look.clone().addScaledVector(dir, dist), dist };
   }
   // 玩家转了视角 / 缩放以后，把镜头立刻放到新位置（正在工位之间滑动时只改终点）
   function applyOrbit() {
     const v = viewOf(station); to.look.copy(v.look); to.pos.copy(v.pos); if (tweenK >= 1) { cur.look.copy(v.look); cur.pos.copy(v.pos); }
-    if (ctlEl) { const o = ORB[station]; ctlEl.classList.toggle('moved', !!(o.yaw || o.pitch || o.zoom !== 1)); }
+    if (ctlEl) { const o = ORB[station]; ctlEl.classList.toggle('moved', !!(o.yaw || o.pitch || o.zoom !== 1 || o.px || o.py)); }
   }
   function orbitBy(dYaw, dPitch) {
     const o = ORB[station], base = Math.asin(clampN(new THREE.Vector3().fromArray(VIEW[station].dir).normalize().y, -1, 1));
     o.yaw = clampN(o.yaw + dYaw, -YAW_MAX, YAW_MAX); o.pitch = clampN(o.pitch + dPitch, PITCH_MIN - base, PITCH_MAX - base); applyOrbit();
   }
-  function zoomBy(f) { const o = ORB[station]; o.zoom = clampN(o.zoom * f, ZOOM_MIN, ZOOM_MAX); applyOrbit(); }
-  function resetView(name) { const o = ORB[name || station]; o.yaw = 0; o.pitch = 0; o.zoom = 1; applyOrbit(); }
+  function zoomBy(f, smooth) { const o = ORB[station]; if (smooth) { o.zt = clampN((o.zt != null ? o.zt : o.zoom) * f, ZOOM_MIN, ZOOM_MAX); return; } o.zoom = clampN(o.zoom * f, ZOOM_MIN, ZOOM_MAX); o.zt = o.zoom; applyOrbit(); }
+  function resetView(name) { const o = ORB[name || station]; o.yaw = 0; o.pitch = 0; o.zoom = 1; o.zt = 1; o.px = 0; o.py = 0; applyOrbit(); }
+  // 平移：dx / dy 是鼠标在画面上拖了多少像素。画面跟着手走（往右拖，机器往右）。最多挪出去大半个画面，免得把机器拖丢
+  function panBy(dx, dy) {
+    const o = ORB[station], r = canvas.getBoundingClientRect(), d = viewOf(station).dist, wpp = 2 * d * Math.tan(cam.fov * Math.PI / 360) / Math.max(120, r.height), lim = d * 0.55;
+    o.px = clampN(o.px - dx * wpp, -lim, lim); o.py = clampN(o.py + dy * wpp, -lim * 0.7, lim * 0.7); applyOrbit();
+  }
   function placeholder(name) {
     const g = new THREE.Group(); const m = new THREE.Mesh(T.roundedBox(1.6, 1.6, 1.2, 0.2), T.mat({ color: '#ffffff', map: T.textTexture(name + '\n模型没加载出来', { w: 256, h: 256, color: '#1a1420', bg: '#ffffff' }) }));
     m.position.y = 0.9; g.add(m); T.outline(g); return { group: g, update() {}, interactive: [] };
@@ -10345,16 +10615,17 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   }
   function resize() {
     const r = canvas.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const pr = Math.min(2, window.devicePixelRatio || 1);
-    renderer.setPixelRatio(pr); renderer.setSize(r.width, r.height, false); const dk = Math.min(dockPx, r.width * 0.5); aspect = (r.width - dk) / r.height; cam.aspect = r.width / r.height;
-    if (dk > 0) cam.setViewOffset(r.width, r.height, dk / 2, 0, r.width, r.height); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
+    renderer.setPixelRatio(pr); renderer.setSize(r.width, r.height, false); const dk = Math.min(dockPx, r.width * 0.5), il = Math.min(insL, r.width * 0.2), it = Math.min(insT, r.height * 0.45); aspect = (r.width - dk - il) / (r.height - it); kIns = it > 0 ? Math.max(1, 0.82 * r.height / (r.height - it)) : 1; cam.aspect = r.width / r.height;
+    if (dk > 0 || il > 0 || it > 0) cam.setViewOffset(r.width, r.height, (dk - il) / 2, -it / 2, r.width, r.height); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
     const v = viewOf(station); to.look.copy(v.look); to.pos.copy(v.pos); if (tweenK >= 1) { cur.look.copy(v.look); cur.pos.copy(v.pos); }
   }
   function render(dt) {
     time += dt; T.tick(time);
     if (tweenK < 1) { tweenK = Math.min(1, tweenK + dt / 0.75); const k = T.ease.inOut(tweenK); cur.look.lerpVectors(from.look, to.look, k); cur.pos.lerpVectors(from.pos, to.pos, k); cur.pos.y += Math.sin(k * Math.PI) * 0.9; }
+    { const o = ORB[station]; if (o && o.zt != null && Math.abs(o.zt - o.zoom) > 0.0005) { o.zoom += (o.zt - o.zoom) * (1 - Math.pow(0.0004, dt)); if (Math.abs(o.zt - o.zoom) <= 0.0005) o.zoom = o.zt; applyOrbit(); } }
     punchK *= Math.pow(0.002, dt); shakeK *= Math.pow(0.004, dt);
     cam.fov = 34 - punchK * 5; cam.updateProjectionMatrix();
-    cam.position.copy(cur.pos); cam.position.x += Math.sin(time * 0.5) * 0.07 + (Math.random() - 0.5) * shakeK; cam.position.y += Math.sin(time * 0.37) * 0.04 + (Math.random() - 0.5) * shakeK;
+    cam.position.copy(cur.pos); if (shakeK > 0.001) { cam.position.x += (Math.random() - 0.5) * shakeK; cam.position.y += (Math.random() - 0.5) * shakeK; }   // 镜头平时不动，只有震屏时抖
     cam.lookAt(cur.look); cam.updateMatrixWorld();
     for (const k in models) { try { if (models[k].update) models[k].update(dt, time); } catch (e) { if (!models[k]._err) { models[k]._err = 1; console.error(e); } } }
     const r = canvas.getBoundingClientRect();
@@ -10396,36 +10667,39 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     for (const k in models) { if (k === station) continue; const d = near(k); if (d < bd) { bd = d; best = k; } }
     return best;
   }
+  function capture(e) { try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (x) { /* 合成的指针事件没有真指针 */ } }
   function onDown(e) {
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 2 && (!drag || drag.kind === 'orbit')) {   // 第二根手指落下：改成双指捏合缩放
       const p = Array.from(ptrs.values()); drag = null; downName = null; pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 }; return;
     }
+    // 按住中键，或者按着 Shift 再按左键：拖动整个画面（平移）。这时不管鼠标底下是不是按钮，都只是拖画面
+    if (e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && e.shiftKey))) { e.preventDefault(); downName = null; downAt = [e.clientX, e.clientY]; const pan = e.shiftKey; drag = { kind: pan ? 'pan' : 'orbit', x: e.clientX, y: e.clientY }; capture(e); canvas.style.cursor = pan ? 'move' : 'grabbing'; return; }
     const name = hit(e); downName = name; downAt = [e.clientX, e.clientY];
-    if (name === 'lever') { drag = { kind: 'lever', y: e.clientY, k: 0 }; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); }
-    else if (name === 'dial') { drag = { kind: 'dial', x: e.clientX, y: e.clientY, v: H.getDial ? H.getDial() : 0, moved: 0 }; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); }
+    if (name === 'dial') { drag = { kind: 'dial', x: e.clientX, y: e.clientY, v: H.getDial ? H.getDial() : 0, moved: 0 }; capture(e); }
   }
   function onMove(e) {
+    if (e.pointerType === 'mouse' && e.buttons === 0 && (drag || ptrs.has(e.pointerId))) { ptrs.delete(e.pointerId); pinch = null; drag = null; downName = null; canvas.style.cursor = 'default'; }
     if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch) { if (ptrs.size >= 2) { const p = Array.from(ptrs.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1; zoomBy(pinch.d / d); pinch.d = d; } return; }
     // 按住空白处（或者机器上不是拉杆、旋钮的地方）拖：转视角。拖过 6 像素才算，免得点按钮时手抖也转
     if (!drag && ptrs.has(e.pointerId) && downName !== 'lever' && downName !== 'dial' && Math.abs(e.clientX - downAt[0]) + Math.abs(e.clientY - downAt[1]) > 6) {
-      drag = { kind: 'orbit', x: e.clientX, y: e.clientY }; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+      drag = { kind: 'orbit', x: e.clientX, y: e.clientY }; capture(e); canvas.style.cursor = 'grabbing';
     }
+    if (drag && drag.kind === 'pan') { panBy(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; return; }
     if (drag && drag.kind === 'orbit') { const r = canvas.getBoundingClientRect(), k = 3.2 / Math.max(240, r.height); orbitBy(-(e.clientX - drag.x) * k, (e.clientY - drag.y) * k); drag.x = e.clientX; drag.y = e.clientY; return; }
-    if (drag && drag.kind === 'lever') { drag.k = Math.max(0, Math.min(1, (e.clientY - drag.y) / 110)); const s = models.slot; if (s && s.leverPull) s.leverPull(drag.k); return; }
     if (drag && drag.kind === 'dial') { const dx = e.clientX - drag.x, dy = drag.y - e.clientY; drag.moved = Math.abs(dx) + Math.abs(dy); if (H.onDial) H.onDial(Math.max(0, Math.min(100, drag.v + (dx + dy) * 0.45))); return; }
-    const name = hit(e); if (name !== hoverName) { hoverName = name; hovSt = null; canvas.style.cursor = name ? (name === 'lever' || name === 'dial' ? 'grab' : 'pointer') : 'default'; if (H.onHover) H.onHover(name); }
+    const name = hit(e); if (name !== hoverName) { hoverName = name; hovSt = null; canvas.style.cursor = name ? (name === 'dial' ? 'grab' : 'pointer') : 'default'; if (H.onHover) H.onHover(name); }
     // 没指着当前机器上的按钮时，看看是不是指着别的机器：是就给个手型，点一下切过去（隔 90 毫秒才查一次，省得每动一下都算）
     if (!name && !ptrs.size && e.pointerType !== 'touch') { const now = performance.now(); if (now - hovAt > 90) { hovAt = now; const st = hitStation(e); if (st !== hovSt) { hovSt = st; canvas.style.cursor = st ? 'pointer' : 'default'; canvas.title = st ? '点一下，切到这台机器' : ''; } } }
   }
   function onUp(e) {
     ptrs.delete(e.pointerId);
     if (pinch) { if (ptrs.size < 2) pinch = null; downName = null; return; }
-    if (drag && drag.kind === 'orbit') { drag = null; downName = null; canvas.style.cursor = 'default'; return; }
-    if (drag && drag.kind === 'lever') { const k = drag.k; drag = null; if (k > 0.4) { if (H.onClick) H.onClick('lever'); } else { const s = models.slot; if (k < 0.05) { if (H.onClick) H.onClick('lever'); } else if (s && s.leverPull) s.leverPull(0); } return; }
+    if (drag && (drag.kind === 'orbit' || drag.kind === 'pan')) { drag = null; downName = null; canvas.style.cursor = 'default'; return; }
     if (drag && drag.kind === 'dial') { const moved = drag.moved; drag = null; if (moved < 4 && H.onClick) H.onClick('dial'); return; }
     const moved = Math.abs(e.clientX - downAt[0]) + Math.abs(e.clientY - downAt[1]); const name = hit(e);
+    if (downName === 'lever') { downName = null; if (name === 'lever' && H.onClick) H.onClick('lever'); return; }   // 拉杆：按下、在拉杆上松开就拉（手抖拖了一点也算）
     if (name && name === downName && moved < 8 && H.onClick) H.onClick(name);
     else if (!name && !downName && moved < 8 && H.onStation) { const st = hitStation(e); if (st) { swAt = performance.now(); hovSt = null; canvas.style.cursor = 'default'; canvas.title = ''; H.onStation(st); } }
     downName = null;
@@ -10455,19 +10729,20 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       build(); pipEl = document.getElementById('pipView');
       const v = viewOf(station); cur.look.copy(v.look); cur.pos.copy(v.pos); to.look.copy(v.look); to.pos.copy(v.pos);
       resize(); if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentNode); window.addEventListener('resize', resize);
+      canvas.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); canvas.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
       canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp);
       // 鼠标离开画面、或者手指抬起：不再算“指着”哪个零件（面板里跟着亮的按钮也一起灭）
       const unhover = () => { if (hoverName) { hoverName = null; if (H.onHover) H.onHover(null); } };
       canvas.addEventListener('pointerleave', unhover); canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') unhover(); });
-      canvas.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (drag && drag.kind === 'lever' && models.slot.leverPull) models.slot.leverPull(0); drag = null; });
+      canvas.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; drag = null; downName = null; });
       // 滚轮 / 触控板：缩放（触控板双指捏合在浏览器里也是带 ctrl 的滚轮事件）
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault(); const kind = wheelKind(e), u = e.deltaMode === 1 ? 16 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
         // 指着洗稿机的旋钮：滚 = 拧（触控板上按住拖很别扭）。鼠标滚轮往上滚是加；触控板手指往上、往右推是加
         if (kind !== 'pinch' && hoverName === 'dial' && H.onDial && H.getDial) { H.onDial(clampN(H.getDial() + (kind === 'mouse' ? (dy < 0 ? 4 : -4) : (dy - dx) * 0.14), 0, 100)); return; }
         // 触控板双指滑：转视角（和按住空白处拖一样，画面跟着手指走）。以前双指滑也是缩放，轻轻一划镜头就冲到头
-        if (kind === 'pad') { const r = canvas.getBoundingClientRect(), k = 1.4 / Math.max(240, r.height); orbitBy(dx * k, -dy * k); return; }   // 比按住拖慢一半多：触控板一划加上惯性有好几百像素
-        zoomBy(Math.exp(clampN(dy, -240, 240) * (kind === 'pinch' ? 0.01 : 0.0016)));
+        if (kind === 'pinch') { zoomBy(Math.exp(clampN(dy, -240, 240) * 0.01)); return; }
+        zoomBy(Math.exp(clampN(dy, -240, 240) * 0.0014), true);
       }, { passive: false });
       // Safari 的触控板捏合不发带 ctrl 的滚轮，发的是 gesture 事件；不接的话会变成整页缩放
       let gScale = 1; canvas.addEventListener('gesturestart', (e) => { e.preventDefault(); gScale = 1; });
@@ -10476,10 +10751,13 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       canvas.addEventListener('dblclick', (e) => { if (performance.now() - swAt < 600) return; if (!hit(e)) resetView(); });
       // 角上的三个小按钮：放大、缩小、回到默认视角
       ctlEl = document.createElement('div'); ctlEl.className = 'camctl'; ctlEl.setAttribute('role', 'group'); ctlEl.setAttribute('aria-label', '镜头');
-      for (const b of [['＋', '放大（也可以用滚轮、双指捏合）', () => zoomBy(1 / 1.18)], ['－', '缩小', () => zoomBy(1.18)], ['⟲', '回到默认视角（拖动空白处可以转视角）', () => resetView()]]) {
+      for (const b of [['＋', '放大（也可以用滚轮、双指捏合）', () => zoomBy(1 / 1.18, true)], ['－', '缩小', () => zoomBy(1.18, true)], ['⟲', '回到默认视角', () => resetView()]]) {
         const el = document.createElement('button'); el.type = 'button'; el.textContent = b[0]; el.title = b[1]; el.setAttribute('aria-label', b[1].split('（')[0]); el.addEventListener('click', b[2]); ctlEl.appendChild(el);
       }
       ctlEl.lastChild.className = 'camctl-r'; canvas.parentNode.appendChild(ctlEl);
+      const hint = document.createElement('div'); hint.className = 'camhint'; hint.setAttribute('aria-hidden', 'true');
+      hint.innerHTML = '<span class="ch-m"><b>拖动 / 中键拖</b> 转视角<br><b>Shift + 拖</b> 平移<br><b>滚轮</b> 缩放 · <b>双击空白</b> 复位</span><span class="ch-t"><b>单指拖</b> 转视角 · <b>双指捏</b> 缩放</span>';
+      canvas.parentNode.appendChild(hint);
       canvas.addEventListener('pointerleave', () => { hovSt = null; canvas.title = ''; if (hoverName) { hoverName = null; if (H.onHover) H.onHover(null); } });
       ok = true; last = performance.now(); requestAnimationFrame(loop);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Stage.refreshText());
@@ -10488,7 +10766,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     go(name) {
       if (!ok || !VIEW[name] || name === station) { station = name; return; }
       from.look.copy(cur.look); from.pos.copy(cur.pos); station = name; const v = viewOf(name); to.look.copy(v.look); to.pos.copy(v.pos); tweenK = 0;
-      if (ctlEl) { const o = ORB[name]; ctlEl.classList.toggle('moved', !!(o.yaw || o.pitch || o.zoom !== 1)); }
+      if (ctlEl) { const o = ORB[name]; ctlEl.classList.toggle('moved', !!(o.yaw || o.pitch || o.zoom !== 1 || o.px || o.py)); }
     },
     // 玩家视角：转（弧度）、缩放（倍数，小于 1 拉近）、复位；view() 读当前工位的值
     orbit(dYaw, dPitch) { if (ok) orbitBy(dYaw || 0, dPitch || 0); }, zoom(f) { if (ok) zoomBy(f || 1); }, resetView(name) { if (ok) resetView(name); }, view() { return Object.assign({}, ORB[station]); },
@@ -10502,7 +10780,8 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height };
     },
     // 当前工位上几个能点的零件（interactive 里的名字）合起来在画面上占的框，单位是画布里的像素；找不到、在镜头背后、正在换工位时返回 null
-    setDock(px) { px = Math.max(0, Math.round(px) || 0); if (px === dockPx) return; dockPx = px; if (ok) resize(); },
+    refit() { if (ok) resize(); }, pan(dx, dy) { if (ok) panBy(dx || 0, dy || 0); },
+    setDock(px, top, left) { px = Math.max(0, Math.round(px) || 0); top = Math.max(0, Math.round(top) || 0); left = Math.max(0, Math.round(left) || 0); if (px === dockPx && top === insT && left === insL) return; dockPx = px; insT = top; insL = left; if (ok) resize(); },
     partRect(names) {
       if (!ok || tweenK < 1) return null; const m = models[station]; if (!m || !m.interactive) return null; const r = canvas.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
       for (const it of m.interactive) { if (names.indexOf(it.name) < 0 || !it.object) continue; let vis = true; for (let o = it.object; o; o = o.parent) if (!o.visible) { vis = false; break; } if (!vis) continue;
@@ -10529,7 +10808,10 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   /* 简化版界面（默认）：机器铺满整个窗口，和“平台 / 招聘 / 运营”这几页二选一，不同时出现；机器上有的操作（拉杆、发布、锁词、旋钮、开洗、抽卡、挑牌）不再另给按钮；
      通知条、通知页、结算小票、角落的监控小窗都不出现，通知和提示改走弹幕和平台界面里的消息。样式在 lite.css，都挂在 body.lite 下面。
      网址带 ?ui=full 回到原来的完整界面。 */
-  const LITE = !/[?&]ui=full\b/.test(location.search); window.SlopLite = LITE; if (LITE) document.body.classList.add('lite');
+  /* 两种界面随时切换（顶栏右边的按钮）：沉浸式 = body.lite，只看机器；工作台 = 原来的完整界面。选的哪种记在这个浏览器里；网址带 ?ui=full / ?ui=lite 可以指定。 */
+  const UI_KEY = 'slop.ui.v1';
+  let LITE = true; try { const q = /[?&]ui=(full|lite)\b/.exec(location.search), sv = window.localStorage.getItem(UI_KEY); LITE = q ? q[1] !== 'full' : sv !== 'full'; } catch (e) { LITE = !/[?&]ui=full\b/.test(location.search); }
+  window.SlopLite = LITE; if (LITE) document.body.classList.add('lite'); document.body.classList.add('ut');   // ut：顶栏两种模式共用一套排版（lite.css）
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   let speed = 1, station = 'slot', spinning = false, washing = false, dealing = false, cardsReady = false, spinTick = 0, comboT = 0, streetKey = '', idxSmooth = 100, setTimer = 0, tickerList = [], zhouTier = 0, justPub = false, setOpenAt = 0, miniT = 0;
   let curCarry = null, endInfo = null, patchChoices = [];
@@ -10556,7 +10838,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     { const R = T().reels; for (let i = 0; i < 3; i++) $('h' + i).firstElementChild.textContent = R[i][s.reel[i]].t; $('twTitle').classList.remove('rolling'); }
     // 星：本来的是橙色，买量买来的是粉色。旁边的按钮再买一颗
     $('twStars').innerHTML = '★'.repeat(bi.base) + (st > bi.base ? '<i>' + '★'.repeat(st - bi.base) + '</i>' : '') + '☆'.repeat(5 - st); $('twStars').title = bi.n ? '其中 ' + (st - bi.base) + ' 颗是买量买的' : '';
-    { const b = $('btnBuy'); b.disabled = bi.full || justPub || dup; b.textContent = LITE ? (bi.full ? '★ 满' : '+★ ' + bi.cost) : bi.full ? (bi.n ? '买到五星了' : '已经五星') : '买量 +1★ · ' + bi.cost + ' Token'; b.title = '买量：花 Token 给这一条加一颗星'; }          // 刚发过、或者和上一条一样的标题：先换词再买
+    { const b = $('btnBuy'); b.disabled = bi.full || justPub || dup; b.textContent = bi.full ? (bi.n ? '买到五星了' : '已经五星') : '买量 +1★ · ' + bi.cost + ' Token'; b.title = '买量：花 Token 给这一条加一颗星'; }          // 刚发过、或者和上一条一样的标题：先换词再买
     const dupSay = Core.mods.platform ? '和刚发过的一样，没人看' : '和刚发过的一样，机器人也看腻了';
     $('twNote').textContent = justPub ? '已发出 · 先拉杆换词' : dup ? dupSay : ['没人看', '一般', '还行', '能爆', '大爆款'][st - 1];
     $('twTitle').parentNode.classList.toggle('dup', dup && !justPub);
@@ -10876,7 +11158,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   // 商店的“结构”：升了档、换了人、买了东西、条件变了才变。数字（产出几条、够不够钱）不在里面，那些每帧原地改
   function shopSigOf(s) {
     return [s.taskIdx, s.un.blog, s.un.drama, s.rsi.on, s.rsi.version, s.up.course, ruleTab, s.li.shift, s.li.next,
-      LINE_KEYS.map(k => { const L = s.lines[k], I = Core.lineInfo(k); return L.tier + ':' + L.staff.map(x => x.name).join(',') + ':' + (I.next && I.next.why ? 1 : 0) + (I.hire.why ? 1 : 0) + (I.multi.why ? 1 : 0) + (I.multi.on ? 1 : 0) + s.platOf[k]; }).join('|'),
+      LINE_KEYS.map(k => { const L = s.lines[k], I = Core.lineInfo(k); return L.tier + ':' + L.staff.map(x => x.name).join(',') + ':' + (I.next && I.next.why ? 1 : 0) + (I.hire.why ? 1 : 0) + (I.multi.why ? 1 : 0) + (I.multi.on ? 1 : 0) + s.platOf[k] + (s.acct[Core.PLAT_ALT[s.platOf[k]]] && s.acct[Core.PLAT_ALT[s.platOf[k]]].joined ? '+' : ''); }).join('|'),
       Object.keys(Core.PLATS).map(id => (s.acct[id].joined ? 1 : 0) + ':' + s.acct[id].bans + ':' + s.acct[id].strikes.length).join(''),
       Core.UPS.map(u => Core.lv(u.id) + (u.why && u.why() ? 'x' : '')).join('')].join('#');
   }
@@ -10923,7 +11205,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   // 一条线的人事阶梯：现在第几档、谁在干、下一步要什么、差什么
   function lineRow(k, live) {
     const s = S(), L = s.lines[k], I = Core.lineInfo(k), P = I.plat, B = Core.BAL, d = el('div', 'up lrow t' + L.tier); d.dataset.line = k; d.style.setProperty('--pc', P.color);
-    const head = el('div', 'lr-h'); head.append(pico(P, 'sm'), el('b', '', I.name), el('span', 'lr-p', '发' + P.name), el('span', 'lr-now', L.tier === 4 ? '满级 · ' + I.label : L.tier ? I.label : '还没人'));
+    const head = el('div', 'lr-h'); head.append(pico(P, 'sm'), el('b', '', I.name), el('span', 'lr-p', (() => { const A2 = Core.PLATS[Core.PLAT_ALT[P.id]]; return s.acct[A2.id] && s.acct[A2.id].joined ? '随机发' + P.name + ' / ' + A2.name : '发' + P.name; })()), el('span', 'lr-now', L.tier === 4 ? '满级 · ' + I.label : L.tier ? I.label : '还没人'));
     const lad = el('ol', 'ladder'); [['实习生'], [I.skillName], ['工作流'], ['RSI']].forEach((t, i) => lad.append(el('li', L.tier > i + 1 ? 'done' : L.tier === i + 1 ? 'cur' : '', t[0])));
     const stat = el('div', 'lr-s'); live(s2 => { const L2 = s2.lines[k], I2 = Core.lineInfo(k); const t = !L2.tier ? '招一个实习生，它就自己发。' : '每分钟约 ' + I2.perMin + ' 条 · 每条 ' + I2.cost + ' Token' + (L2.tier === 1 ? ' · 工资每分钟 ' + L2.wage : '') + (L2.off ? ' · 已叫停' : IDLE[L2.idle] ? ' · ' + IDLE[L2.idle] : ''); if (stat.textContent !== t) stat.textContent = t; });
     d.append(head, lad, stat);
@@ -11029,18 +11311,93 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   // 简化版的结算：不弹小票、不停表。到手的 Token 在 Token 牌下面飘一下；最后一单的尾款等大字放完直接进结局
   function liteSettle(d) {
     if (d.mode === 'final') { finalT = setTimeout(() => Core.A.closeSet(), 2600); return; }
-    Core.A.closeSet(); Au.sfx('cash'); J.pulse($('pTok')); J.count($('vTok'), Math.floor(S().token));
-    if (d.tok) { const r = $('pTok').getBoundingClientRect(), g = $('stageInner').getBoundingClientRect(); J.floater((d.tok > 0 ? '+' : '') + d.tok, r.left - g.left + r.width / 2, r.bottom - g.top + 30, d.tok > 0 ? 'good' : 'bad'); }
+    Core.A.closeSet(); Au.sfx('cash'); J.pulse($('pTok')); J.count($('vTok'), Math.floor(S().token));   // 钱直接到账，牌子闪一下，不另外飘字
+  }
+  const noDup = (tag, text) => { const p = String(tag || '').split(' · ')[0]; return p && text && text.indexOf(p + '：') === 0 ? text.slice(p.length + 1) : text; };
+  /* ---------- 切换界面：沉浸式 / 工作台 ---------- */
+  let modeOrig = null;
+  const liteToast = (msg, kind) => J.danmaku(msg, 'sys' + (kind === 'bad' ? ' bad' : kind === 'good' ? ' good' : ''));
+  function modeApply(first) {
+    if (!modeOrig) modeOrig = { toast: J.toast, work: $('btnWork').querySelector('b').textContent, ph: $('studio').placeholder };
+    window.SlopLite = LITE; document.body.classList.toggle('lite', LITE); document.body.classList.remove('tools-open');
+    J.toast = LITE ? liteToast : modeOrig.toast; Stage.setPip(!LITE);   // 沉浸式：提示走弹幕；角落的监控小窗不画
+    $('btnWork').querySelector('b').textContent = LITE ? '机器' : modeOrig.work; $('studio').placeholder = LITE ? '工作室简介（可不写）' : modeOrig.ph;
+    { const b = $('btnMode'), to = LITE ? '工作台' : '沉浸式'; b.querySelector('b').textContent = to; b.title = '现在是' + (LITE ? '沉浸式（只看机器）' : '工作台（全部面板）') + '，点一下切到' + to; b.setAttribute('aria-label', '切到' + to); }
+    if (!LITE) {   // 回工作台：沉浸式留下的痕迹都清掉
+      popClose(); document.body.classList.remove('rumor-on'); $('rumorBox').classList.remove('nil'); $('pnPlat').classList.remove('one-tab'); $('price').style.left = '';
+      const hb = $('hot'); if (hb) for (const c of hb.children) c.hidden = true; const ch = $('lnChip'); if (ch) { ch.style.left = ''; ch.style.bottom = ''; }
+    }
+    dockSync();
+    if (first) return;
+    if (LITE) { view = 'work'; if (panel === 'news') panel = 'plat'; }
+    else { if (!narrowQ.matches) { if (view === 'work') view = panel; if ($('game').dataset.sub === 'ln') subTab('fFd'); } else view = 'work'; const nw = S().news, l = nw && nw[nw.length - 1]; if (l) noteBar(l.tag, noDup(l.tag, l.text), l.type, false); }
+    navSyncUI(); platKey = ''; drawPlat(true); if (!$('shop').hidden) drawUps(); if (!$('vMk').hidden) drawChart();
+    requestAnimationFrame(() => { Stage.refit && Stage.refit(); });
+    try { document.dispatchEvent(new CustomEvent('slop:nav', { detail: { view: view, panel: panel } })); document.dispatchEvent(new CustomEvent('slop:mode', { detail: { lite: LITE } })); } catch (e) { /* 老浏览器 */ }
+  }
+  function setLite(on) { on = !!on; if (on === LITE) return; LITE = on; try { window.localStorage.setItem(UI_KEY, on ? 'lite' : 'full'); } catch (e) { /* 存不了就算了 */ } modeApply(false); Au.sfx('click'); }
+  /* 沉浸式里“点开才出现”的东西（车间监控、行情、账号情况）：一张带标题和 × 的浮层。move 为真时把页面里现成的那一块搬进来，关掉再搬回原处。点浮层外面、按 Esc 也能关 */
+  let pop = null;
+  function popClose() { if (!pop) return; const p = pop; pop = null; if (p.node) { p.node.hidden = p.wasHidden; if (p.home) p.home.insertBefore(p.node, p.next && p.next.parentNode === p.home ? p.next : null); } p.box.remove(); if (p.onClose) { try { p.onClose(); } catch (e) { console.error('[pop]', e); } } }
+  function popOpen(title, node, opt) {
+    popClose(); opt = opt || {}; const box = el('div', 'lpop'), card = el('div', 'lpop-c' + (opt.cls ? ' ' + opt.cls : '')), head = el('header', 'lpop-h'), x = el('button', 'lpop-x', '×'), body = el('div', 'lpop-b');
+    x.type = 'button'; x.setAttribute('aria-label', '关闭'); x.title = '关闭（Esc）'; x.dataset.xkPass = ''; head.append(el('b', '', title), x); card.append(head, body); box.append(card); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', title);
+    pop = { box: box, node: null, onClose: opt.onClose };
+    if (node) { if (opt.move) { pop.node = node; pop.home = node.parentNode; pop.next = node.nextSibling; pop.wasHidden = node.hidden; node.hidden = false; } body.append(node); }
+    x.addEventListener('click', popClose); box.addEventListener('pointerdown', e => { if (e.target === box) popClose(); });
+    document.body.append(box); Au.sfx('click'); if (opt.after) requestAnimationFrame(() => { try { opt.after(body); } catch (e) { console.error('[pop]', e); } });
+  }
+  window.SlopPop = { open: popOpen, close: popClose, get on() { return !!pop; } };
+  // 账号情况：点顶上的账号牌出来。只写字，不堆数
+  function acctPop() {
+    const s = S(), lk = LINE_ST[station] || 'tw', AP = Core.PLAT[lk], aa = s.acct[AP.id], isTw = lk === 'tw', d = el('div', 'lpop-rows'), hp = Math.max(0, Math.round(aa.hp));
+    const row = (k, v) => { const r = el('div', 'lpop-row'); r.append(el('span', '', k), el('b', '', v)); d.append(r); };
+    row('平台', AP.name); row(AP.acct, hp + ' 分，' + (hp >= 70 ? '健康' : hp >= 40 ? '一般，别发太猛' : '危险，再出事就要' + AP.ban));
+    if (isTw && Core.twMode()) row('警示', Core.activeStrikes() + ' 次，满 3 次封号'); if (isTw) { row('粉丝', Core.fmt(aa.fans)); row('被限流', (s.limited || 0) + ' 次（发了重复的标题）'); }
+    row('被' + AP.ban, (aa.bans || 0) + ' 次'); if (s.t < aa.cool) row('眼下', (isTw ? '新号养号中' : AP.ban + '中') + '，还有 ' + Math.ceil(aa.cool - s.t) + ' 秒');
+    row('平台脾气', AP.mood); popOpen(AP.name + ' · 账号情况', d, { cls: 'sm' });
+  }
+  /* 沉浸式顶栏：一排放得下时（窗口宽 1000 以上），指标牌摆在左边那几块牌子和右边那排按钮之间，尽量对着机器的正中；放不下的宽度由 lite.css 排成两行，这里不管 */
+  let topAt = 0;
+  function liteTop() {
+    const now = performance.now(); if (now - topAt < 250) return; topAt = now; const p = $('price'), vw = window.innerWidth;
+    if (vw >= 1000 && !land) { const par = p.offsetParent, tl = $('tools'); if (par && tl) { const g = par.getBoundingClientRect(), last = $('pReg').classList.contains('nil') ? $('pHp') : $('pReg'), a = last.getBoundingClientRect().right + 12, w = p.offsetWidth; let b = 1e9; for (const e of [$('muMini'), $('btnTools'), tl]) { if (!e || e.parentNode !== tl.parentNode && e !== tl) continue; if (e === tl && getComputedStyle(tl).position === 'absolute') continue; const q = e.getBoundingClientRect(); if (q.width > 0) b = Math.min(b, q.left - 12); } if (b > 1e8) b = vw;
+        const x = Math.max(a, Math.min((dock ? (vw - dockW - 24) / 2 : vw / 2) - w / 2, b - w)), v = Math.round(x + w / 2 - g.left) + 'px'; if (p.style.left !== v) p.style.left = v; } }
+    else if (p.style.left) p.style.left = '';
+    // 产线小牌（mods/lines.js 的 #lnChip）：手机上贴着底下那一条的左上角，宽屏在左下角
+    const ch = $('lnChip'); if (ch && !ch.hidden) { const c = $('ctl'), sg = $('stageInner'), phone = vw <= 760 && !land, cr = c.getClientRects().length ? c.getBoundingClientRect() : null, sr = sg.getBoundingClientRect();
+      const bt = phone ? Math.round(sr.bottom - (cr ? cr.top : sr.bottom - 70) + 6) + 'px' : '14px'; if (ch.style.bottom !== bt) ch.style.bottom = bt; }
+  }
+  // 沉浸式用到的几处点击：切换界面、手机上的菜单、点指标牌看行情、点账号牌看账号情况
+  function bindLite() {
+    $('btnMode').addEventListener('click', () => setLite(!LITE));
+    const menu = on => { document.body.classList.toggle('tools-open', !!on); $('btnTools').setAttribute('aria-expanded', !!on); };
+    $('btnTools').addEventListener('click', e => { e.stopPropagation(); menu(!document.body.classList.contains('tools-open')); Au.sfx('click'); });
+    $('toolsX').addEventListener('click', () => menu(false));
+    $('tools').addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'btnSound' && b.id !== 'toolsX') menu(false); });
+    document.addEventListener('pointerdown', e => { if (document.body.classList.contains('tools-open') && !(e.target.closest && e.target.closest('#tools, #btnTools'))) menu(false); }, true);
+    $('price').addEventListener('click', e => { if (!LITE || (e.target.closest && e.target.closest('button'))) return; popOpen('行情', $('vMk'), { move: true, cls: 'wide', after: () => drawChart() }); });
+    $('pHp').addEventListener('click', e => { if (!LITE || (e.target.closest && e.target.closest('.a3'))) return; acctPop(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { e.stopPropagation(); popClose(); } }, true);
+    // 整个页面不让拖走图片、不让拖选文字（输入框除外）
+    document.addEventListener('dragstart', e => { e.preventDefault(); });
+    document.addEventListener('selectstart', e => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (!(t && t.closest && t.closest('input, textarea, [contenteditable]'))) e.preventDefault(); });
   }
   /* 简化版：机器上能操作的零件在画面上的位置。每个零件一个看不见、点不到的小框（#hot 里），只给小克的高亮框当目标用（mods/xiaoke.js 里把原来指着按钮的目标换成这些框） */
   const HOT = { slot: [['hsLever', ['lever']], ['hsPub', ['publish']], ['hsHold', ['hold0', 'hold1', 'hold2']]], washer: [['hsDial', ['dial']], ['hsStart', ['start']]],
     gacha: [['hsPull', ['pull']], ['hsCards', ['card0', 'card1', 'card2', 'card3', 'card4', 'card5', 'card6', 'card7', 'card8', 'card9']]], street: [['hsZhou', ['zhou']]] };
   let hotAt = 0;
+  const HOT_RDY = {
+    hsLever: () => !$('btnSpin').disabled && (justPub || $('twTitle').parentNode.classList.contains('dup')),
+    hsPub: () => !$('btnPub').disabled && !justPub && !$('twTitle').parentNode.classList.contains('dup'),
+    hsStart: () => !$('btnWash').disabled && !washing,
+    hsPull: () => !$('btnPull').disabled && !Core.paused };
   function liteHot() {
-    const now = performance.now(); if (now - hotAt < 160) return; hotAt = now; let box = $('hot');
+    const now = performance.now(); if (now - hotAt < 90) return; hotAt = now; let box = $('hot');
     if (!box) { box = el('div', 'hot'); box.id = 'hot'; box.setAttribute('aria-hidden', 'true'); for (const k in HOT) for (const h of HOT[k]) { const d = el('i'); d.id = h[0]; d.hidden = true; box.append(d); } $('stageInner').append(box); }
-    const on = view === 'work' && Stage.ok && typeof Stage.partRect === 'function';
-    for (const k in HOT) for (const h of HOT[k]) { const e = $(h[0]), r = on && k === station ? Stage.partRect(h[1]) : null; if (!r) { if (!e.hidden) e.hidden = true; continue; }
+    const on = (view === 'work' || !LITE) && Stage.ok && typeof Stage.partRect === 'function';
+    for (const k in HOT) for (const h of HOT[k]) { const e = $(h[0]), r = on && k === station ? Stage.partRect(h[1]) : null; let rd = false; try { rd = !!(r && HOT_RDY[h[0]] && HOT_RDY[h[0]]()); } catch (x) { /* 还没解锁的工位 */ } e.classList.toggle('rdy', rd);
+      if (h[0] === 'hsPull') call('gacha', 'setReady', rd); if (!r) { if (!e.hidden) e.hidden = true; continue; }
       e.hidden = false; e.style.left = r.x.toFixed(0) + 'px'; e.style.top = r.y.toFixed(0) + 'px'; e.style.width = r.w.toFixed(0) + 'px'; e.style.height = r.h.toFixed(0) + 'px'; }
   }
 
@@ -11227,15 +11584,16 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     on('approved', () => { Au.sfx('up'); drawDrama(); J.pulse($('btnPull')); });
     on('episode', d => {
       setTimeout(() => { call('gacha', 'clear'); call('gacha', 'setPicked', []); call('gacha', 'setStep', 0); drawDrama(); }, d.manual ? 1300 : 0);
-      J.slam('第 ' + d.ep + ' 集 上线', { size: d.manual ? 'lg' : 'md', color: 'var(--yellow)', sub: d.sub + (d.patch ? '（' + d.patch + '）' : ''), stutter: d.q < 1.5 && d.manual, hold: 1300 }); Au.sfx('up'); Au.stutter(6);
-      if (d.manual) { Stage.punch(1); J.speed(700); J.shake(9); const at = xy('gacha', 0, 1.6, 0.3); J.floater('+' + Core.fmt(d.post.target) + ' 次', at.x, at.y); J.glitch(2, () => Stage.punch(0.6)); if (d.tired < 0.99) J.floater('更得太密，观众腻了', at.x, at.y + 40, 'bad sm'); }
+      const slamEp = () => J.slam('第 ' + d.ep + ' 集 上线', { size: d.manual ? 'lg' : 'md', color: 'var(--yellow)', sub: d.sub + (d.patch ? '（' + d.patch + '）' : ''), hold: 1300 });
+      if (d.manual) { Au.sfx('up'); J.ribbon(() => { slamEp(); Stage.punch(0.8); J.shake(6); const at = xy('gacha', 0, 1.6, 0.3); J.floater('+' + Core.fmt(d.post.target) + ' 次', at.x, at.y); if (d.tired < 0.99) J.floater('更得太密，观众腻了', at.x, at.y + 40, 'bad sm'); }, 30); }
+      else { slamEp(); Au.sfx('up'); }
       call('street', 'react', 'surge');
     });
     on('comment', c => { drawComment(c); J.danmaku(c.text, c.kind === 'bot' ? 'bot' : c.kind === 'ai' ? 'ai' : c.kind === 'dm' ? 'dm' : c.kind === 'mock' ? 'mock' : c.kind === 'panic' ? 'panic' : ''); });
     on('news', n => { drawNews(n); tickerList.push(n.tag + '｜' + n.text.slice(0, 46)); if (tickerList.length > 8) tickerList.shift(); setTicker();
       const big = ['hot', 'police', 'reg', 'debunk', 'plat'].includes(n.type);
       if (LITE) { J.danmaku(n.text.length > 40 ? n.text.slice(0, 39) + '…' : n.text, 'sys' + (isWarn(n.tag, n.text) ? ' bad' : big ? ' hot' : '')); if (big) Au.sfx('pop'); return; }
-      noteBar(n.tag, n.text, n.type, big); if ($('pnNews').hidden) setUnread(unread + 1); if (big) Au.sfx('pop'); });
+      noteBar(n.tag, noDup(n.tag, n.text), n.type, big); if ($('pnNews').hidden) setUnread(unread + 1); if (big) Au.sfx('pop'); });
     on('first', d => { if (d.what === 'comment') { if (!LITE) J.toast('第一次有陌生人回复你：“' + d.text + '”', 'good'); Au.sfx('pop'); }
       if (d.what === 'hot') { J.slam('上热搜了', { size: 'lg', color: 'var(--pink)', stutter: true, sub: d.text.replace(/#/g, '').trim() }); Au.sfx('up'); J.speed(700); } });
     on('milestone', d => { J.slam(pick(T().stutter), { size: 'xl', color: 'var(--orange)', stutter: true, sub: T().metric + '到 ' + d.n + ' · 进度款 ¥' + d.pay + ' 待结算', hold: 1100 }); Au.sfx('up'); Au.stutter(10); J.speed(900); J.shake(10); Stage.punch(1);
@@ -11297,8 +11655,8 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     const lk = LINE_ST[station] || 'tw', AP = Core.PLAT[lk], aa = s.acct[AP.id], isTw = lk === 'tw', twm = Core.twMode();
     if (acctKey !== AP.id) { acctKey = AP.id; $('acctName').textContent = AP.name; const ic = $('acctIco'); if (AP.icon) ic.src = AP.icon; ic.style.backgroundColor = AP.color; $('pHp').style.setProperty('--pc', AP.color); $('pHp').dataset.plat = AP.id; $('pHp').title = AP.name + ' · ' + AP.acct + '。' + AP.mood; }
     $('vHp').textContent = Math.max(0, Math.round(aa.hp)); const as = isTw ? Core.activeStrikes() : 0;
-    const stTxt = isTw && !twm ? '甲方就是平台，不封号' : s.t < aa.cool ? (isTw ? '新号养号中 ' : AP.ban + '中 ') + Math.ceil(aa.cool - s.t) + ' 秒' : isTw ? '粉 ' + Core.fmt(aa.fans) : AP.acct + (aa.bans ? ' · 被' + AP.ban + ' ' + aa.bans + ' 次' : '');
-    if ($('vStrike').textContent !== stTxt) $('vStrike').textContent = stTxt; $('pHp').classList.toggle('warn', as >= 2 || aa.hp < 40); $('pips').hidden = !isTw; $('freq').hidden = !isTw;
+    const stTxt = isTw && !twm ? '甲方就是平台，不封号' : s.t < aa.cool ? (isTw ? '新号养号中 ' : AP.ban + '中 ') + Math.ceil(aa.cool - s.t) + ' 秒' : isTw ? '粉 ' + Core.fmt(aa.fans) + (LITE && s.limited ? ' · 被限流 ' + s.limited + ' 次' : '') : AP.acct + (aa.bans ? ' · 被' + AP.ban + ' ' + aa.bans + ' 次' : '');
+    if ($('vStrike').textContent !== stTxt) $('vStrike').textContent = stTxt; $('pHp').classList.toggle('warn', as >= 2 || aa.hp < 40); $('pips').hidden = !isTw; $('freq').hidden = !isTw; $('pHp').classList.toggle('tw', isTw);
     const a3 = $('acct3'), a3k = LINE_KEYS.map(k => s.platOf[k]).join(); if (a3.dataset.k !== a3k) { a3.dataset.k = a3k; a3.textContent = ''; for (const k of LINE_KEYS) { const P = Core.PLAT[k], c = el('span', 'a3'); c.dataset.line = k; c.title = P.name + ' · ' + P.acct; c.append(pico(P, 'xs'), el('b', '', '100')); a3.append(c); } }
     LINE_KEYS.forEach((k, i) => { const c = a3.children[i], a = s.acct[s.platOf[k]], v = String(Math.max(0, Math.round(a.hp))), locked = k !== 'tw' && !s.un[k]; if (c.lastChild.textContent !== v) c.lastChild.textContent = v; c.classList.toggle('on', k === lk); c.classList.toggle('low', a.hp < 40); c.classList.toggle('na', locked); });
     const pp = $('pips').children; for (let i = 0; i < 3; i++) pp[i].className = i < as ? 'on' : '';
@@ -11318,7 +11676,9 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     else if (s.camp) { ban.hidden = false; ban.textContent = ((Core.PLATS[s.camp.plat] || {}).name || '平台') + '要查' + (s.camp.name === '同质化' ? '重复内容' : '是不是真人在发') + '：还有 ' + (s.camp.at - s.period) + ' 个账期'; }
     else if (s.period === M.deadline && s.started && !s.done) { ban.hidden = false; ban.textContent = '最后一个账期。到 200 还差 ' + Math.max(0, 200 - s.index).toFixed(0) + ' 点'; }
     else if (s.started && !s.done && !s.failed && s.index >= 190 && s.index < 200) { ban.hidden = false; ban.textContent = '到 200 还差 ' + (200 - s.index).toFixed(1) + ' 点'; } else ban.hidden = true;
-    if (LITE) { if (!halt) ban.hidden = true; $('pReg').classList.toggle('nil', s.reg < 1); $('rumorBox').classList.toggle('nil', s.rumor < 1); document.body.classList.toggle('rumor-on', s.rumor >= 1); $('pnPlat').classList.toggle('one-tab', $('fMg').hidden); liteHot(); }
+    $('pReg').classList.toggle('nil', s.reg < 1);   // 监管还没盯上你：两种模式都不放这块牌子
+    if (LITE) { if (!halt) ban.hidden = true; $('rumorBox').classList.toggle('nil', s.rumor < 1); document.body.classList.toggle('rumor-on', s.rumor >= 1); $('pnPlat').classList.toggle('one-tab', $('fMg').hidden); liteTop(); }
+    liteHot();
     // “目标值 0%”是老板的愿望；平台专项治理查的是不能低于 10%。两个数写在一起，免得看反
     const msTxt = s.up.intern || s.up.boss ? '人工参与度 ' + Math.round(man0 * 100) + '% · 老板想要 0%' : ''; if ($('manShare').textContent !== msTxt) $('manShare').textContent = msTxt;
     // 第 1 单的抽卡台有解锁条件：锁着的时候按钮按不了，说明里写清还差什么
@@ -11353,15 +11713,18 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
        第一级  工位 / 平台 / 通知 / 招聘 / 运营（#mainNav）。宽屏：左边永远是工位，右边那一列在后四个里换；窄屏：整块区域五选一。
        第二级  工位里的四台机器（#stations，go()）；平台里的 动态 / 监控 / 行情 / 作品（.stabs，tabs()）；招聘里的分区（#shopNav）。
      同一时间只有一个页面开着，没有叠在一起的抽屉。#game 上的 data-view 是窄屏正在看的那一页，data-panel 是右边那一列停在哪一页。 */
-  const PANEL_EL = { plat: 'pnPlat', news: 'pnNews', shop: 'shop', ops: 'ops' }, narrowQ = LITE ? { matches: true } : window.matchMedia ? window.matchMedia('(max-width:980px)') : { matches: false };
+  const PANEL_EL = { plat: 'pnPlat', news: 'pnNews', shop: 'shop', ops: 'ops' }, narrowMQ = window.matchMedia ? window.matchMedia('(max-width:980px)') : { matches: false },
+    narrowQ = { get matches() { return LITE || narrowMQ.matches; }, addEventListener(t, fn) { const g = e => { if (!LITE) fn(e); }; if (narrowMQ.addEventListener) narrowMQ.addEventListener(t, g); else if (narrowMQ.addListener) narrowMQ.addListener(g); } };   // 沉浸式一律按“一次只看一页”走
   let view = 'work', panel = 'plat', unread = 0;
   /* 简化版、横屏够宽时（body.dock）：平台那台手机停在右边，机器页里一直看得到，发了马上能看到反馈；这时不再有单独的“平台”页，主菜单里那个按钮收掉。
      竖屏和窄窗口放不下，还是切换。手机多宽在这里算（--dock-w），3D 画面按这个宽度让位（Stage.setDock）。 */
-  let dock = false, dockW = 0;
+  let dock = false, dockW = 0, land = false, landW = 0;   // land：矮的横屏（手机横着拿、很矮的窗口）。右边一列放按钮条和主菜单，列宽 --land-w
   function dockSync() {
-    if (!LITE) return; const vw = window.innerWidth, vh = window.innerHeight, on = vw >= 960 && vh >= 560 && vw / vh >= 1.2;
-    const w = on ? Math.round(Math.max(290, Math.min(400, vw * 0.3, (vh - 150) * 0.62))) : 0; if (on === dock && w === dockW) return; dock = on; dockW = w;
-    document.body.classList.toggle('dock', on); document.body.style.setProperty('--dock-w', w + 'px'); if (Stage.setDock) Stage.setDock(on ? w + 24 : 0);
+    const vw = window.innerWidth, vh = window.innerHeight, on = LITE && vw >= 960 && vh >= 560 && vw / vh >= 1.2;
+    const ld = LITE && !on && vh < 560 && vw >= 480 && vw / vh >= 1.2, lw = ld ? Math.round(Math.max(210, Math.min(300, vw * 0.4))) : 0;
+    const w = on ? Math.round(Math.max(290, Math.min(400, vw * 0.3, (vh - 150) * 0.62))) : 0; if (on === dock && w === dockW && ld === land && lw === landW) return; dock = on; dockW = w; land = ld; landW = lw;
+    document.body.classList.toggle('dock', on); document.body.style.setProperty('--dock-w', w + 'px');
+    document.body.classList.toggle('land', ld); document.body.style.setProperty('--land-w', lw + 'px'); if (Stage.setDock) Stage.setDock(on ? w + 24 : ld ? lw + 16 : 0, ld ? (vw < 720 ? 98 : 58) : 0, ld ? 62 : 0);
     if (on && view === 'plat') view = 'work'; navSyncUI();
     try { document.dispatchEvent(new CustomEvent('slop:nav', { detail: { view: view, panel: panel } })); } catch (e) { /* 老浏览器 */ }
   }
@@ -11632,8 +11995,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       getDial() { return S().blog.s; }, onDial(v) { if (S().un.blog) Core.A.setBlogS(v); },
     });
     if (!ok) $('game').classList.add('no3d');
-    if (LITE) { dockSync(); window.addEventListener('resize', dockSync); Stage.setPip(false); J.toast = (msg, kind) => J.danmaku(msg, 'sys' + (kind === 'bad' ? ' bad' : kind === 'good' ? ' good' : '')); $('btnWork').querySelector('b').textContent = '机器';
-      $('studio').placeholder = '工作室简介（可不写）'; $('declareBtn').querySelector('b').textContent = 'AI 声明'; $('declareBtn').title = '声明为 AI 生成：流量 −90%'; }
+    window.addEventListener('resize', dockSync); modeApply(true); bindLite();
     wire(); bind(); bindPause();
     // 有存档就读回来；没有、或者读不了，照常从第 1 单的合同开始。读不了的那一份另存一个 .bad，免得马上被新的存档盖掉
     { const sv = readSave(); if (!(sv && applySave(sv))) { if (sv) { try { const t = window.localStorage.getItem(SAVE_KEY); if (t && t.length < 1500000) window.localStorage.setItem(SAVE_KEY + '.bad', t); } catch (e) { /* 存不了就算了 */ } } reset(0, null); drawPause(); } }
@@ -11646,7 +12008,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       if (i >= 170 || n % 2 === 0) { Stage.punch(0.16 + Math.min(1, (i - 150) / 50) * 0.3); J.pulse($('price'), 'beat'); }
       $('stage').classList.toggle('beat-b', i >= 180 && n % 2 === 1);
     };
-    window.SlopNav = { go: nav, home: navHome, sub: subTab, get view() { return view; }, get panel() { return panel; }, get narrow() { return narrowQ.matches; }, get dock() { return dock; } };
+    window.SlopNav = { go: nav, home: navHome, sub: subTab, get view() { return view; }, get panel() { return panel; }, get narrow() { return narrowQ.matches; }, get dock() { return dock; }, get land() { return land; }, get lite() { return LITE; }, setLite: setLite };
     window.__slop = { nav: nav, get S() { return S(); }, core: Core, stage: Stage, tick(n) { for (let i = 0; i < n && !Core.paused; i++) Core.tick(0.2); hud(); }, go: go, reset: reset,
       // 等于玩家盖章接单：立刻生效并开始计时。这一单已经开始了就返回 false
       accept(studio) { return sign(studio == null ? null : studio, 0); }, openContract: openContract, closeContract: closeContract,
@@ -12688,11 +13050,18 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     const mini = document.createElement('div'); mini.className = 'mu-mini'; mini.id = 'muMini'; mini.setAttribute('role', 'group'); mini.setAttribute('aria-label', '迷你播放器');
     mini.innerHTML = '<button type="button" class="mu-mcv" title="展开 / 收起播放器" aria-label="展开或收起播放器" aria-controls="muBox"></button>' +
       '<div class="mu-mmeta"><button type="button" class="mu-mtt" title="展开 / 收起播放器" aria-controls="muBox"><b></b><small></small></button><div class="mu-mbar" title="点一下或者拖动，跳到这里"><i></i></div></div>' +
-      '<button type="button" class="mu-i mu-mmode"></button><button type="button" class="mu-mplay" title="播放 / 暂停" aria-label="播放或暂停"></button><button type="button" class="mu-i mu-skip mu-mnext" title="下一首" aria-label="下一首">' + ICON.next + '</button>';
+      '<button type="button" class="mu-i mu-skip mu-mprev" title="上一首" aria-label="上一首">' + ICON.prev + '</button><button type="button" class="mu-mplay" title="播放 / 暂停" aria-label="播放或暂停"></button><button type="button" class="mu-i mu-skip mu-mnext" title="下一首" aria-label="下一首">' + ICON.next + '</button><button type="button" class="mu-i mu-mmode"></button>';
     const mq = s => mini.querySelector(s);
     U.m = { el: mini, cover: mq('.mu-mcv'), tt: mq('.mu-mtt'), title: mq('.mu-mtt b'), by: mq('.mu-mtt small'), bar: mq('.mu-mbar'), fill: mq('.mu-mbar i'), mode: mq('.mu-mmode'), play: mq('.mu-mplay') };
     const narrowMQ = window.matchMedia ? window.matchMedia('(max-width:980px)') : null;
     const dock = () => {
+      const tl = document.getElementById('tools'), tb = document.getElementById('btnTools'), tp = document.querySelector('.top');
+      if (tl && tb && tp && document.body.classList.contains('ut')) {
+        const inl = window.innerWidth >= 1280 && !document.body.classList.contains('land');
+        if (inl) { if (mini.parentNode !== tp || mini.nextSibling !== tb) tp.insertBefore(mini, tb); }
+        else if (mini.parentNode !== tl || tl.firstElementChild !== mini) tl.insertBefore(mini, tl.firstChild);
+        const bt = document.querySelector('.bot'); if (bt) bt.classList.remove('mu-has'); mini.classList.remove('mu-float'); return;
+      }
       const bot = document.querySelector('.bot'), top = document.querySelector('.top'), narrow = !!(narrowMQ && narrowMQ.matches);
       if (!narrow && bot) { if (mini.parentNode !== bot) bot.insertBefore(mini, bot.querySelector('.drawers')); }
       else if (top) { if (mini.parentNode !== top) top.appendChild(mini); }
@@ -12700,6 +13069,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       if (bot) bot.classList.toggle('mu-has', mini.parentNode === bot);
       mini.classList.toggle('mu-float', mini.parentNode === document.body);
     };
+    window.addEventListener('resize', dock); document.addEventListener('slop:nav', dock); document.addEventListener('slop:mode', dock);
     dock(); if (narrowMQ) { if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', dock); else if (narrowMQ.addListener) narrowMQ.addListener(dock); }
     for (const ev of ['pointerdown', 'mousedown']) mini.addEventListener(ev, e => { if (e.target.closest('button')) e.preventDefault(); });   // 按钮不拿焦点：空格、回车继续归游戏
     const miniSay = t => { U.mflash = t; U.mflashUntil = performance.now() + 1800; uiDirty = true; };
@@ -12707,6 +13077,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     U.m.cover.addEventListener('click', toggleBox); U.m.tt.addEventListener('click', toggleBox);
     U.m.play.addEventListener('click', () => { try { Au.init(); } catch (e) { /* 没有 WebAudio */ } api.toggle(); });
     mq('.mu-mnext').addEventListener('click', () => { try { Au.init(); } catch (e) { /* 没有 WebAudio */ } api.next(); });
+    mq('.mu-mprev').addEventListener('click', () => { try { Au.init(); } catch (e) { /* 没有 WebAudio */ } api.prev(); });
     U.m.mode.addEventListener('click', () => { const k = api.cyclePlay(); miniSay(PLAYM[k][0]); say(PLAYM[k][0] + '。'); });
 
     // 别的模块也可能在右上角放悬浮的小东西（比如助手）。打开时要是压住了，就往左让一让。
@@ -14011,7 +14382,10 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       function setOpen(v, user) { open = !!v; if (user) userShut = !open; tick(); }
       top.addEventListener('click', () => setOpen(!open, true));
       hireB.addEventListener('click', () => { const sh = $('shop'), b = $('btnShop'); if (b && (!sh || sh.hidden)) b.click(); });
-      chip.addEventListener('click', () => { const g = $('game'), f = $('btnFeed'); if (window.SlopNav) { window.SlopNav.go('plat'); window.SlopNav.sub('fLn'); } else if (g && f && !g.classList.contains('feed-open')) f.click(); setOpen(true, false); userShut = false; boost = true; layout(true); });   // 从小状态条点进来：抽屉里先让监控占大头
+      chip.addEventListener('click', () => {
+        // 沉浸式：监控不占常驻的位置，点这块小牌才弹出来（带 ×，关掉放回原处）
+        if (window.SlopLite && window.SlopPop) { setOpen(true, false); userShut = false; window.SlopPop.open('车间监控', dock, { move: true, cls: 'wide', after: () => { try { tick(); } catch (e) { warn(e); } } }); return; }
+        const g = $('game'), f = $('btnFeed'); if (window.SlopNav) { window.SlopNav.go('plat'); window.SlopNav.sub('fLn'); } else if (g && f && !g.classList.contains('feed-open')) f.click(); setOpen(true, false); userShut = false; boost = true; layout(true); });   // 从小状态条点进来：抽屉里先让监控占大头
       // 拖动分隔条
       let drag = null;
       grip.addEventListener('pointerdown', e => { drag = { id: e.pointerId }; try { grip.setPointerCapture(e.pointerId); } catch (x) { /* 不支持就算了 */ } e.preventDefault(); });
@@ -16966,20 +17340,22 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
   function shown(id) { const S = Core.S, P = PL(id); return S.acct[id].joined && (P.line === 'tw' || S.un[P.line]); }
   function followPlat() { const line = { slot: 'tw', washer: 'blog', gacha: 'drama' }[station]; return line ? Core.S.platOf[line] : null; }
   function drawBar() {
-    if (!barEl) return; const ids = Object.keys(Core.PLATS).filter(id => shown(id) || id === view), fp = followPlat();
+    if (!barEl) return; const ids = Object.keys(Core.PLATS).filter(id => shown(id) || id === view), fp = followPlat(); barEl.classList.toggle('many', ids.length > 2);
     barEl.innerHTML = ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
       (pinned && fp && fp !== view ? '<button type="button" class="fd-bk" data-a="follow" title="回到当前工位发的平台">看正在发的</button>' : '<span class="fd-bar-r">' + (station === 'street' ? '楼下不发东西' : '跟着工位') + '</span>') +
       '<button type="button" class="fd-bell' + (unreadN ? ' has' : '') + '" data-a="inbox" title="消息" aria-label="消息' + (unreadN ? '，' + unreadN + ' 条没看' : '') + '">' + BELL + (unreadN ? '<i>' + (unreadN > 99 ? '99+' : unreadN) + '</i>' : '') + '</button>';
+    { const on = barEl.querySelector('.fd-ch.on'); if (on && barEl.scrollWidth > barEl.clientWidth + 2) { const l = on.offsetLeft - barEl.offsetLeft; if (l < barEl.scrollLeft + 4 || l + on.offsetWidth > barEl.scrollLeft + barEl.clientWidth - 56) barEl.scrollLeft = Math.max(0, l - 10); } }
   }
   /* ---------- 通知：游戏里的通知（Core 的 news）在这台“手机”里看 ----------
      来一条：顶上滑下来一条推送，几秒后收回去；平台条右边的铃铛记着没看的条数。点铃铛（或点推送）打开消息列表，新的在上面。
      列表直接读 Core.S.news（存档里本来就有），这里不另存。 */
   const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" fill="#ffd23a"/><path d="M10 21h4"/></svg>';
+  const ntText = n => { const p = String(n.tag || '').split(' · ')[0], t = n.text || ''; return p && t.indexOf(p + '：') === 0 ? t.slice(p.length + 1) : t; };   // 标签里已经有平台名，正文开头那个“平台名：”不再重复
   const ntWarn = n => /警告|警示|封号|封禁|限流|处罚|下架|约谈|停工|罚款/.test((n.tag || '') + (n.text || '').slice(0, 40));
   function inboxHTML() {
     const list = ((Core.S && Core.S.news) || []).slice(-40).reverse();
     return '<div class="fd-inbox" data-a="inboxX"><div class="fd-inbox-c" data-a="none"><h4>消息<button type="button" data-a="inboxX" aria-label="关闭">×</button></h4><div class="fd-inbox-l">' +
-      (list.length ? list.map(n => '<div class="fd-nt' + (ntWarn(n) ? ' bad' : '') + '"><b>' + esc(n.tag) + '</b><p>' + esc(n.text) + '</p><small>' + esc(n.at || '') + '</small></div>').join('') : '<p class="fd-cm0">还没有消息。</p>') + '</div></div></div>';
+      (list.length ? list.map(n => '<div class="fd-nt' + (ntWarn(n) ? ' bad' : '') + '"><b>' + esc(n.tag) + '</b><p>' + esc(ntText(n)) + '</p><small>' + esc(n.at || '') + '</small></div>').join('') : '<p class="fd-cm0">还没有消息。</p>') + '</div></div></div>';
   }
   function drawInbox() { if (!stage) return; for (const n of stage.querySelectorAll('.fd-inbox')) n.remove(); if (inboxOpen) stage.appendChild(frag(inboxHTML())); }
   function setInbox(on) { inboxOpen = !!on; if (inboxOpen) { unreadN = 0; if (stage) for (const n of stage.querySelectorAll('.fd-push')) n.remove(); } drawInbox(); drawBar(); }
@@ -16987,7 +17363,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     if (!n) return; if (inboxOpen && visible()) { drawInbox(); return; }
     unreadN++; drawBar(); if (!stage || !visible()) return;
     for (const o of stage.querySelectorAll('.fd-push')) o.remove();
-    const d = frag('<button type="button" class="fd-push' + (ntWarn(n) ? ' bad' : '') + '" data-a="inbox"><i>' + BELL + '</i><span><b>' + esc(n.tag) + '</b>' + esc(n.text) + '</span></button>'); stage.appendChild(d); pushEl = d; d.__until = performance.now() + 4600;
+    const d = frag('<button type="button" class="fd-push' + (ntWarn(n) ? ' bad' : '') + '" data-a="inbox"><i>' + BELL + '</i><span><b>' + esc(n.tag) + '</b>' + esc(ntText(n)) + '</span></button>'); stage.appendChild(d); pushEl = d; d.__until = performance.now() + 4600;
     clearTimeout(pushT); pushT = setTimeout(() => { d.classList.add('out'); setTimeout(() => { d.remove(); if (pushEl === d) pushEl = null; }, 260); }, 4600);
   }
   function render() {
@@ -17101,6 +17477,8 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     '.fd-detail{z-index:5;background:#fff;animation:fdSlide .22s ease-out}.fd-detail.fd-q{animation:none}',
     '.fd-shade{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.35)}',
     '.fd-bell{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:11px;background:var(--white);color:var(--ink);box-shadow:0 3px 0 var(--ink);padding:0}.fd-bell svg{width:22px;height:22px}',
+    '#pnPlat .fd-bar.many .fd-ch:not(.on) b{display:none}#pnPlat .fd-bar.many .fd-ch:not(.on){padding:3px 5px}',
+    '.fd-bar .fd-bell{position:sticky;right:0;z-index:2;margin-left:auto!important;box-shadow:0 3px 0 var(--ink),-10px 0 0 4px var(--paper)}',
     '.fd-bar-r+.fd-bell{margin-left:auto}.fd-bk+.fd-bell{margin-left:6px}',
     '.fd-bell i{position:absolute;right:-7px;top:-8px;min-width:19px;height:19px;line-height:19px;padding:0 4px;box-sizing:content-box;border:2px solid var(--ink);border-radius:11px;background:var(--red);color:#fff;font:700 11px/19px var(--f-n);font-style:normal;text-align:center}.fd-bell.has{animation:fdBell .5s ease-in-out 2}',
     '@keyframes fdBell{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}',
@@ -18952,14 +19330,14 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     }
     // 目标的写法：选择器 / 选择器列表（按顺序找第一个看得见的）/ 元素 / 返回前面任意一种（或一组元素）的函数。找不到返回空数组。lv 见上面，不写是 1。
     // 简化版界面（body.lite）：拉杆、发布这些按钮不在了，操作都在机器上。原来指着按钮的目标，换成机器上那个零件在画面上的小框（#hot 里的 hs*，ui.js 的 liteHot 摆的）
-    const LMAP = window.SlopLite ? { '#btnSpin': '#hsLever', '#btnPub': '#hsPub', '#cSlot .bubble': '#hsHold', '#twTitle': '#hsHold', '#btnWash': '#hsStart', '#spinBox': '#hsDial', '#blogNote': '#hsDial', '#cWasher .paper': '#hsDial', '#blogBody': '#hsStart',
-      '#btnPull': '#hsPull', '#dCards': '#hsCards', '#dPicked': '#hsPull', '#dramaBody': '#hsPull', '#mini .mini-rc': '#pTok', '#noteBar': '#btnFeed', '#fFd': '#btnFeed', '#freq': '#pHp', '#btnZhou': '#hsZhou' } : null;
+    const LMAP = { '#btnSpin': '#hsLever', '#btnPub': '#hsPub', '#cSlot .bubble': '#hsHold', '#twTitle': '#hsHold', '#btnWash': '#hsStart', '#spinBox': '#hsDial', '#blogNote': '#hsDial', '#cWasher .paper': '#hsDial', '#blogBody': '#hsStart',
+      '#btnPull': '#hsPull', '#dCards': '#hsCards', '#dPicked': '#hsPull', '#dramaBody': '#hsPull', '#mini .mini-rc': '#pTok', '#noteBar': '#btnFeed', '#fFd': '#btnFeed', '#freq': '#pHp', '#btnZhou': '#hsZhou' };
     function resolve(t, lv) {
       if (lv == null) lv = 1;
       if (!t) return [];
       if (typeof t === 'function') { try { t = t(); } catch (e) { return []; } if (!t) return []; }
       if (t.nodeType) return seen(t, lv) ? [t] : [];
-      if (typeof t === 'string') { if (LMAP && LMAP[t]) t = LMAP[t]; if (t === '#btnFeed' && doc.body.classList.contains('dock')) t = '#pnPlat .fd-stage';   // 横屏：平台那台手机就停在右边，直接指它
+      if (typeof t === 'string') { if (window.SlopLite && LMAP[t]) t = LMAP[t]; if (t === '#btnFeed' && doc.body.classList.contains('dock')) t = '#pnPlat .fd-stage';   // 横屏：平台那台手机就停在右边，直接指它
         let e = null; try { e = doc.querySelector(t); } catch (x) { e = null; }
         // 手机上“更多选项”收着的时候，要指的东西在里面：先替玩家展开
         if (e && !vis(e) && e.closest && e.closest('#twOpts')) { const g = $('game'), b = $('optsMore'); if (g && b && vis(b) && !g.classList.contains('opts-open')) b.click(); }
@@ -19353,7 +19731,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
 
     /* ---------- 小克站哪儿：默认右下角、底栏上方、压着舆论栏的下沿；窄屏缩小贴右边；让开抽屉和浮层里的按钮。
        结束页打开时（endMode）缩成小头像挪到左上角：那一页的顶栏、侧栏、底栏都收起来了，底下是按钮和最后那张卡。 ---------- */
-    /* 键名带 2：版式改过以后，老位置（按旧版式拖的）不再沿用 */ let pos = store.get('pos2') || null, mini = !!store.get('mini'), dragging = false, endMode = false;
+    /* 键名带 2：版式改过以后，老位置（按旧版式拖的）不再沿用 */ let pos = store.get('pos3') || null, mini = !!store.get('mini'), dragging = false, endMode = false;
     // 玩家调的大小：1 是默认，0.6～2.4 倍；只管全身的小克，收成头像时大小固定
     const SCALE_MIN = 0.6, SCALE_MAX = 2.4; let scale = clamp(+store.get('scale') || 1, SCALE_MIN, SCALE_MAX);
     // 主线开头的自我介绍（STEPS 里带 center 的那几页）：小克站到屏幕正中央、临时放大。临时的位置走 follow 那一层，临时的大小只在这里算，都不进存档
@@ -19361,7 +19739,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     const headMode = () => (mini || endMode) && !centerNow();   // 眼下是不是小头像（自我介绍时一律全身出场）
     function petSize() {
       const mob = innerWidth <= 620; if (headMode()) return mob ? [40, 40] : [48, 48];
-      const b = mob ? [50, 62] : [84, 104]; let k = scale;
+      const b = mob ? (window.SlopLite ? [64, 79] : [50, 62]) : [84, 104]; let k = scale;
       if (centerNow()) k = clamp(Math.min(scale * 1.6, innerHeight * 0.42 / b[1], innerWidth * 0.5 / b[0]), 0.5, 4);   // 玩家设的大小的 1.6 倍，但高不过屏幕的四成、宽不过一半
       return [Math.round(b[0] * k), Math.round(b[1] * k)];
     }
@@ -19376,13 +19754,15 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       pet.style.width = w + 'px'; pet.style.height = h + 'px'; pet.classList.toggle('xk-mini', headMode());
       let r, b;
       if (endMode) { r = vw - w - 10; b = vh - h - 10; }
-      else if (pos) { r = pos.r; b = pos.b; }
+      else if (pos && pos.r <= vw - w - 2 && pos.b <= vh - h - 2) { r = pos.r; b = pos.b; }   // 拖过的位置只在这个窗口里放得下时才用：在大窗口里拖到左上，换到小窗口不该被挤到角上盖住牌子
       else {
         const one = sel => { const e = doc.querySelector(sel); return e && vis(e) ? e.getBoundingClientRect() : null; };
         r = narrow ? (vw <= 620 ? -Math.round(w * 0.14) : 6) : 18;
         // 平时站在 3D 画面的右下角：监控小窗的上面（小窗不在就站在工位页签上面），靠着舞台右边。宽屏窄屏同一条规则
         { const a = window.SlopLite ? one('.mainnav') : one('#pip') || one('#stations') || one('#ctl') || one('.mainnav'), sg = one('#stageInner'); b = a ? vh - a.top + 4 : 120; if (sg && !narrow) r = Math.max(r, vw - sg.right + 8);
-          const dk = window.SlopLite && doc.body.classList.contains('dock') ? one('#pnPlat') : null; if (dk) { r = vw - dk.left + 10; b = 12; const c = one('#ctl'); if (c && c.right > vw - r - w - 4) b = vh - c.top + 4; } }   // 横屏：右边是那台手机，站到它左边的角上
+          const dk = window.SlopLite && doc.body.classList.contains('dock') ? one('#pnPlat') : null; if (dk) { r = vw - dk.left + 10; b = 12; const c = one('#ctl'); if (c && c.right > vw - r - w - 4) b = vh - c.top + 4; }
+          else if (window.SlopLite && doc.body.classList.contains('land')) { const n = one('.mainnav'), N = window.SlopNav; if (n && N && N.view !== 'work') { r = 10; b = vh - n.top + 4; } else { r = n ? vw - n.left + 6 : 6; b = 6; } }   // 矮的横屏：右边那一列是按钮条和主菜单，站到它左边的角上
+          else if (window.SlopLite) { r = Math.max(r, 6); const c = one('#ctl'); if (c && vw <= 1100) b = Math.max(b, vh - c.top + 4); } }   // 竖屏 / 窄窗口：底下那一条在主菜单上面，站到那一条的上面   // 横屏：右边是那台手机，站到它左边的角上
       }
       r = clamp(r, -w * 0.2, vw - w - 2); b = clamp(b, 2, vh - h - 2);
       const box = (rr, bb) => ({ left: vw - rr - w, right: vw - rr, top: vh - bb - h, bottom: vh - bb });
@@ -19411,7 +19791,8 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       try { pet.setPointerCapture(e.pointerId); } catch (x) { /* 合成事件没有指针 */ }
     });
     pet.addEventListener('pointermove', e => {
-      if (!down) return; if (!down.moved && Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) < 7) return;
+      if (!down) return; if (e.pointerType === 'mouse' && e.buttons === 0) { petUp(e); return; }
+      if (!down.moved && Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) < 7) return;
       if (centerNow()) return;             // 在屏幕中央自我介绍时不让拖：那是临时位置，不能记成玩家摆的
       if (!down.moved) idleEnd('drag');   // 一拖就打断待机
       down.moved = true; dragging = true; pet.classList.add('xk-drag'); closeMenu();
@@ -19423,7 +19804,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     });
     function petUp(e) {
       if (!down) return; const d = down; down = null; try { pet.releasePointerCapture(d.id); } catch (x) { /* 同上 */ }
-      if (d.moved) { dragging = false; pet.classList.remove('xk-drag'); lastPetTouch = now(); lastTapAt = -1e9; combo = 0; store.set('pos2', pos); layoutPet(); if (cur) place(); if (Math.random() < 0.5) sayCat('drag', { face: 'happy' }); return; }
+      if (d.moved) { dragging = false; pet.classList.remove('xk-drag'); lastPetTouch = now(); lastTapAt = -1e9; combo = 0; store.set('pos3', pos); layoutPet(); if (cur) place(); if (Math.random() < 0.5) sayCat('drag', { face: 'happy' }); return; }
       if (e.type === 'pointercancel') return;
       if (mini) { setMini(false, true); return; }
       petTap();
@@ -19445,7 +19826,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       const zrow = mk('div', 'xk-mrow');
       zrow.append(btn('', '变大 ＋', () => { setScale(scale * 1.2); placeMenu(); }), btn('', '变小 －', () => { setScale(scale / 1.2); placeMenu(); }), btn('', '原大', () => { setScale(1); placeMenu(); }));
       menu.append(zrow);
-      row.append(btn('', '收成头像', () => { closeMenu(); setMini(true, true); }), btn('', '回角落', () => { closeMenu(); pos = null; store.set('pos2', null); layoutPet(); sayCat('home', { face: 'happy' }); }));
+      row.append(btn('', '收成头像', () => { closeMenu(); setMini(true, true); }), btn('', '回角落', () => { closeMenu(); pos = null; store.set('pos3', null); layoutPet(); sayCat('home', { face: 'happy' }); }));
       menu.append(row);
     }
     function placeMenu() { const pr = pet.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight, vw = innerWidth, vh = innerHeight; let x = pr.right - mw, y = pr.top - mh - 10; if (y < 6) y = pr.bottom + 10; menu.style.left = clamp(x, 6, vw - mw - 6) + 'px'; menu.style.top = clamp(y, 6, vh - mh - 6) + 'px'; }
@@ -19846,14 +20227,20 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       { id: 'stations', hold: true, dim: true, target: T_ST, cond: uiSee(T_ST), face: 'think', text: '这一排是工位，现在用的是图文机。另外两台晚点解锁。' },
       { id: 'shop', hold: true, dim: true, last: true, target: ['#btnShop'], face: 'smirk', text: () => (didPost() ? '牌子上的数也涨了。' : '') + '以后钱多了，点这里雇人替您发。' },
     ];
-    if (window.SlopLite) {
-      const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, ctBio: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
-      for (let i = STEPS.length - 1; i >= 0; i--) if (DROP[STEPS[i].id]) STEPS.splice(i, 1);
-      const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
+    const STEPS_ALL = STEPS.slice(), TEXT_ALL = STEPS.map(st => st.text);
+    const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, ctBio: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
+    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
         spin: '拉一下右边的杆，换一条标题。', pub: '满意了，就按红色的“发布”。',
         feed: () => (didPost() ? '发出去啦！' : '') + (doc.body.classList.contains('dock') ? '发的东西、评论和通知，都在右边这台手机里。' : '发的东西、评论和通知，都在“平台”里看。'), shop: () => '钱多了，点这里雇人替您发。' };
-      for (const st of STEPS) if (TX[st.id]) st.text = TX[st.id];
-    }
+    function modeSteps() { const lite = !!window.SlopLite; STEPS.length = 0; STEPS_ALL.forEach((st, i) => { st.text = lite && TX[st.id] ? TX[st.id] : TEXT_ALL[i]; if (!(lite && DROP[st.id])) STEPS.push(st); }); }
+    modeSteps();
+    doc.addEventListener('slop:mode', () => {
+      try {
+        const on = guideShowing() && cur && cur.pages === STEPS, k = on ? STEPS_ALL.indexOf(STEPS[cur.i]) : -1; modeSteps();
+        if (on) { let id = null; for (let j = Math.max(0, k); j < STEPS_ALL.length; j++) if (STEPS.indexOf(STEPS_ALL[j]) >= 0) { id = STEPS_ALL[j].id; break; } closeBubble(true); if (id) startGuide(id); else finishGuide(false); }
+        pos = null; store.set('pos3', null); layoutPet();
+      } catch (e) { console.error('[xiaoke]', e); }
+    });
     function startGuide(fromId) {
       if (OFF) return; let i = 0; if (fromId != null) { const k = typeof fromId === 'number' ? fromId : STEPS.findIndex(s => s.id === fromId); if (k >= 0) i = k; }
       if (giftOpen()) { guideWait = { i: i }; return; }   // 全屏欢迎页开着：主线先不开，等它关了再从这一步讲（见 tick）
@@ -19912,6 +20299,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       if (pass) return;   // 标了 data-xk-pass 的元素里面：一律放行，也不算“下一句”
       const eat = !!gest && !!GEST[tp] && (!gest.until || t < gest.until);
       if (!eat && (!guideLocked() || guideAllows(e.target, e))) return;
+      if (!eat && (tp === 'pointerup' || tp === 'mouseup' || tp === 'pointercancel' || tp === 'touchend')) return;   // 这一下是锁之前按下的：松开照常放过去，拖动才能结束
       e.stopPropagation(); if (e.cancelable) e.preventDefault();
       if (tp === 'pointerup' && gest && !gest.done) { gest.done = true; gest.until = t + 350; if (!gest.menu && !gest.btn) advance('screen'); }   // 触摸没有后续的 click：过 350ms 这个手势就算完
       else if (tp === 'click') gest = null;
@@ -20238,7 +20626,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
     }
     function tick() {
       // 窄屏上不在工位页、她又没话要说的时候先躲起来，别挡着平台、通知、招聘那几页的内容；一有话说（气泡出来）或回到工位页就回来
-      { const N = window.SlopNav, away = !!(N && N.narrow && N.view !== 'work' && !cur && !menuOpen && !dragging && !endMode); if (pet.classList.contains('xk-away') !== away) pet.classList.toggle('xk-away', away); }
+      { const N = window.SlopNav, away = !!(!window.SlopLite && N && N.narrow && N.view !== 'work' && !cur && !menuOpen && !dragging && !endMode); if (pet.classList.contains('xk-away') !== away) pet.classList.toggle('xk-away', away); }
       tickN++; if (OFF) return;
       if (GATE) { if (window.SlopGate && window.SlopGate.open) return; ungate(); }   // 门的标记已经关了、事件却没收到：也算开门
       const s = S(); if (!s) return;
@@ -20375,7 +20763,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 20px)}
       lines: () => ({ realtime: nLines, cats: Object.keys(LINES).length, steps: STEPS.length, tips: Object.keys(TIPS).length }),
       whatNow: () => advise().text, gate: () => GATE, kao: (t, f) => kao(t, f), KAO: KAO, lineTodo: () => lineTodo(), platTodo: () => platTodo(),
       say: (t, o) => sayText(t, o), face: f => setFace(f), close: () => closeBubble(),
-      quiet: v => setQuiet(v, false), mini: v => setMini(v, false), home() { pos = null; store.set('pos2', null); layoutPet(); },
+      quiet: v => setQuiet(v, false), mini: v => setMini(v, false), home() { pos = null; store.set('pos3', null); layoutPet(); },
       releaseHold() { noHold = true; unattended = true; holdTick(); if (cur && !typing) armAuto(); }, allowHold() { noHold = false; unattended = false; clearTimeout(autoT); autoT = 0; },   // releaseHold：机器人跑局用，让出暂停并进入无人值守；allowHold：恢复
       off(v) { OFF = !!v; store.set('off', OFF ? 1 : 0); pet.hidden = OFF || GATE; if (OFF) { susp = null; if (cur) closeBubble(true); queue.length = 0; noHold = true; holdTick(); noHold = false; closeMenu(); } else layoutPet(); },
       LINES: LINES, el: { pet: pet, bub: bub, spot: spot, menu: menu },
