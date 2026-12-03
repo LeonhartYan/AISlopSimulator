@@ -1915,6 +1915,26 @@ body.lite #cSlot #emoBox .optk{font-size:12px;white-space:nowrap}
 body.lite #cSlot #emoBox .seg-b{padding:1px 7px;font-size:12px}
 body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBox .seg-b{padding:0 5px;font-size:11px}
 
+/* 指数牌和 Token / 账期一样高（58 像素）：上面一行指数，下面一行左边目标进度、右边辟谣进度 */
+body.lite:not(.land) .price,body.ut .top>.price{height:58px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:30px 12px;column-gap:10px;row-gap:3px;align-content:center;padding:3px 12px 4px}
+body.lite:not(.land) .price .price-row,body.ut .top>.price .price-row{grid-column:1 / 3;height:30px;align-items:center;overflow:hidden}
+body.lite:not(.land) .price b#vIdx,body.ut .top>.price b#vIdx{font-size:29px;line-height:30px}
+body.lite:not(.land) .price .price-k,body.ut .top>.price .price-k{font-size:13.5px}
+body.lite:not(.land) .price .price-goal,body.ut .top>.price .price-goal{font-size:15px}
+body.lite:not(.land) .price .pbar,body.ut .top>.price .pbar{grid-column:1;grid-row:2;align-self:center;height:8px;margin:0}
+body.lite:not(.land) .price .rumor,body.ut .top>.price .rumor{grid-column:2;grid-row:2;align-self:center;margin:0;display:flex;align-items:center;gap:5px;font-size:10.5px;line-height:12px;white-space:nowrap}
+body.lite:not(.land) .price .rumor .rbar,body.ut .top>.price .rumor .rbar{flex:1;min-width:20px;margin:0}
+@media (min-width:1000px){ body.ut:not(.lite) .top:has(>.price){min-height:58px} }
+/* 顶栏右边的按钮（声音、动效、暂停、切换界面、菜单）一样宽 */
+@media (min-width:1600px){ body.ut .top>.tools>button{width:78px;min-width:78px;padding-inline:4px;justify-content:center} }
+@media (min-width:761px){ body.ut #btnTools{width:78px;min-width:78px} }
+/* 迷你播放器：长一点，两边留白多一点 */
+@media (min-width:1280px){ body.ut .game .top>.mu-mini,body.ut .top>.mu-mini{flex:none;width:clamp(270px,21vw,360px);padding:3px 12px 3px 9px;gap:7px} }
+/* 没有封面图时代替封面的那个字：和旁边歌名同一种字体 */
+.mu-mini .mu-mcv,body.ut .mu-mini .mu-mcv,.mu-cover{font-family:var(--f-b);font-weight:800}
+/* 弹幕里的通知（系统消息）用黑体加粗：标题字体又窄又长，跑起来看不清 */
+body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spacing:0}
+
 </style>
 
 <script>window.SLOP_GIFT_BASE='gift/';</script>
@@ -3408,7 +3428,7 @@ body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBo
       float rw = fwidth(r) + 0.01;
       col += uRimColor * smoothstep(0.66 - rw, 0.66 + rw, r) * uRim * (0.35 + 0.65 * lit);
       col += uEmissive;
-      if(uGlow > 0.0){ col = col * (1.0 + 0.85 * uGlow) + col * smoothstep(0.35, 0.95, r) * 1.4 * uGlow + base * 0.18 * uGlow; }   // 能按的零件：整块变亮，原来的颜色不变
+      if(uGlow > 0.0){ vec3 gold = vec3(1.0, 0.8, 0.25); col = col * (1.0 + 0.6 * uGlow) + gold * smoothstep(0.25, 0.9, r) * 1.7 * uGlow + gold * 0.14 * uGlow; }   // 能按的零件：本色变亮，边上一圈金光
       if(uGray > 0.0){ float lum = dot(col, vec3(0.299, 0.587, 0.114)); col = mix(col, vec3(lum * 0.62 + 0.24), uGray); }   // 没解锁的机器：褪成灰的
       gl_FragColor = vec4(col, alpha);
     }`;
@@ -9506,7 +9526,7 @@ body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBo
       if (wait > 30) { const o = Object.assign({}, opts, { _q: 1, hold: Math.min(opts.hold || 900, 520) }); slamBusy += o.hold + 180; setTimeout(() => J.slam(text, o), wait); return; }
       slamBusy = now + Math.min(opts.hold || 900, 700) + 160; }
     const d = el('slam ' + (opts.size || 'lg') + (opts.stutter && full() ? ' stutter' : ''));
-    d.style.left = (opts.x == null ? 50 : opts.x) + '%'; d.style.top = (opts.y == null ? 38 : opts.y) + '%';
+    d.style.left = (opts.x == null ? 50 : opts.x) + '%'; d.style.top = (opts.y == null ? 38 : opts.y < 45 ? 50 : opts.y) + '%';   // 靠上的那些（够狗血、SSR、已收录……）挪到画面正中，不压着顶栏
     d.style.setProperty('--c', opts.color || 'var(--orange)'); d.style.setProperty('--rot', (opts.rot == null ? rnd(-7, 7) : opts.rot).toFixed(1) + 'deg');
     const main = el('slam-t', text); main.setAttribute('data-t', text); d.append(main);
     if (opts.sub) d.append(el('slam-s', opts.sub));
@@ -10637,7 +10657,7 @@ body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBo
   const glow = {};   // 能按的零件发光：名字（interactive 里的）→ { u: uGlow, on }
   function glowOf(st, part) {
     const key = st + ':' + part; if (glow[key]) return glow[key]; const m = models[st], it = m && m.interactive && m.interactive.find(i => i.name === part); if (!it || !it.object) return null;
-    const g = glow[key] = { u: { value: 0 }, on: false }, dup = new Map();
+    const g = glow[key] = { u: { value: 0 }, on: false, obj: it.object }, dup = new Map();
     it.object.traverse(o => { if (!o.material || o.userData.outlineOf) return; const fix = (mt) => { if (!mt || !mt.uniforms || !mt.uniforms.uGlow || mt.uniforms.uGlow === g.u) return mt; if (!dup.has(mt)) { const c = mt.clone(); c.uniforms = Object.assign({}, mt.uniforms, { uGlow: g.u }); c.userData = Object.assign({}, mt.userData, { glowOwner: key }); dup.set(mt, c); } return dup.get(mt); };
       o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); });
     return g;
@@ -10650,6 +10670,14 @@ body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBo
       m.userData.grayOwner = name; m.uniforms.uGray = g.u; return m; };
     for (const root of [models[name] && models[name].group, bases[name]]) if (root) root.traverse(o => { if (!o.material) return; o.material = Array.isArray(o.material) ? o.material.map(take) : take(o.material); });
     return g;
+  }
+  let haloTex = null;
+  function haloOf(g, obj) {
+    if (g.halo) return g.halo; if (!haloTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, 'rgba(255,236,150,1)'); gr.addColorStop(0.35, 'rgba(255,205,60,.75)'); gr.addColorStop(0.7, 'rgba(255,175,30,.25)'); gr.addColorStop(1, 'rgba(255,170,20,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); haloTex = new THREE.CanvasTexture(c); }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0 })); sp.renderOrder = 5; sp.raycast = () => {}; sp.userData.noOutline = true;
+    obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3()), ws = obj.getWorldScale(new THREE.Vector3());
+    const d = Math.max(size.x, size.y, size.z) * 3.2; obj.worldToLocal(c); sp.position.copy(c); sp.scale.set(d / (ws.x || 1), d / (ws.y || 1), 1); sp.visible = false; obj.add(sp); g.halo = sp; return sp;
   }
   // 整台机器在画面上占的框（画布里的像素，不裁到画布里面）。包围盒只算一次：机器不会挪
   function modelRect(name) {
@@ -10763,7 +10791,8 @@ body.lite.land #cSlot #emoBox .optk{font-size:11px} body.lite.land #cSlot #emoBo
     cam.lookAt(cur.look); cam.updateMatrixWorld();
     for (const k in models) { try { if (models[k].update) models[k].update(dt, time); } catch (e) { if (!models[k]._err) { models[k]._err = 1; console.error(e); } } }
     for (const k in gray) { const g = gray[k]; if (g.wait > 0) { g.wait -= dt; continue; } if (g.t < g.u.value) g.u.value = Math.max(g.t, g.u.value - dt / 1.4); else if (Math.abs(g.t - g.u.value) > 0.002) g.u.value += (g.t - g.u.value) * (1 - Math.pow(0.004, dt)); else g.u.value = g.t; }   // 解锁时等锁打开（0.45 秒），再用 1.4 秒从灰慢慢变回彩色
-    for (const k in glow) { const g = glow[k], to = g.on ? 0.55 + 0.3 * Math.sin(time * 4.2) : 0; g.u.value += (to - g.u.value) * Math.min(1, dt * 8); if (!g.on && g.u.value < 0.004) g.u.value = 0; }
+    for (const k in glow) { const g = glow[k], to = g.on ? 0.6 + 0.4 * Math.sin(time * 4.2) : 0; g.u.value += (to - g.u.value) * Math.min(1, dt * 8); if (!g.on && g.u.value < 0.004) g.u.value = 0;
+      if (g.on && !g.halo) haloOf(g, g.obj); if (g.halo) { g.halo.visible = g.u.value > 0.01; g.halo.material.opacity = Math.min(1, g.u.value * 1.1); const p = 1 + 0.12 * Math.sin(time * 4.2); g.halo.scale.x = g.halo.scale.y = (g.halo.userData.s || (g.halo.userData.s = g.halo.scale.x)) * p; } }
     const r = canvas.getBoundingClientRect();
     renderer.setScissorTest(false); renderer.setViewport(0, 0, r.width, r.height); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, true);
     T.setCamera(cam); renderer.render(scene, cam); placePins();
