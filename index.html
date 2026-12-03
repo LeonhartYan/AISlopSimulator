@@ -24,7 +24,7 @@
 /* 标题用的两款花体字只有一种粗细。套了粗体时浏览器会自己把笔画描粗，字的边缘就糊了，所以关掉“没有粗体就硬描粗”；
    正文黑体有真粗体，不受影响；描边、投影这些艺术字效果也不受影响 */
 *,*::before,*::after{font-synthesis-weight:none}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}   /* 触控板双指横滑不触发浏览器的后退，整页也不橡皮筋回弹 */
 body{background:var(--yellow);color:var(--ink);font-family:var(--f-b);font-size:14px;line-height:1.5;overflow:hidden;
   background-image:radial-gradient(rgba(26,20,32,.13) 1.6px,transparent 1.7px);background-size:14px 14px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -237,7 +237,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .ticker{flex:1;min-width:0;display:flex;align-items:center;background:var(--ink);border-radius:10px;overflow:hidden;border:3px solid var(--ink)}
 .tk-tag{font-family:var(--f-d);background:var(--red);color:var(--white);padding:0 10px;align-self:stretch;display:flex;align-items:center;font-size:16px;flex:none}
 .tk-win{flex:1;min-width:0;overflow:hidden;container-type:inline-size}
-.tk-run{display:inline-block;white-space:nowrap;color:var(--yellow);font-weight:700;padding-left:100cqw;animation:tk 26s linear infinite}
+.tk-run{display:inline-block;white-space:nowrap;color:var(--yellow);font-weight:700;padding-left:100vw;padding-left:100cqw;animation:tk 26s linear infinite}
 @keyframes tk{to{transform:translateX(-100%)}}
 .drawers{display:flex;gap:7px;flex:none}
 .dbtn{border:3px solid var(--ink);border-radius:12px;background:var(--cyan);font-family:var(--f-d);font-size:16px;padding:4px 12px;box-shadow:0 4px 0 var(--ink);position:relative;white-space:nowrap}
@@ -647,6 +647,39 @@ li.f-up .tg{background:var(--green);color:var(--white)} li.f-dn .tg{background:v
 .tools button[aria-pressed="false"]::before{opacity:.45;filter:grayscale(1)}
 #btnSpeed{border-style:dashed}   /* 测试用的，和正式按钮区分开 */
 
+/* ---------- 暂停游戏：顶栏按钮 + 整屏浮层（逻辑在 ui.js 的“存档 / 暂停”一节） ----------
+   按钮写全“暂停游戏”四个字、黄底，和旁边播放器的 ⏸ 分开；手机上折成两行，占的宽度和一个图标按钮差不多。 */
+.tools #btnPause{background:var(--yellow);gap:0;justify-content:center}
+#btnPause::before{content:"";width:10px;height:11px;flex:none;margin-right:5px;box-sizing:border-box;border-left:3.5px solid var(--ink);border-right:3.5px solid var(--ink)}
+.tools #btnPause:disabled{background:#d8d0c2;color:var(--muted);box-shadow:none;cursor:default} #btnPause:disabled::before{opacity:.45}
+@media (max-width:620px){
+  .tools #btnPause{flex-direction:column;font-size:11.5px;line-height:1.08;padding:2px 6px}
+  #btnPause::before{display:none}
+}
+/* 浮层：比普通浮层（50）、小克（74）、小程序（7000）、对决（8000）都高；开场门（9000）和礼物欢迎页（9500）还在它上面 */
+#ovPause{z-index:8600;place-items:center;background:rgba(12,8,18,.82);background-image:none;overscroll-behavior:contain;cursor:default}
+.pausecard{background:var(--paper);border:5px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--yellow);width:min(360px,100%);padding:18px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:drIn .22s cubic-bezier(.2,1.4,.4,1)}
+.pausecard.still{animation:none}
+.pause-ico{display:flex;gap:9px} .pause-ico i{display:block;width:13px;height:40px;background:var(--ink);border-radius:4px}
+.pausecard h2{margin:0;font-family:var(--f-d);font-weight:400;font-size:46px;line-height:1.05;letter-spacing:.08em}
+.pausecard p{margin:0}
+.pause-why{font-size:14.5px;line-height:1.45}
+.pause-at{font-family:var(--f-n);font-size:12px;line-height:1.4;color:var(--muted)}
+.pause-btns{display:flex;flex-direction:column;gap:10px;align-self:stretch;margin-top:6px}
+.pause-btns[hidden]{display:none} .pause-btns.flip .pause-no{order:2}   /* 第二次确认：两个按钮换位置 */
+.pause-btns .big{align-self:stretch;min-height:56px} .pause-btns .big b{font-size:27px}
+.pause-btns .dbtn{min-height:42px;font-size:16px;white-space:normal}
+.pause-reset{background:var(--white)}
+.pause-no{background:var(--yellow)} .pause-yes{background:var(--red);color:var(--white)} .pause-yes:disabled{background:#d8d0c2;color:var(--muted);box-shadow:none}
+.pause-warn{font-size:14.5px;line-height:1.5;text-align:left;background:var(--white);border:3px solid var(--ink);border-radius:12px;padding:8px 11px}
+.pause-save{font-size:12.5px;line-height:1.4;color:var(--muted);margin-top:4px}
+#ovPause[data-mode="ask"] .pause-ico{display:none} #ovPause[data-mode="ask"] .pausecard h2{font-size:34px}
+/* 合同页上的“重置进度”（第 2 单以后的合同才有）：一行小字样的按钮，不抢“盖章接单” */
+.reset-link{align-self:center;border:0;background:none;padding:6px 10px;min-height:32px;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.reset-link:hover{color:var(--red)}
+@media (max-height:420px){ .pausecard{padding:10px 16px;gap:5px} .pause-ico{display:none} .pausecard h2{font-size:32px} .pause-btns .big{min-height:46px} }
+@media (prefers-reduced-motion:reduce){ .pausecard{animation:none} }
+
 /* ---------- 窄屏：顶栏和底栏的按钮收紧，各回到一行 ---------- */
 @media (max-width:980px){ .st small{display:none} }
 @media (max-width:620px){
@@ -669,34 +702,34 @@ li.f-up .tg{background:var(--green);color:var(--white)} li.f-dn .tg{background:v
 
 /* ===== 结局 ===== */
 /* 结局页开着的时候：顶栏、侧栏、底栏、操作条都收起来，舞台铺满，后面只剩楼下的 3D 画面 */
-body:has(#ovEnd:not([hidden])) .top,body:has(#ovEnd:not([hidden])) .bot,body:has(#ovEnd:not([hidden])) .side,body:has(#ovEnd:not([hidden])) .ctl,
-body:has(#ovEnd:not([hidden])) .mid>.extra,body:has(#ovEnd:not([hidden])) .ctr-tab,body:has(#ovEnd:not([hidden])) .banner,body:has(#ovEnd:not([hidden])) .mini,body:has(#ovEnd:not([hidden])) .combo,body:has(#ovEnd:not([hidden])) .danmaku,body:has(#ovEnd:not([hidden])) .toast-anchor{display:none}
-body:has(#ovEnd:not([hidden])) .game{grid-template-rows:minmax(0,1fr)}
-body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
+body.ov-end .top,body.ov-end .bot,body.ov-end .side,body.ov-end .ctl,
+body.ov-end .mid>.extra,body.ov-end .ctr-tab,body.ov-end .banner,body.ov-end .mini,body.ov-end .combo,body.ov-end .danmaku,body.ov-end .toast-anchor{display:none}
+body.ov-end .game{grid-template-rows:minmax(0,1fr)}
+body.ov-end .mid{grid-template-columns:minmax(0,1fr)}
 /* 遮罩：上下压暗给字让位，中间几乎不挡 */
 #ovEnd{display:flex;flex-direction:column;align-items:center;gap:10px;overflow-x:hidden;
   background:linear-gradient(180deg,rgba(26,20,32,.68) 0,rgba(26,20,32,.22) 24%,rgba(26,20,32,.05) 42%,rgba(26,20,32,.3) 62%,rgba(26,20,32,.84) 100%)}
 #ovEnd>*{margin-block:0;flex:none;max-width:100%}
 #ovEnd[data-end="lose"]{background:linear-gradient(180deg,rgba(20,26,48,.82) 0,rgba(20,26,48,.4) 26%,rgba(20,26,48,.22) 44%,rgba(20,26,48,.5) 62%,rgba(20,26,48,.9) 100%)}
-#ovEnd[data-end="final"]::before{content:"";position:fixed;z-index:-1;left:50%;top:18%;width:170vmax;aspect-ratio:1;translate:-50% -50%;pointer-events:none;
+#ovEnd[data-end="final"]::before{content:"";position:fixed;z-index:-1;left:50%;top:18%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;pointer-events:none;
   background:repeating-conic-gradient(rgba(255,210,58,.3) 0 6deg,transparent 6deg 12deg);animation:endRays 70s linear infinite;
   -webkit-mask-image:radial-gradient(circle,#000 0,transparent 52%);mask-image:radial-gradient(circle,#000 0,transparent 52%)}
-@keyframes endRays{to{rotate:360deg}}
+@keyframes endRays{to{transform:rotate(360deg)}}
 /* 标题：大字、印章。赢是黄字红章，输是冷色的字斜盖一个“甲方撤单”，全部通关是粉字加光芒 */
 .end-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:endIn .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes endIn{from{transform:scale(1.7);opacity:0}}
 .end-tag{font-family:var(--f-d);font-size:15px;line-height:1.5;background:var(--ink);color:var(--yellow);border:2px solid var(--yellow);border-radius:999px;padding:0 14px}
 #endTitle{margin:0;padding:0 .25em;font-family:var(--f-d);font-weight:400;font-size:clamp(34px,min(6.4vw,10.5vh),84px);line-height:1.1;color:var(--yellow);--o:.08em;--sx:.07em;--sy:.09em;text-shadow:var(--ring),var(--ring-s);transform:rotate(-2.5deg);text-wrap:balance}
 .end-seal{align-self:flex-end;margin:-.7em 3% -.2em 0;position:relative;z-index:1;font-family:var(--f-d);font-size:clamp(22px,2.9vw,36px);line-height:1.15;white-space:nowrap;color:var(--red);border:5px solid var(--red);border-radius:10px;padding:0 13px 1px;
-  outline:3px solid var(--red);outline-offset:3px;background:rgba(255,246,230,.94);transform:rotate(-12deg);animation:endSeal .42s cubic-bezier(.3,1.5,.5,1) .55s both}
-@keyframes endSeal{0%{scale:4;opacity:0}45%{scale:.92;opacity:1}70%{scale:1.06}100%{scale:1}}
+  outline:3px solid var(--red);outline-offset:3px;background:rgba(255,246,230,.94);--r:-12deg;transform:rotate(var(--r));animation:endSeal .42s cubic-bezier(.3,1.5,.5,1) .55s both}
+@keyframes endSeal{0%{transform:rotate(var(--r)) scale(4);opacity:0}45%{transform:rotate(var(--r)) scale(.92);opacity:1}70%{transform:rotate(var(--r)) scale(1.06)}100%{transform:rotate(var(--r)) scale(1)}}
 #endSub{margin:4px 0 0;max-width:min(640px,100%);font-size:13.5px;font-weight:700;line-height:1.45;color:var(--white);background:rgba(26,20,32,.86);border-radius:8px;padding:3px 13px}
 #ovEnd[data-end="lose"] .end-tag{color:#cfd8ee;border-color:#cfd8ee}
 #ovEnd[data-end="lose"] #endTitle{font-size:clamp(28px,min(5vw,8vh),64px);color:#d7deee;--sc:#46527a;transform:rotate(1.5deg)}
-#ovEnd[data-end="lose"] .end-seal{align-self:center;margin:-.28em 0 0;font-size:clamp(28px,4.4vw,56px);border-width:6px;transform:rotate(-8deg)}
+#ovEnd[data-end="lose"] .end-seal{align-self:center;margin:-.28em 0 0;font-size:clamp(28px,4.4vw,56px);border-width:6px;--r:-8deg}
 #ovEnd[data-end="final"] .end-tag{background:var(--pink);color:var(--white);border-color:var(--ink)}
 #ovEnd[data-end="final"] #endTitle{font-size:clamp(36px,min(7vw,11.5vh),94px);color:var(--pink);--sx:.08em;--sy:.1em;--sc:var(--yellow)}
-#ovEnd[data-end="final"] .end-seal{color:var(--ink);border-color:var(--ink);outline-color:var(--red);background:var(--yellow);border-radius:999px;padding-inline:18px;transform:rotate(7deg)}
+#ovEnd[data-end="final"] .end-seal{color:var(--ink);border-color:var(--ink);outline-color:var(--red);background:var(--yellow);border-radius:999px;padding-inline:18px;--r:7deg}
 /* 字幕：一条一条出（出场时间是 showEnd 写的 animation-delay）；点一下空白处全部出完 */
 #ovEnd>.end-subs{margin-top:auto;width:min(1060px,100%);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
 #endAfter{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
@@ -738,7 +771,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .endcard .rc-btns .big{padding:7px 26px 8px} .endcard .rc-btns .big b{font-size:26px}
 .endcard>.clips-hint{grid-column:1/-1}
 @media (max-width:620px){
-  body:has(#ovEnd:not([hidden])) .price{display:none}
+  body.ov-end .price{display:none}
   #ovEnd{gap:8px}
   .end-tag{font-size:13px} #endSub{font-size:12.5px}
   .end-seal{border-width:4px;outline-width:2px;outline-offset:2px;margin-top:-.25em} #ovEnd[data-end="final"] .end-seal{margin-top:-.1em}
@@ -772,7 +805,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .pp-t{grid-area:t;display:flex;align-items:baseline;gap:6px;min-width:0} .pp-t b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pp-t i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .pp-m{grid-area:m;display:flex;gap:8px;font-size:10px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden} .pp-m span{color:var(--ink)}
 .pp-f{grid-area:f;font-size:10.5px;line-height:1.25;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pp.on{opacity:1;background:color-mix(in srgb,var(--pc) 26%,#fff);box-shadow:0 4px 0 var(--ink)} .pp.on .pp-t i{color:var(--ink);font-weight:700}
+.pp.on{opacity:1;background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)) var(--pc);box-shadow:0 4px 0 var(--ink)} .pp.on .pp-t i{color:var(--ink);font-weight:700}
 .pp.out{background:repeating-linear-gradient(-45deg,#f3ecdf 0 10px,#e9e0d0 10px 20px)} .pp.out .pp-t i{background:var(--yellow);border:2px solid var(--ink);border-radius:6px;padding:0 4px;color:var(--ink);font-weight:700}
 .pp.out.poor .pp-t i{background:#d8d0c2;color:var(--muted)}
 .pp:hover{opacity:1}
@@ -797,7 +830,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .up.lrow:nth-child(odd){transform:rotate(-.25deg)} .up.lrow:nth-child(even){transform:rotate(.3deg)}
 .lr-h{display:flex;align-items:center;gap:7px;min-width:0} .lr-h b{font-family:var(--f-d);font-size:17px;font-weight:400;white-space:nowrap}
 .lr-p{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.lr-now{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;padding:1px 8px;border:2.5px solid var(--ink);border-radius:999px;background:color-mix(in srgb,var(--pc) 45%,#fff)}
+.lr-now{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;padding:1px 8px;border:2.5px solid var(--ink);border-radius:999px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)) var(--pc)}
 .lrow.t0 .lr-now{background:#e6dfd3;color:var(--muted)} .lrow.t4 .lr-now{background:var(--pink);color:#fff}
 .ladder{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;counter-reset:lad}
 .ladder li{counter-increment:lad;position:relative;text-align:center;font-size:11px;line-height:1.2;padding:3px 2px 3px;border:2px solid var(--ink);border-radius:7px;background:#efe9dd;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -822,7 +855,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .up.joinrow{align-items:start}
 .joins{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
 .join{display:flex;align-items:center;gap:5px;padding:2px 4px;border:2px solid var(--ink);border-radius:9px;background:#f3ecdf;min-width:0}
-.join.in{background:color-mix(in srgb,var(--pc) 22%,#fff)}
+.join.in{background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)) var(--pc)}
 .join b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1} .join i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .up .join .sbtn{min-width:0;padding:1px 6px;flex-direction:row;gap:4px;box-shadow:0 2px 0 var(--ink)}
 /* 平台规则：六个平台的页签 + 这个平台的名片 */
@@ -830,7 +863,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .rt{display:grid;place-items:center;padding:3px;border:3px solid var(--ink);border-radius:10px;background:#efe9dd;cursor:pointer;opacity:.65}
 .rt.on{opacity:1;background:var(--pc,var(--yellow));box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)} .rt.out .pico{filter:grayscale(.8)} .rt.on .pico{filter:none}
 .rt-all{font-style:normal;font-size:12px;font-weight:700;padding:1px 5px;line-height:20px}
-.ruleplat{margin:8px 12px 0;padding:7px 9px;border:3px solid var(--ink);border-radius:12px;background:color-mix(in srgb,var(--pc) 16%,#fff);box-shadow:3px 3px 0 var(--ink)}
+.ruleplat{margin:8px 12px 0;padding:7px 9px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(rgba(255,255,255,.84),rgba(255,255,255,.84)) var(--pc);box-shadow:3px 3px 0 var(--ink)}
 .rp-h{display:flex;align-items:center;gap:8px} .rp-h b{display:block;font-family:var(--f-d);font-size:18px;font-weight:400;line-height:1.1} .rp-h i{font-style:normal;font-size:11.5px;color:var(--muted)}
 .rp-d{margin:6px 0 0;font-size:11.5px;line-height:1.4} .rp-d div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;padding:1px 0} .rp-d dt{font-weight:700} .rp-d dd{margin:0}
 .rules-h + .ruletabs + .ruleplat + .rules{margin-top:8px;border-radius:10px}
@@ -909,7 +942,6 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 @media (max-width:620px){
   .pp-lg{width:56px;height:56px} .platpick.one{margin-bottom:0} .platpick.one > .pp{padding:3px 7px 6px 6px}
   .pp.pp-alt.out{left:-3px;right:auto;bottom:-8px;transform:rotate(-2deg);font-size:9px;line-height:14px}
-  .platpick.one > .pp:has(.pp-alt.out) .pp-m{padding-left:24px}
   .game[data-station="slot"] .ctl{max-height:56%}
 }
 @media (max-width:620px) and (prefers-reduced-motion:reduce){ .pp.pp-alt.out{transform:none} }
@@ -1026,7 +1058,7 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 .platpick.duo .pp .pico{grid-area:ic;display:block;width:34px;height:34px;border-width:2.5px;border-radius:9px;box-shadow:none;filter:none}
 .platpick.duo .pp b{grid-area:n;max-width:100%;font-family:var(--f-d);font-weight:400;font-size:17px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
 .platpick.duo .pp .pp-st{grid-area:s;font-style:normal;font-size:11px;font-weight:700;line-height:15px;padding:0 6px;border-radius:6px;border:1.5px solid var(--ink);background:var(--yellow)}
-.platpick.duo .pp.on{background:color-mix(in srgb,var(--pc) 42%,#fff);transform:translateY(3px);box-shadow:0 1px 0 var(--ink);cursor:default}
+.platpick.duo .pp.on{background:linear-gradient(rgba(255,255,255,.58),rgba(255,255,255,.58)) var(--pc);transform:translateY(3px);box-shadow:0 1px 0 var(--ink);cursor:default}
 .platpick.duo .pp.on .pp-st{background:var(--ink);color:#fff}
 .platpick.duo .pp.on.flip{animation:ppIn .35s cubic-bezier(.2,1.6,.4,1)} @keyframes ppIn{from{transform:translateY(3px) scale(.86)}}
 .platpick.duo .pp.pp-alt:hover{background:var(--white);transform:translateY(-1px)} .platpick.duo .pp.pp-alt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -1097,10 +1129,10 @@ body:has(#ovEnd:not([hidden])) .mid{grid-template-columns:minmax(0,1fr)}
 @media (max-width:350px){ .mn b{font-size:13px} .st b,.st[aria-pressed="true"] b{font-size:13px} .st svg{display:none} }
 @media (prefers-reduced-motion:reduce){ .notebar.in .nb-tag,.notebar.in .nb-text,.notebar.hot,.platpick.duo .pp.on.flip,.st.can .lockp{animation:none} }
 /* 结局页：通知条和主菜单也收起来 */
-body:has(#ovEnd:not([hidden])) .notebar,body:has(#ovEnd:not([hidden])) .mainnav{display:none}
-body:has(#ovEnd:not([hidden])) .game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"stage"}
-body:has(#ovEnd:not([hidden])) .stations{display:none}
-body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:auto}
+body.ov-end .notebar,body.ov-end .mainnav{display:none}
+body.ov-end .game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"stage"}
+body.ov-end .stations{display:none}
+body.ov-end .game .stage{visibility:visible;pointer-events:auto}
 .mainnav #btnFeed{display:flex}
 @media (max-width:620px){
   #freqTxt{display:none!important}
@@ -1163,12 +1195,13 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   .dm{font-size:15px;--o:1.75px} .dm.dm{font-size:15px} .dm.bot{font-size:12.5px} .dm.panic{font-size:16px}   /* .dm.dm 会匹配到每一条弹幕（类名是 dm dm 的那种写法），所以大小要在它这里定 */   /* 指标牌下面一直到画面底：原来只有 26% 高，三条轨道挤在一起，最下面一条被裁掉一半 */
 }
 /* —— 平台页自己的平台切换条：每个平台都带名字，像按钮 —— */
-#pnPlat .fd-bar{min-height:40px;gap:5px;padding:4px 8px;overflow-x:auto;scrollbar-width:none}
-#pnPlat .fd-bar::before{content:"在看";flex:none;font-size:11.5px;color:var(--muted)}
-#pnPlat .fd-ch{opacity:1;min-height:32px;padding:2px 8px 2px 3px;border-color:var(--ink);background:#efe9dd;border-radius:9px}
-#pnPlat .fd-ch b{display:block;font-size:13px;max-width:5.5em}
-#pnPlat .fd-ci{width:24px;height:24px;line-height:21px}
-#pnPlat .fd-ch.on{background:#fff;padding:2px 8px 2px 3px;box-shadow:0 3px 0 var(--ink);transform:translateY(-1px)}
+#pnPlat .fd-bar{min-height:54px;gap:7px;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
+#pnPlat .fd-bar::before{content:"在看";flex:none;font-family:var(--f-d);font-size:16px;color:var(--ink);margin-right:1px}
+#pnPlat .fd-ch{opacity:1;min-height:42px;padding:3px 12px 3px 5px;gap:6px;border-width:2.5px;border-color:var(--ink);background:#efe9dd;border-radius:11px}
+#pnPlat .fd-ch b{display:block;font-size:15.5px;max-width:6.5em}
+#pnPlat .fd-ci{width:30px;height:30px;line-height:27px}
+#pnPlat .fd-ch.on{background:var(--yellow);padding:3px 12px 3px 5px;box-shadow:0 4px 0 var(--ink);transform:translateY(-2px)}
+@media (max-width:420px){ #pnPlat .fd-bar{gap:5px;padding:6px 7px} #pnPlat .fd-bar::before{font-size:14px} #pnPlat .fd-ch{padding:3px 9px 3px 4px} #pnPlat .fd-ch b{font-size:14.5px} #pnPlat .fd-ch.on{padding:3px 9px 3px 4px} }
 #pnPlat .fd-bar-r{display:none}
 #pnPlat .fd-bk{font-size:12px;padding:1px 8px;min-height:28px;white-space:nowrap}
 /* 手机上给平台界面套一圈“手机屏幕”的边：一眼分得出哪些是游戏的页签、哪些是屏幕里画的 */
@@ -1216,7 +1249,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   .game[data-station="gacha"] .ctl{max-height:70%}
 }
 /* 结算单开着的时候，手机底部的主菜单不露出来（免得看着像还能点） */
-@media (max-width:980px){ body:has(#ovSet:not([hidden])) .mainnav{visibility:hidden} }
+@media (max-width:980px){ body.ov-set .mainnav{visibility:hidden} }
 #ops .big small{font-size:12.5px}
 /* —— 矮屏手机（高度 700px 以下）：顶上和操作区各让一点，把 3D 画面留出来 —— */
 @media (max-width:620px) and (max-height:700px){
@@ -1373,6 +1406,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     <div class="tools">
       <button id="btnSound" aria-pressed="true" title="声音">声音 开</button>
       <button id="btnMotion" aria-pressed="true" title="震屏和鬼畜特效">特效 全</button>
+      <button type="button" id="btnPause" data-xk-pass disabled title="暂停游戏（P 键）。进度自动保存在这个浏览器里"><span>暂停</span><span>游戏</span></button>
     </div>
   </header>
 
@@ -1619,6 +1653,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       <input type="text" id="studio" maxlength="40" placeholder="例：认真做内容的两人小团队" autocomplete="off" enterkeyhint="done">
     </div>
     <p class="muted small" id="introFoot">有声音 · 全部内容提前写好，不接任何模型。</p>
+    <button type="button" class="reset-link" id="introReset" data-xk-pass hidden>重置进度，回到第 1 单</button>
     <div class="signbar" id="signBar">
       <p class="sign-tip" id="signTip">还没开始计时。</p>
       <button class="big b-pub start" type="button" id="btnSign"><b id="btnSignB">盖章接单</b><small id="startSub">盖了就生效 · 开始计时</small></button>
@@ -1672,6 +1707,28 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       <details class="end-log" id="endLog"><summary class="end-h">这件事是怎么发生的<i id="endLogN"></i></summary><ul class="tl" id="endTl"></ul></details>
     </div>
     <div class="rc-btns"><button class="big b-pub" id="again"><b id="againB">看下一单的合同</b><small id="againS"></small></button></div>
+  </div>
+</div>
+
+<!-- 暂停游戏：玩家自己按的（顶栏“暂停游戏”、P 键），或者页面切到后台自动按的，或者刚读回存档。
+     整屏变暗，盖在所有东西上面（只让开场门和礼物欢迎页压着它），底下什么都点不了；逻辑在 ui.js 的“存档 / 暂停”一节。
+     data-xk-pass：小克讲解锁着别的操作的时候，这一层照常能点。两组按钮：平时（#pauseMain）和“重置进度”的两次确认（#pauseAsk）。 -->
+<div class="ov" id="ovPause" hidden data-xk-pass role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="pausecard" id="pauseCard">
+    <span class="pause-ico" aria-hidden="true"><i></i><i></i></span>
+    <h2 id="pauseTitle">已暂停</h2>
+    <p class="pause-why" id="pauseWhy">游戏时间停住了，音乐照常放。</p>
+    <p class="pause-at" id="pauseAt"></p>
+    <div class="pause-btns" id="pauseMain">
+      <button type="button" class="big b-spin" id="pauseGo"><b>继续</b><small class="kh">空格 / 回车 / P</small></button>
+      <button type="button" class="dbtn pause-reset" id="pauseReset">重置进度</button>
+    </div>
+    <div class="pause-btns" id="pauseAsk" hidden>
+      <p class="pause-warn" id="pauseWarn"></p>
+      <button type="button" class="dbtn pause-no" id="pauseNo">不重置，回去</button>
+      <button type="button" class="dbtn pause-yes" id="pauseYes">要重置</button>
+    </div>
+    <p class="pause-save" id="pauseSave">进度已自动保存在这个浏览器里</p>
   </div>
 </div>
 
@@ -9040,7 +9097,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     regCut: 0.8,                          // “清朗”清理后热度剩下的比例
     healthRegen: 5, internDupHp: 4, dupHp: 8,   // 健康分：每过一个账期回多少；实习生 / 你自己发重复被限流各扣多少
     rescueDrop: 30, rescueTok: 300,       // 指标比本单最高点低这么多时，甲方追加一次预算
-    prepay: 500, prepayDrama: 600,        // 预付；带着已解锁的抽卡台开局时的预付
+    prepay: 500, prepayDrama: 600, dramaGrant: 600,        // 预付；带着已解锁的抽卡台开局时的预付
     dupWin: 8, dupMul: 0.5, dupFloor: 0.1, dupReg: 0.5,   // 没有平台管的那一单：最近 dupWin 条里每有一条同标题，效果 ×dupMul，最低 dupFloor；每条重复的让监管关注 +dupReg
     satN: 10,                             // 没有平台管的那一单：20 秒内发超过 satN 条，这一条的效果按 satN / 条数 打折
 
@@ -9114,9 +9171,10 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   const listeners = {};
   function on(type, fn) { (listeners[type] = listeners[type] || []).push(fn); }
   // on('*', (type, data) => …) 能收到所有事件，给附加模块用
-  function emit(type, data) { const l = listeners[type]; if (l) for (const fn of l) { try { fn(data); } catch (e) { console.error(e); } } const a = listeners['*']; if (a) for (const fn of a) { try { fn(type, data); } catch (e) { console.error(e); } } }
+  function emit(type, data) { if (mute) return; const l = listeners[type]; if (l) for (const fn of l) { try { fn(data); } catch (e) { console.error(e); } } const a = listeners['*']; if (a) for (const fn of a) { try { fn(type, data); } catch (e) { console.error(e); } } }
 
-  let S, paused = true;
+  // paused：规则这边和各模块按的暂停（结算、浮层、小克讲解……）；userPaused：玩家自己按的暂停，单独一层，谁也不会替他放开。mute：读档收尾时先不往外发事件
+  let S, paused = true, userPaused = false, mute = false;
   // 一个平台上的号：hp 分数，strikes 警示（记的是第几账期），bans 被封过几次，cool / hold 到几秒为止不能发 / 产线停工，fans 粉丝，joined 入驻了没有，
   // postTimes / combos / simLog 是图文平台查频率、重复、同质化用的，lastQ 上一集的质量（逗你短视频赛马用），posts 在这个平台发过几条
   const mkAcct = joined => ({ hp: 100, strikes: [], bans: 0, cool: 0, hold: 0, fans: 0, joined: !!joined, postTimes: [], combos: [], simLog: [], lastQ: null, posts: 0 });
@@ -9477,7 +9535,8 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     emit('period', { n: S.period });
   }
   // 失败页写“最高到过 X，差 Y 点”：两个数用同一个取整，加起来是 200
-  function endGame(win) { S.done = win; S.failed = !win; paused = true; const peakShown = Math.min(win ? 200 : 199, Math.round(S.peak)); emit('end', { win, peak: peakShown, gap: Math.max(0, 200 - peakShown), last: S.taskIdx >= TASKS.length - 1, next: TASKS[S.taskIdx + 1] || null }); }
+  function endInfo() { const win = !!S.done, peakShown = Math.min(win ? 200 : 199, Math.round(S.peak)); return { win, peak: peakShown, gap: Math.max(0, 200 - peakShown), last: S.taskIdx >= TASKS.length - 1, next: TASKS[S.taskIdx + 1] || null }; }
+  function endGame(win) { S.done = win; S.failed = !win; paused = true; emit('end', endInfo()); }
 
   /* ---------- 招聘采购：升级表 ----------
      每一项：id、sec（商店的哪一区：line 产线人事 / mach 机器 / plan 套餐 / acct 账号与风控 / end 终局）、n 名字、icon 一个字的图标、
@@ -9835,7 +9894,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       if (key === 'drama') { const why = dramaLock(); if (why) { toast('抽卡台还不能开：' + why, 'info'); emit('locked', { key, why }); return false; } }
       if (!spend(UNLOCK[key], false)) return false; S.un[key] = true;
       if (key === 'blog') { newBlogSrc(); log('开了博客'); }
-      if (key === 'drama') { log('开了短剧'); S.token += 300; news('client', clientTag(), '短剧我看好，发' + PLAT.drama.name + '。第一集的钱我先垫上，300 Token。别抽超了。'); }
+      if (key === 'drama') { log('开了短剧'); S.token += BAL.dramaGrant; news('client', clientTag(), '短剧我看好，发' + PLAT.drama.name + '。第一集的钱我先垫上，' + BAL.dramaGrant + ' Token。别抽超了。'); }
       emit('unlock', { key }); return true; },
     // 买一级升级。三条线招第一个人也能从这里走（intern / site / gacha），rsi 走 A.rsi
     buy(id) {
@@ -9898,7 +9957,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     },
     toggleLine(k) { const L = S.lines[k]; if (!L || !L.tier) return false; L.off = !L.off; syncUp(); emit('auto', { id: LINE_UP[k], off: L.off, line: k }); emit('lineChange', { line: k, what: L.off ? 'off' : 'on', tier: L.tier }); return true; },
     setAd(v) { S.ad = clamp(v, 0, 0.6); emit('ad'); },
-    earlySettle() { if (paused || (S.pend.tw + S.pend.blog + S.pend.drama + S.pend.client) <= 0) return; if (S.periodT > 45) { toast('还有 ' + Math.ceil(60 - S.periodT) + ' 秒就到账了，不用提前。', 'info'); return; } openSet(true, false); },
+    earlySettle() { if (paused || userPaused || (S.pend.tw + S.pend.blog + S.pend.drama + S.pend.client) <= 0) return; if (S.periodT > 45) { toast('还有 ' + Math.ceil(60 - S.periodT) + ' 秒就到账了，不用提前。', 'info'); return; } openSet(true, false); },
     toggleAuto(id) { if (UP_LINE[id]) A.toggleLine(UP_LINE[id]); },   // 旧名字：intern / site / gacha 对应图文线 / 洗稿线 / 短剧线
     statement() { if (S.stateCd > 0 || S.reg < 5) return; if (!spend(stateCost(), false)) return; S.reg = Math.max(0, S.reg - 12); S.stateCd = stateCd(); news('npc', '工作室 · 情况说明', '关于近期部分内容的情况说明：我们高度重视，已第一时间成立专项小组。经初步核查，系小概率下的模型异常输出所致。感谢广大网友的监督。'); toast('情况说明已发布。', 'good'); emit('statement'); },
     aiDefense() { if (S.aiDefUsed) return; S.aiDefUsed = true; news('reg', '监管', '当事人辩称相关内容系 AI 生成、非本人撰写。监管部门表示：不予采纳，发布者对其发布的内容负责。'); toast('辩称“是 AI 生成的”：不予采纳。', 'bad'); emit('aiDefense'); },
@@ -9929,12 +9988,49 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   }
   function start(studio) { if (studio != null && studio !== '') S.studio = studio; S.started = true; paused = false; news('client', clientTag(), String((!S.exp && T.startClean) || T.start).split('{prepay}').join(String(S.prepay))); log('接下第 ' + (S.taskIdx + 1) + ' 单：' + T.title); emit('start'); }
 
+  /* ---------- 存档 / 读档 ----------
+     snapshot()：这一单现在的全部状态（就是 S 本身的一层浅拷贝，能直接 JSON.stringify；compat 那几个旧字段是算出来的，不存）。
+     loadGame(o)：把 snapshot 存下来的东西读回来。读不了（不是这个格式、缺东西）返回 null，什么都不改；读成了返回新的 S，并发一次 'reset'（各模块清掉自己手里上一局的东西）。
+       旧存档里没有的字段用 newState() 的默认值补上。小票开着时存的档按“小票已经点掉”处理（进下一个账期，或者进结局），这一小段里的事件不往外发，界面照着 S 重画就行。
+       读回来以后这一单如果已经结束（S.done / S.failed），由调用的人自己 emit('end', endInfo()) 把结局页摆出来。
+     暂停有两层：Core.paused 读出来是“规则 / 模块按着，或者玩家按着”，写它只改前一层；玩家自己按的那一层是 Core.userPaused（界面的“暂停游戏”管）。Core.held 只读，是前一层。 */
+  const COMPAT_K = { health: 1, bans: 1, strikes: 1, coolUntil: 1, followers: 1, postTimes: 1, combos: 1, simLog: 1 };
+  const plainObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  function snapshot() { const o = {}; for (const k of Object.keys(S)) if (!COMPAT_K[k]) o[k] = S[k]; return o; }
+  function mergeInto(base, sv, depth) { for (const k of Object.keys(sv)) { if (!depth && COMPAT_K[k]) continue; const b = base[k], v = sv[k]; if (depth < 2 && plainObj(b) && plainObj(v)) mergeInto(b, v, depth + 1); else if (v !== undefined) base[k] = v; } return base; }
+  function loadGame(o) {
+    const num = v => typeof v === 'number' && isFinite(v);
+    if (!plainObj(o) || !num(o.taskIdx) || !num(o.token) || !num(o.index) || !num(o.t) || !num(o.period) || !num(o.periodT) || !plainObj(o.acct) || !plainObj(o.lines) || !plainObj(o.D) || !Array.isArray(o.posts) || !Array.isArray(o.news)) return null;
+    const T0 = T, M0 = M, S0 = S, p0 = paused;
+    try {
+      const idx = clamp(Math.floor(o.taskIdx), 0, TASKS.length - 1); T = TASKS[idx]; M = Object.assign({}, MOD0, T.mods || {});
+      const s = mergeInto(newState(), JSON.parse(JSON.stringify(o)), 0); s.taskIdx = idx;
+      for (const k of LINES) {
+        const pid = s.platOf[k]; if (!PLATS[pid] || PLATS[pid].line !== k || !s.acct[pid]) s.platOf[k] = PLAT_DEF[k];
+        const L = s.lines[k]; if (!Array.isArray(L.staff)) L.staff = []; if (!Array.isArray(L.log)) L.log = [];
+        if (L.job && L.job.st) { const st = L.staff.find(x => x.name === L.job.st.name); if (st) L.job.st = st; else { L.job = null; L.cur = null; } }   // 正在干活的那个人：和 staff 里的是同一个对象
+      }
+      for (const k of ['posts', 'active', 'news', 'cms', 'hist', 'marks', 'log', 'rateLog', 'newsQ', 'recentMan', 'recentCm', 'alumni', 'lastTropes']) if (!Array.isArray(s[k])) s[k] = [];
+      if (!Array.isArray(s.D.cards)) s.D.cards = []; if (!Array.isArray(s.D.picks) || s.D.picks.length !== 3) s.D.picks = [null, null, null];
+      if (!s.hist.length) s.hist = [[0, 100]];
+      s.active = s.active.map(a => s.posts.find(p => p.id === a.id && p.title === a.title) || a);   // 还在涨的那几条就是 posts 里的同一个对象，读回来要重新接上
+      S = s; syncUp();
+      paused = !(S.started && !S.done && !S.failed);
+      if (S.started && S.setMode) { mute = true; try { closeSet(); } finally { mute = false; } }
+      else S.setMode = null;
+      if (S.done || S.failed) { S.failed = !S.done; paused = true; }
+    } catch (e) { console.error('[core] 读档失败', e); T = T0; M = M0; S = S0; paused = p0; mute = false; return null; }
+    // 有的模块把自己的进度挂在 S 上（小程序的 S.mini），听到 'reset' 会顺手删掉：读档时删掉的要放回去
+    const kept = Object.assign({}, S); emit('reset'); for (const k of Object.keys(kept)) if (!(k in S)) S[k] = kept[k];
+    return S;
+  }
+
   window.SlopCore = {
-    get S() { return S; }, get paused() { return paused; }, set paused(v) { paused = v; }, get task() { return T; }, get mods() { return M; }, tasks: TASKS, shared: SH, STEP_NAME, X, BAL,
+    get S() { return S; }, get paused() { return paused || userPaused; }, set paused(v) { paused = !!v; }, get userPaused() { return userPaused; }, set userPaused(v) { userPaused = !!v; }, get held() { return paused; }, get task() { return T; }, get mods() { return M; }, tasks: TASKS, shared: SH, STEP_NAME, X, BAL,
     PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
-    on, emit, newGame, start, carry, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
+    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
   };
 })();
 
@@ -10099,6 +10195,19 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     downName = null;
   }
 
+  /* 这一下滚动是鼠标滚轮、触控板双指滑，还是捏合。
+     鼠标滚轮：按行算，或者 wheelDelta 是 120 的整数倍（一格一格的）；触控板：一长串小数值，常常带横向分量，松手后还有惯性。
+     一次滑动中途偶尔也会撞上 120 的倍数，所以 250 毫秒内接着来的都算同一次触控板滑动 */
+  let wkLast = 0, wkPad = -1e9;
+  function wheelKind(e) {
+    const now = performance.now(), gap = now - wkLast; wkLast = now;
+    if (e.ctrlKey) return 'pinch';
+    if (e.deltaMode !== 0) return 'mouse';
+    if (now - wkPad < 250) { wkPad = now; return 'pad'; }
+    const wd = e.wheelDeltaY, mouse = e.deltaX === 0 && gap > 40 && (wd ? wd % 120 === 0 : Math.abs(e.deltaY) >= 50);
+    if (mouse) return 'mouse'; wkPad = now; return 'pad';
+  }
+  window.SlopWheelKind = wheelKind;
   const Stage = {
     get ok() { return ok; }, get station() { return station; }, models,
     init(cv, handlers) {
@@ -10116,7 +10225,18 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       canvas.addEventListener('pointerleave', unhover); canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') unhover(); });
       canvas.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (drag && drag.kind === 'lever' && models.slot.leverPull) models.slot.leverPull(0); drag = null; });
       // 滚轮 / 触控板：缩放（触控板双指捏合在浏览器里也是带 ctrl 的滚轮事件）
-      canvas.addEventListener('wheel', (e) => { e.preventDefault(); const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; zoomBy(Math.exp(clampN(dy, -240, 240) * (e.ctrlKey ? 0.01 : 0.0016))); }, { passive: false });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault(); const kind = wheelKind(e), u = e.deltaMode === 1 ? 16 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+        // 指着洗稿机的旋钮：滚 = 拧（触控板上按住拖很别扭）。鼠标滚轮往上滚是加；触控板手指往上、往右推是加
+        if (kind !== 'pinch' && hoverName === 'dial' && H.onDial && H.getDial) { H.onDial(clampN(H.getDial() + (kind === 'mouse' ? (dy < 0 ? 4 : -4) : (dy - dx) * 0.14), 0, 100)); return; }
+        // 触控板双指滑：转视角（和按住空白处拖一样，画面跟着手指走）。以前双指滑也是缩放，轻轻一划镜头就冲到头
+        if (kind === 'pad') { const r = canvas.getBoundingClientRect(), k = 1.4 / Math.max(240, r.height); orbitBy(dx * k, -dy * k); return; }   // 比按住拖慢一半多：触控板一划加上惯性有好几百像素
+        zoomBy(Math.exp(clampN(dy, -240, 240) * (kind === 'pinch' ? 0.01 : 0.0016)));
+      }, { passive: false });
+      // Safari 的触控板捏合不发带 ctrl 的滚轮，发的是 gesture 事件；不接的话会变成整页缩放
+      let gScale = 1; canvas.addEventListener('gesturestart', (e) => { e.preventDefault(); gScale = 1; });
+      canvas.addEventListener('gesturechange', (e) => { e.preventDefault(); const s = e.scale || 1; if (s > 0) { zoomBy(gScale / s); gScale = s; } });
+      canvas.addEventListener('gestureend', (e) => { e.preventDefault(); });
       canvas.addEventListener('dblclick', (e) => { if (performance.now() - swAt < 600) return; if (!hit(e)) resetView(); });
       // 角上的三个小按钮：放大、缩小、回到默认视角
       ctlEl = document.createElement('div'); ctlEl.className = 'camctl'; ctlEl.setAttribute('role', 'group'); ctlEl.setAttribute('aria-label', '镜头');
@@ -10336,7 +10456,8 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1, dv = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit; if (!dv) return;
       e.preventDefault(); if (e.ctrlKey) return;   // 双指捏合（带 ctrl 的滚轮）不算滑牌
       const now = performance.now(), gapT = now - wheelLast; wheelLast = now;
-      if (!wSess && (e.deltaMode !== 0 || (Math.abs(dv) >= 50 && gapT > 60))) {   // 鼠标滚轮：一格一张
+      const kind = window.SlopWheelKind ? window.SlopWheelKind(e) : (e.deltaMode !== 0 || (Math.abs(dv) >= 50 && gapT > 60) ? 'mouse' : 'pad');
+      if (!wSess && kind === 'mouse') {   // 鼠标滚轮：一格一张
         if (now - wheelAt < 110) return; wheelAt = now; fanFocus(fanF + (dv > 0 ? 1 : -1)); return; }
       if (!wSess) wSess = { from: Math.round(fanF) };
       fanF = clamp(fanF + dv / (fanGap() * 1.1), -0.35, fanEls.length - 0.65); fanLayout(true);
@@ -10947,7 +11068,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     for (const [k, btn, st] of [['tw', 'autoIntern', 'stSlot'], ['blog', 'autoSite', 'stWasher'], ['drama', 'autoGacha', 'stGacha']]) { const b = $(btn), L = s.lines[k], off = !!L.off, txt = Core.lineLabel(k) + '：' + (off ? '已叫停' : IDLE[L.idle] || '在干活');
       b.hidden = !L.tier; if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('off', off); b.title = off ? '点一下让它接着干' : '点一下叫停'; $(st).classList.toggle('auto', !!L.tier && !off); }
     call('slot', 'setJackpot', clamp(Math.floor((s.index - 100) / 20), 0, 5));
-    updateStreet();
+    updateStreet(); pauseHud();
   }
   function frame() { requestAnimationFrame(frame); if (!document.hidden) hud(); }
   // 时间流速：游戏里一个账期是 60 个“游戏秒”，每一跳走 0.2 游戏秒。两跳之间隔多少毫秒决定现实里过得多快：200 = 一期 60 秒，300 = 一期 90 秒。
@@ -11046,9 +11167,163 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       if (e.key === 'Escape') navHome();
     });
   }
+  /* ---------- 存档 / 暂停 ----------
+     存档：整局进度存在 localStorage 的 slop.save.v1 里，一份 JSON：Core.snapshot()（规则那边的全部状态）+ 各模块的 save()（见 mods.js）+ 界面停在哪台机器、哪一页。
+       每 2 秒看一次，内容变了才写；页面切到后台、关掉之前立刻再写一次。写不进去（隐私模式、存满了）就不存，不报错、不打扰玩家。
+       打开页面时有存档就直接读回来：还在合同页的，回到那一单的合同；已经开工的，直接进游戏，停在“已暂停”上等玩家点继续；这一单已经结束的，回到结局页。
+       存档读不了（版本不对、坏了）当作没有，照常从第 1 单开始。地址带 ?save=off：不读也不写（测试、录屏用）。
+     暂停：玩家自己按的那一层是 Core.userPaused，和结算、浮层、小克讲解按的那一层（写 Core.paused）分开；别的模块放开自己按的暂停时碰不到它。
+       暂停时整屏盖一层 #ovPause（style.css 里它比别的浮层都高），鼠标和触摸落不到底下；键盘在 window 的捕获阶段全部拦下，只留继续（空格 / 回车 / P / Esc）和浮层里的按钮。
+       页面切到后台自动暂停，回来不自动继续。地址带 ?autopause=off 关掉这一条。开场门、礼物欢迎页开着的时候它们在最上面，这里不抢它们的键。
+     重置进度：入口在暂停浮层里，要确认两次。清掉存档和各模块手里的进度，回到第 1 单的合同；音乐、声音和特效开关、礼物口令、小克和对决的记录都不动。 */
+  const SAVE_KEY = 'slop.save.v1', SAVE_V = 1, SAVE_MS = 2000;
+  const urlFlag = k => { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } };
+  const SAVE_ON = urlFlag('save') !== 'off', AUTOPAUSE = urlFlag('autopause') !== 'off';
+  let saveLast = '', saveBusy = false, pauseWhy = '', pauseStep = 0, pauseLockT = 0, endDue = false, askOnly = false;
+  const running = () => { const s = S(); return !!(s && s.started && !s.done && !s.failed); };
+  const frontOpen = () => { try { return !!(window.SlopGate && window.SlopGate.open) || !!document.querySelector('.gf-ov:not([hidden])'); } catch (e) { return false; } };
+  const typingIn = t => !!t && (!!t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|color|file)$/.test(t.type || '')));
+  const focusOn = id => { try { $(id).focus({ preventScroll: true }); } catch (e) { /* 聚不了焦也不要紧 */ } };
+  function saveData() {
+    const s = S(), o = { v: SAVE_V, taskIdx: s.taskIdx, started: !!s.started, carry: curCarry, ui: { station: station, panel: panel, view: view, studio: s.started ? '' : String($('studio').value || '').slice(0, 40), blogLast: blogLast } };
+    if (s.started) o.S = Core.snapshot();
+    o.mods = window.SlopMods && window.SlopMods.snapshot ? window.SlopMods.snapshot() : {};
+    return o;
+  }
+  function writeSave() {
+    if (!SAVE_ON || saveBusy || !S()) return false;
+    try { const body = JSON.stringify(saveData()); if (body !== saveLast) { window.localStorage.setItem(SAVE_KEY, body); saveLast = body; } return true; } catch (e) { return false; }
+  }
+  function readSave() {
+    if (!SAVE_ON) return null;
+    try { const t = window.localStorage.getItem(SAVE_KEY); if (!t) return null; const o = JSON.parse(t); return o && typeof o === 'object' && o.v === SAVE_V ? o : null; } catch (e) { return null; }
+  }
+  function clearSave() { saveLast = ''; if (!SAVE_ON) return; try { window.localStorage.removeItem(SAVE_KEY); } catch (e) { /* 拿不到存储：本来也没存上 */ } }
+  // 读档时桌上有牌：不出声，照发牌的样子摆回去
+  function redeal() {
+    const D = S().D; call('gacha', 'clear'); call('gacha', 'setPicked', D.picks.filter(Boolean).map(cardView)); call('gacha', 'setStep', Math.min(D.step, 2));
+    dealing = false; cardsReady = false; if (!D.cards.length || D.needPatch) { drawDrama(); return; }
+    dealing = true; let fin = false; const ready = () => { if (fin) return; fin = true; dealing = false; cardsReady = S().D.cards.length > 0; drawDrama(); };
+    drawDrama(); if (window.SlopCardArt) window.SlopCardArt.preload(D.cards, () => { if (fin && cardsReady) drawDrama(); });
+    const m = model('gacha'); if (m && m.deal) { try { m.deal(D.cards.map(cardView), { onReady: ready }); } catch (e) { console.error(e); } setTimeout(ready, 3000); } else setTimeout(ready, 950);
+  }
+  // 读回来的是已经开工的一单：redraw 摆的是“刚开一单、合同在面前”的样子，这里补上开工以后才有的东西（通知、评论、桌上的牌、停在哪台机器前）
+  function showLoaded(ui) {
+    const s = S();
+    $('ovIntro').hidden = true; $('signed').hidden = true; if (s.prepay != null) prepay = Math.floor(s.prepay); nowKey = '';
+    $('declare').checked = !!s.declare; syncOpts(); idxSmooth = s.index; J.sun(s.index);
+    for (const n of s.news.slice(-300)) drawNews(n);
+    tickerList = s.news.slice(-8).map(n => n.tag + '｜' + String(n.text).slice(0, 46)); if (tickerList.length) setTicker();
+    const ln = s.news[s.news.length - 1]; if (ln) noteBar(ln.tag, ln.text, ln.type, false); setUnread(0);
+    for (const c of s.cms.slice(-250)) drawComment(c);
+    for (let i = 0; i < 3; i++) call('slot', 'setHeld', i, !!s.hold[i]);
+    if (typeof ui.blogLast === 'string') blogLast = ui.blogLast;
+    if (s.un.drama) { if (s.D.needPatch) patchChoices = SH.PATCHES.slice().sort(() => Math.random() - 0.5).slice(0, 4); redeal(); }
+    go(ST.some(x => x[0] === ui.station) ? ui.station : 'slot', true);
+    if (PANEL_EL[ui.panel]) nav(ui.panel, true); if (narrowQ.matches && ui.view === 'work') nav('work', true);
+    hud();
+    if (s.done || s.failed) {   // 这一单已经结束：回到结局页。等各模块都起来了再发 'end'，它们（小克、终端）也要听这一下
+      Core.userPaused = false; endDue = true; const fire = () => { if (!endDue) return; endDue = false; const s2 = S(); if (s2.done || s2.failed) Core.emit('end', Core.endInfo()); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fire, { once: true }); else setTimeout(fire, 0);
+    } else pauseWhy = 'load';
+  }
+  // 把一份存档摆回来。成了返回 true；这份存档用不了返回 false（调用的人照常开一单）
+  function applySave(o) {
+    if (!o || typeof o !== 'object') return false;
+    const carry = o.carry && typeof o.carry === 'object' ? o.carry : null, ui = o.ui && typeof o.ui === 'object' ? o.ui : {};
+    saveBusy = true; endDue = false; askOnly = false;
+    try {
+      if (o.started && o.S) {
+        const was = Core.userPaused; Core.userPaused = true;   // 读的过程中、读完以后表都不走，等玩家点“继续”
+        if (!Core.loadGame(o.S)) { Core.userPaused = was; return false; }
+        curCarry = carry; redraw(); showLoaded(ui);
+      } else {
+        Core.userPaused = false; pauseWhy = ''; reset(+o.taskIdx || 0, carry);
+        if (!S().taskIdx && ui.studio) { $('studio').value = String(ui.studio).slice(0, 40); $('ctStudio').textContent = studioText(); }
+      }
+      if (window.SlopMods && window.SlopMods.restore) window.SlopMods.restore(o.mods && typeof o.mods === 'object' ? o.mods : {});
+      drawPause(); return true;
+    } catch (e) { console.error('[存档] 读不回来', e); Core.userPaused = false; return false; }
+    finally { saveBusy = false; }
+  }
+  // 暂停浮层：照着 Core.userPaused 摆。pauseStep：0 平时 / 1、2 “重置进度”的第一、第二次确认
+  function pauseAsk(n) {
+    pauseStep = n; $('pauseMain').hidden = n > 0; $('pauseAsk').hidden = n === 0; clearTimeout(pauseLockT); if (!n) return;
+    const s = S(), y = $('pauseYes');
+    $('pauseWarn').textContent = n === 1 ? '重置会清掉这个浏览器里存的进度，回到第 1 单的合同。音乐、声音设置、礼物口令不动。' : '再确认一次：现在是第 ' + (s.taskIdx + 1) + ' 单，' + (s.started ? '发过的 ' + s.posts.length + ' 条内容、' : '前面几单带过来的') + '雇的人、买的东西、解锁的机器都会清空，找不回来。';
+    y.textContent = n === 1 ? '要重置' : '确定重置，从头再来'; $('pauseAsk').classList.toggle('flip', n === 2);   // 第二次确认时两个按钮换个位置，免得连点两下直接点穿
+    y.disabled = true; pauseLockT = setTimeout(() => { y.disabled = false; }, 700); focusOn('pauseNo');
+  }
+  // 同一个浮层有两种用法：暂停着（Core.userPaused）；或者没在暂停、只是开着“重置进度”的确认（askOnly，从合同页上的“重置进度”点进来，那时候没有东西可暂停）
+  function drawPause() {
+    if (Core.userPaused && !running()) Core.userPaused = false;
+    if (Core.userPaused) askOnly = false;
+    const ov = $('ovPause'), on = Core.userPaused || askOnly, was = !ov.hidden;
+    document.documentElement.classList.toggle('is-paused', Core.userPaused);
+    if (!on) { ov.hidden = true; clearTimeout(pauseLockT); pauseStep = 0; return; }
+    const s = S(), M = Core.mods; ov.dataset.mode = askOnly ? 'ask' : 'pause'; $('pauseTitle').textContent = askOnly ? '重置进度' : '已暂停';
+    $('pauseWhy').textContent = askOnly ? '现在停在第 ' + (s.taskIdx + 1) + ' 单的合同上，还没盖章。' : pauseWhy === 'auto' ? '页面切到了后台，自动暂停。' : pauseWhy === 'load' ? '上次的进度读回来了。' : '游戏时间停住了，音乐照常放。';
+    $('pauseAt').hidden = askOnly; $('pauseAt').textContent = askOnly ? '' : '第 ' + (s.taskIdx + 1) + ' 单 · 第 ' + Math.min(s.period, M.deadline) + '/' + M.deadline + ' 账期 · ' + T().metric + ' ' + s.index.toFixed(1) + ' · Token ' + Math.floor(s.token);
+    $('pauseSave').textContent = SAVE_ON ? '进度已自动保存在这个浏览器里' : '这次打开没有开存档（地址里带了 save=off）';
+    $('pauseCard').classList.toggle('still', J.motion !== 'full'); ov.hidden = false; ov.scrollTop = 0;
+    if (!was && !frontOpen()) { try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch (e) { /* 无所谓 */ } }
+    pauseAsk(askOnly ? 1 : 0); if (!askOnly && !was && !frontOpen()) focusOn('pauseGo');
+  }
+  // 从“重置进度”的确认里退回去：暂停着的回到“已暂停”，合同页上点进来的直接关掉
+  function askBack() { Au.sfx('click'); if (askOnly) { askOnly = false; drawPause(); } else { pauseAsk(0); focusOn('pauseGo'); } }
+  // 合同页上的“重置进度”：这时候没在计时，不用暂停，直接问
+  function askReset() { if (Core.userPaused || running()) return false; askOnly = true; drawPause(); return true; }
+  // why：'user' 玩家按的 / 'auto' 页面切到后台 / 'load' 刚读回存档。这一单没在进行（没盖章、已经结束）时不暂停，返回 false
+  function pauseGame(why) { if (Core.userPaused) return true; if (!running()) return false; Core.userPaused = true; pauseWhy = why || 'user'; drawPause(); hud(); writeSave(); return true; }
+  function resumeGame() { if (!Core.userPaused) return false; Core.userPaused = false; pauseWhy = ''; drawPause(); Au.sfx('click'); hud(); return true; }
+  // 每帧顺手看一眼：顶栏的“暂停游戏”只在这一单进行中能点；合同页上的“重置进度”只在第 2 单以后的合同上出现（第 1 单的合同本来就是起点）
+  function pauseHud() { const s = S(), b = $('btnPause'), off = !running(), r = $('introReset'), hide = !(s.taskIdx > 0 && !s.started); if (b.disabled !== off) b.disabled = off; if (r.hidden !== hide) r.hidden = hide; }
+  // 重置进度：清存档，回到第 1 单的合同；各模块跨单留着的进度（终端等）也清空
+  function wipeProgress() {
+    clearSave(); Core.userPaused = false; askOnly = false; pauseWhy = ''; endDue = false;
+    reset(0, null); $('studio').value = ''; $('ctStudio').textContent = studioText();
+    if (window.SlopMods && window.SlopMods.restore) window.SlopMods.restore(null);
+    drawPause(); writeSave(); J.toast('进度已重置，回到第 1 单。', 'info'); return true;
+  }
+  function pauseKeys(e) {
+    if (frontOpen()) return;
+    const k = e.key || '', dn = e.type === 'keydown', mod = e.ctrlKey || e.metaKey || e.altKey;
+    if (!Core.userPaused && !askOnly) {   // 浮层没开：只认 P
+      if (dn && !e.repeat && !mod && (k === 'p' || k === 'P') && !typingIn(e.target) && running()) { e.preventDefault(); e.stopImmediatePropagation(); pauseGame('user'); }
+      return;
+    }
+    if (mod || /^F\d+$/.test(k)) return;   // 浏览器自己的快捷键照常
+    e.stopImmediatePropagation();          // 暂停着：按键一个也不往下传（游戏、小克、小程序、对决都收不到）
+    const inOv = !!(e.target && e.target.closest && e.target.closest('#ovPause button')), ok = k === 'Enter' || k === ' ' || k === 'Spacebar';
+    if (k === 'Tab') {   // 焦点只在浮层的几个按钮里转
+      e.preventDefault(); if (!dn) return;
+      const bs = Array.from($('ovPause').querySelectorAll('button')).filter(b => !b.disabled && b.offsetParent !== null), i = bs.indexOf(document.activeElement);
+      if (bs.length) { try { bs[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus(); } catch (err) { /* 无所谓 */ } } return;
+    }
+    if (ok && inOv) return;   // 焦点在浮层的按钮上：空格 / 回车就是按这个按钮
+    e.preventDefault(); if (!dn || e.repeat) return;
+    if (k === 'Escape' || k === 'p' || k === 'P') { if (pauseStep) askBack(); else resumeGame(); }
+    else if (ok && !pauseStep) resumeGame();
+  }
+  function bindPause() {
+    $('btnPause').addEventListener('click', () => pauseGame('user'));
+    $('pauseGo').addEventListener('click', () => { Au.init(); resumeGame(); });
+    $('pauseReset').addEventListener('click', () => { Au.sfx('click'); pauseAsk(1); });
+    $('pauseNo').addEventListener('click', askBack);
+    $('introReset').addEventListener('click', askReset);
+    $('pauseYes').addEventListener('click', () => { if (pauseStep === 1) { Au.sfx('click'); pauseAsk(2); } else if (pauseStep === 2) wipeProgress(); });
+    // 浮层盖住了整屏，点击本来就落不到底下。在它上面的移动和滚轮也到此为止，不再冒泡给挂在 document / window 上的监听（按下 / 抬起照常冒泡：声音要靠第一下点击解锁）
+    for (const t of ['pointermove', 'mousemove', 'touchmove', 'wheel']) $('ovPause').addEventListener(t, e => e.stopPropagation(), { passive: true });
+    for (const t of ['keydown', 'keypress', 'keyup']) window.addEventListener(t, pauseKeys, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (AUTOPAUSE && running()) pauseGame('auto'); writeSave(); });
+    window.addEventListener('pagehide', writeSave);
+    setInterval(writeSave, SAVE_MS);
+  }
   // 开一单：idx 是第几单，carry 是上一单带过来的东西（第一单为空）
-  function reset(idx, carry) {
-    curCarry = carry || null; Core.newGame(idx || 0, carry || null); const s = S(), t = T();
+  function reset(idx, carry) { curCarry = carry || null; Core.newGame(idx || 0, carry || null); redraw(); }
+  // 照着现在的 Core.S 把界面从头摆一遍（新开一单、读档都走这里）。摆出来是“合同在面前、还没盖章”的样子；读到已经开工的存档时，由 showLoaded 接着收拾
+  function redraw() {
+    const s = S(), t = T();
     clearTimeout(signT); clearTimeout(finalT); signing = false; prepay = Math.floor(s.token); pullKey = '';   // finalT：上一单赢了之后还没弹出来的尾款小票，不能弹到新的一单上
     // 新开的一单还没盖章：合同一定要摆在面前（脚本直接调 reset 也一样），别的浮层收掉
     $('ovIntro').hidden = false; $('ovEnd').hidden = true; if (!$('ovSet').hidden) { $('ovSet').hidden = true; clearInterval(setTimer); }
@@ -11074,7 +11349,9 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       getDial() { return S().blog.s; }, onDial(v) { if (S().un.blog) Core.A.setBlogS(v); },
     });
     if (!ok) $('game').classList.add('no3d');
-    wire(); bind(); reset(0, null);
+    wire(); bind(); bindPause();
+    // 有存档就读回来；没有、或者读不了，照常从第 1 单的合同开始。读不了的那一份另存一个 .bad，免得马上被新的存档盖掉
+    { const sv = readSave(); if (!(sv && applySave(sv))) { if (sv) { try { const t = window.localStorage.getItem(SAVE_KEY); if (t && t.length < 1500000) window.localStorage.setItem(SAVE_KEY + '.bad', t); } catch (e) { /* 存不了就算了 */ } } reset(0, null); drawPause(); } }
     setInterval(loop, TICK_MS); requestAnimationFrame(frame);
     // 测试用
     // 平时也跟着拍子动：指标过 150 以后每拍推一下镜头、指标牌跳一下；过 180 以后背景每拍换一次色。拍子由音乐模块给。
@@ -11087,7 +11364,12 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     window.SlopNav = { go: nav, home: navHome, sub: subTab, get view() { return view; }, get panel() { return panel; }, get narrow() { return narrowQ.matches; } };
     window.__slop = { nav: nav, get S() { return S(); }, core: Core, stage: Stage, tick(n) { for (let i = 0; i < n && !Core.paused; i++) Core.tick(0.2); hud(); }, go: go, reset: reset,
       // 等于玩家盖章接单：立刻生效并开始计时。这一单已经开始了就返回 false
-      accept(studio) { return sign(studio == null ? null : studio, 0); }, openContract: openContract, closeContract: closeContract };
+      accept(studio) { return sign(studio == null ? null : studio, 0); }, openContract: openContract, closeContract: closeContract,
+      // 存档 / 暂停（见“存档 / 暂停”一节）。save()：立刻写一次，写成了返回 true；load()：从浏览器里重新读一遍并摆回来；saveData()：现在会存下去的那份数据；
+      // pause(v)：按下 / 放开玩家的暂停，不给参数就是切换，返回现在是不是暂停着；wipe()：等于点完两次确认的“重置进度”；saveInfo()：钥匙名、开关、存了多少个字符、现在的暂停状态
+      save() { saveLast = ''; return writeSave(); }, load() { const o = readSave(); return !!o && applySave(o); }, saveData: saveData, wipe: wipeProgress,
+      pause(v) { if (v == null) v = !Core.userPaused; if (v) pauseGame('user'); else resumeGame(); return Core.userPaused; },
+      saveInfo() { let n = -1; try { const t = window.localStorage.getItem(SAVE_KEY); n = t ? t.length : 0; } catch (e) { /* 拿不到存储 */ } return { key: SAVE_KEY, v: SAVE_V, on: SAVE_ON, autopause: AUTOPAUSE, chars: n, paused: Core.userPaused, held: Core.held, why: pauseWhy }; } };
   }
   window.SlopUI = { init };
 })();
@@ -11099,17 +11381,34 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
    模块写法：
      window.SlopMods.register({ id: 'xxx', init(ctx) { ... } });
    ctx = { Core, UI, Juice, Audio, Stage, $ }；游戏启动完成后才会调 init，晚登记的模块立刻调。
-   模块自己建 DOM、自己注入样式（用 SlopMods.css(id, text)），不改 shell.html / style.css / ui.js / core.js。 */
+   模块自己建 DOM、自己注入样式（用 SlopMods.css(id, text)），不改 shell.html / style.css / ui.js / core.js。
+
+   存档（可选）：模块手里有“刷新就没了”的进度时，多写两个函数——
+     save()      返回一份能 JSON.stringify 的数据（只放进度，不放画面上的东西，不放图片的 data URI）。
+     load(data)  把 save() 存的那份读回来。data 是 null 表示“清空，回到刚开局的样子”（玩家点了“重置进度”）。
+   存在 Core.S 里的东西不用管，本体会一起存。读档的顺序：Core 先读回 S 并发一次 'reset'，然后才轮到各模块的 load。
+   界面那边用的是 SlopMods.snapshot()（收集各模块的 save）和 SlopMods.restore(all)（分发给各模块的 load；还没登记的模块等它登记完再给）。 */
 (function () {
   'use strict';
-  const list = []; let ctx = null;
-  function run(m) { try { m.init(ctx); m.ok = true; } catch (e) { m.ok = false; console.error('[mod ' + m.id + ']', e); } }
+  const list = []; let ctx = null, pending = null;
+  const give = (m, data) => { if (typeof m.load !== 'function') return; try { m.load(data); } catch (e) { console.error('[mod ' + m.id + '] load', e); } };
+  function run(m) {
+    try { m.init(ctx); m.ok = true; } catch (e) { m.ok = false; console.error('[mod ' + m.id + ']', e); }
+    if (m.ok && pending && Object.prototype.hasOwnProperty.call(pending, m.id)) give(m, pending[m.id]);
+  }
   window.SlopMods = {
     list,
     register(m) { if (!m || !m.id || typeof m.init !== 'function') return; list.push(m); if (ctx) run(m); },
     ready(c) { if (ctx) return; ctx = c; list.forEach(run); },
     get(id) { return list.find(m => m.id === id) || null; },
     css(id, text) { let el = document.getElementById('modcss-' + id); if (!el) { el = document.createElement('style'); el.id = 'modcss-' + id; document.head.appendChild(el); } el.textContent = text; return el; },
+    // 收集各模块的进度：{ 模块 id: save() 的返回值 }。哪个模块出错就跳过哪个
+    snapshot() { const out = {}; for (const m of list) { if (!m.ok || typeof m.save !== 'function') continue; try { const d = m.save(); if (d != null) out[m.id] = d; } catch (e) { console.error('[mod ' + m.id + '] save', e); } } return out; },
+    // 把存档里各模块的那一份发回去。all 是 null：让每个模块清空（load(null)）。已经起来的模块立刻给；还没登记的（页面刚打开时），等它 init 完再给它自己那一份
+    restore(all) {
+      pending = all && typeof all === 'object' ? all : null;
+      for (const m of list) { if (m.ok) give(m, pending && Object.prototype.hasOwnProperty.call(pending, m.id) ? pending[m.id] : null); }   // 存档里没有它那一份：也按清空算
+    },
   };
 })();
 
@@ -11118,6 +11417,12 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 /* 启动 */
 (function () {
   'use strict';
+  // 结局页 / 结算单开没开，记在 body 的类名上（ov-end / ov-set），样式按类名写：老浏览器没有 :has()
+  try {
+    const OV = [['ovEnd', 'ov-end'], ['ovSet', 'ov-set']];
+    const sync = () => { for (const p of OV) { const e = document.getElementById(p[0]); document.body.classList.toggle(p[1], !!e && !e.hidden); } };
+    sync(); const mo = new MutationObserver(sync); for (const p of OV) { const e = document.getElementById(p[0]); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }
+  } catch (e) { console.error(e); }
   try { window.SlopUI.init(); }
   catch (e) { console.error(e); const d = document.createElement('pre'); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;background:#fff;color:#c00;padding:8px;border:2px solid #c00;max-width:90%;white-space:pre-wrap;font-size:12px'; d.textContent = '启动出错：' + (e && e.stack || e); document.body.appendChild(d); }
   // 附加模块（src/mods/*.js）在游戏本体起来之后再启动
@@ -11464,7 +11769,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   const REPEAT = ['list', 'loop', 'one'];
   const SCOPES = [['all', '全部'], ['gift', '私人订制'], ['mine', '导入的'], ['built', '内置']];   // “私人订制”这一格只有解锁了专属曲目才露出来
   const P = {
-    list: [], cur: 0, playing: true, mode: 'follow', repeat: 'loop', shuffle: false, scope: 'all', order: null, orderKey: '', wait: null,
+    list: [], cur: 0, playing: true, mode: 'follow', repeat: 'loop', shuffle: false, scope: 'all', order: null, orderKey: '', wait: null, beatLast: true, firstPick: false, inited: false,
     vol: 70, pos: 0, nextT: 0, sess: null, eng: null, timer: null,
     pending: null, band: -1, barsIn: 0, stut: 0, stutN: 0, stutBase: 0, skipped: 0, minLead: 9, errs: 0, ticks: 0, switches: 0, lastSpb: 0.125, glitchUntil: 0,
   };
@@ -11481,6 +11786,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   // 改列表（排序、增删）时用：改完把“正在放的”和“等着换的”重新对上号
   function relist(fn) {
     const c = curTrack(), p = P.pending != null ? P.list[P.pending] : null; fn();
+    if (P.beatLast) { const b = P.list.findIndex(t => t.legacy); if (b >= 0 && b < P.list.length - 1) P.list.push(P.list.splice(b, 1)[0]); }   // 工位原声默认排在最后（玩家自己拖过它就不管了）
     const ci = P.list.indexOf(c); P.cur = ci < 0 ? Math.min(P.cur, Math.max(0, P.list.length - 1)) : ci;
     const pi = p ? P.list.indexOf(p) : -1; P.pending = pi < 0 ? null : pi;
     listVer++; uiDirty = true; savePrefs();
@@ -11494,7 +11800,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     if (!prefsOn) return; clearTimeout(saveT);
     saveT = setTimeout(() => {
       const tr = P.lent ? P.lent.tr : curTrack();
-      try { localStorage.setItem(PKEY, JSON.stringify({ order: (P.ghost = orderOut()), mode: P.lent ? P.lent.mode : P.mode, repeat: P.repeat, shuffle: P.shuffle, scope: P.scope, vol: P.vol, cur: P.giftWait || (tr ? tr.id : null), durs: DUR })); } catch (e) { /* 存不了就算了 */ }
+      try { localStorage.setItem(PKEY, JSON.stringify({ order: (P.ghost = orderOut()), mode: P.lent ? P.lent.mode : P.mode, repeat: P.repeat, shuffle: P.shuffle, scope: P.scope, vol: P.vol, cur: P.giftWait || (tr ? tr.id : null), durs: DUR, bl: P.beatLast, dv: 2 })); } catch (e) { /* 存不了就算了 */ }
     }, 250);
   }
   // 要存的顺序：现在列表里的，加上“上次存过、这次还没认回来的专属曲目”（id 以 g- 开头），插回它们原来的相对位置
@@ -11561,10 +11867,16 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   }
   function setMode(m) {
     if (m === 'shuffle') { P.shuffle = true; m = 'loop'; }   // 老的写法：随机曾经是一种模式
-    if (!MODES.some(x => x[0] === m)) return; P.mode = m; if (m !== 'follow') P.repeat = m; P.band = -1; P.pending = null; uiDirty = true; savePrefs();
+    if (!MODES.some(x => x[0] === m)) return; if (P.inited) P.firstPick = false; P.mode = m; if (m !== 'follow') P.repeat = m; P.band = -1; P.pending = null; uiDirty = true; savePrefs();
     if (m === 'follow') followCheck(true);
   }
-  const leaveFollow = () => { if (P.mode === 'follow') { P.mode = P.repeat; P.band = -1; } };
+  const leaveFollow = () => { P.firstPick = false; if (P.mode === 'follow') { P.mode = P.repeat; P.band = -1; } };
+  // 第一次打开（还没自己选过歌）：从列表里第一首不是工位原声的开始放。歌是陆续取回来的，所以每来一批都看一眼
+  function pickFirst() {
+    if (!P.firstPick || P.mode === 'follow' || P.wait) return;
+    const q = queue().filter(i => !P.list[i].legacy); if (!q.length || q[0] === P.cur) return;
+    switchTo(q[0]);
+  }
   function followCheck(force) {
     const idx = gameIndex(), want = clamp(Math.floor((idx - 100) / 10), 0, FOLLOW.length - 1);
     let band = P.band;
@@ -11720,7 +12032,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     if (back) applyOrder(P.ghost);
     P.order = null;
     const want = P.giftWait; if (want && fresh.some(t => t.id === want)) { P.giftWait = null; if (P.mode !== 'follow') { const i = P.list.findIndex(t => t.id === want); if (i >= 0 && i !== P.cur) switchTo(i); } }
-    listVer++; uiDirty = true; emit('list'); return fresh.length;
+    pickFirst(); listVer++; uiDirty = true; emit('list'); return fresh.length;
   }
   // 公共歌单（mods/gift.js 开局交进来）：所有人不用口令就能听的那批，{ id, title, by, dur, load() → Promise<地址> }。待遇和音乐文件夹里的歌一样，音频第一次放才取回来。
   // 已经在列表里的（本机预览的音乐文件夹、或者这个人自己的私人订制歌单里有同一首）就不重复加
@@ -11737,7 +12049,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     if (P.ghost && fresh.some(t => P.ghost.includes(t.id))) applyOrder(P.ghost);
     P.order = null;
     const want = P.giftWait; if (want && fresh.some(t => t.id === want)) { P.giftWait = null; if (P.mode !== 'follow') { const i = P.list.findIndex(t => t.id === want); if (i >= 0 && i !== P.cur) switchTo(i); } }
-    listVer++; uiDirty = true; emit('list'); return fresh.length;
+    pickFirst(); listVer++; uiDirty = true; emit('list'); return fresh.length;
   }
   function dropGift(owner) {
     const cur = curTrack(), hit = P.list.filter(t => t.gift && (!owner || t.owner === owner)); if (!hit.length) return 0;
@@ -11785,7 +12097,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     P.ghost = prefs.order || null;
     const want = P.wait; P.wait = null; if (want && /^[gp]-/.test(want) && !P.list.some(t => t.id === want)) P.giftWait = want;   // 上次放的是专属曲目：等它解密回来
     if (want && P.mode !== 'follow') { const i = P.list.findIndex(t => t.id === want && !t.bad); if (i >= 0 && i !== P.cur) switchTo(i); }
-    listVer++; uiDirty = true; probeDur(); emit('list');
+    pickFirst(); listVer++; uiDirty = true; probeDur(); emit('list');
   }
   // 时长：一次只量一首（只读文件头），量过的记下来
   let probing = false;
@@ -11857,7 +12169,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     codeBox(fn) { U.codeFn = fn || null; if (U.code) U.code.hidden = !fn; },
     open(v) { if (U.open) U.open(v !== false); },
     // 把列表里第 from 首挪到第 to 首的位置（都是整张列表里的下标），顺序自动保存
-    move(from, to) { if (from === to || from < 0 || to < 0 || from >= P.list.length || to >= P.list.length) return false; relist(() => { const t = P.list.splice(from, 1)[0]; P.list.splice(to, 0, t); }); return true; },
+    move(from, to) { if (from === to || from < 0 || to < 0 || from >= P.list.length || to >= P.list.length) return false; P.beatLast = false; relist(() => { const t = P.list.splice(from, 1)[0]; P.list.splice(to, 0, t); }); P.beatLast = !!(P.list.length && P.list[P.list.length - 1].legacy); savePrefs(); return true; },
     // （老接口，现在短剧不再借了）给“短剧成片”模块（mods/reel.js）用：临时借走播放器放某一首（id 不给 = 借来静音），还回来时恢复原来的曲目、模式、进度和播放状态。借着的时候只响借的这一首。
     list: () => P.list,
     borrowed: () => !!P.lent,
@@ -11889,7 +12201,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 #musicBtn.mu-live .mu-eq i{animation:mu-eq .5s ease-in-out infinite alternate}
 #musicBtn.mu-live .mu-eq i:nth-child(2){animation-delay:-.2s}#musicBtn.mu-live .mu-eq i:nth-child(3){animation-delay:-.35s}
 @keyframes mu-eq{to{height:8px}}
-@media (min-width:981px){.tools:has(#musicBtn){display:grid;grid-template-columns:auto auto;align-content:center}}
+@media (min-width:981px){.tools.mu-has{display:grid;grid-template-columns:auto auto;align-content:center}}
 .mu-box{position:fixed;z-index:45;right:max(16px,env(safe-area-inset-right,0px));top:82px;width:344px;max-height:calc(100% - 96px);overflow:hidden;display:flex;flex-direction:column;
   --mu-a:#3be477;--mu-bg:#17121d;--mu-2:#241c2e;--mu-3:#33283f;--mu-t:#b9aec8;
   background:var(--mu-bg);border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:0 12px 12px;color:#fff;font-family:var(--f-b);font-size:13px;line-height:1.35;animation:mu-in .2s cubic-bezier(.2,1.4,.4,1)}
@@ -11913,7 +12225,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 .mu-by{font-size:12px;color:var(--mu-t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .mu-viz{display:block;width:100%;height:30px;margin-top:6px}
 .mu-lyric{height:18px;overflow:hidden;margin-top:6px;font-family:var(--f-k);font-size:13.5px;color:var(--yellow);text-align:center;white-space:nowrap;flex:none}
-.mu-lyric:has(span:empty){display:none}
+.mu-lyric.mu-nol{display:none}
 .mu-lyric span{display:inline-block;animation:mu-up .35s cubic-bezier(.2,1.3,.4,1)}
 @keyframes mu-up{from{transform:translateY(110%);opacity:0}}
 .mu-prog{display:flex;align-items:center;gap:8px;margin-top:9px;flex:none;font-family:var(--f-n);font-size:10.5px;color:var(--mu-t)}
@@ -12022,7 +12334,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 .mu-mplay:hover{transform:scale(1.06)}.mu-mplay:active{transform:scale(.92)}
 .mu-mini.mu-nowx .mu-mtt b{background:linear-gradient(90deg,#ffe08a,#ff9ccb 55%,#9cd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mu-mini.mu-float{position:fixed;z-index:44;left:12px;bottom:12px}
-@media (min-width:981px) and (max-width:1180px){.bot:has(>.mu-mini)>.ticker{display:none}.bot>.mu-mini{flex:1 1 0}.bot .mu-mtt small{display:none}}
+@media (min-width:981px) and (max-width:1180px){.bot.mu-has>.ticker{display:none}.bot>.mu-mini{flex:1 1 0}.bot .mu-mtt small{display:none}}
 @media (min-width:981px) and (max-width:1060px){.bot .mu-mnext{display:none}}   /* 底栏不够宽：快讯让位，播放条占满剩下的 */
 @media (max-width:980px){.top>.mu-mini{order:2;flex:1 1 100%;box-shadow:2px 2px 0 var(--ink);border-width:2px}}
 @media (prefers-reduced-motion:reduce){.mu-box.mu-glitch,#musicBtn.mu-live .mu-eq i{animation:none}}
@@ -12068,13 +12380,13 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     const tools = document.querySelector('.tools'); if (!tools) throw new Error('找不到顶栏 .tools');
     const btn = document.createElement('button'); btn.id = 'musicBtn'; btn.type = 'button'; btn.title = '音乐播放器：播放列表、随机、循环、导入音乐'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'muBox');
     btn.innerHTML = '音乐<span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>';
-    tools.appendChild(btn); U.btn = btn;
+    tools.appendChild(btn); tools.classList.add('mu-has'); U.btn = btn;
 
     const box = document.createElement('div'); box.className = 'mu-box'; box.id = 'muBox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '音乐播放器');
     box.innerHTML =
       '<div class="mu-head"><span class="mu-brand">正在播放</span><i class="mu-led" title="有声音在出"></i><button type="button" class="mu-x">关闭</button></div>' +
       '<div class="mu-now"><button type="button" class="mu-cover" title="点一下给这首歌换一张封面图" aria-label="换封面"></button><div class="mu-meta"><div class="mu-title"></div><div class="mu-by"></div><canvas class="mu-viz" aria-hidden="true"></canvas></div></div>' +
-      '<div class="mu-lyric" aria-hidden="true"><span></span></div>' +
+      '<div class="mu-lyric mu-nol" aria-hidden="true"><span></span></div>' +
       '<div class="mu-prog"><span class="mu-t1"></span><div class="mu-bar" title="点一下或者拖动，跳到这里"><i></i></div><span class="mu-t2"></span></div>' +
       '<div class="mu-ctl"><button type="button" class="mu-i mu-shuf" aria-pressed="false">' + ICON.shuffle + '</button><button type="button" class="mu-i mu-skip mu-prev" title="上一首" aria-label="上一首">' + ICON.prev + '</button><button type="button" class="mu-play" title="播放 / 暂停" aria-label="播放或暂停"></button><button type="button" class="mu-i mu-skip mu-next" title="下一首" aria-label="下一首">' + ICON.next + '</button><button type="button" class="mu-i mu-rep" aria-pressed="false">' + ICON.repeat + '</button></div>' +
       '<div class="mu-row"><label class="mu-vol"><span>音量</span><input type="range" min="0" max="100" step="1" value="70" aria-label="音乐音量"><b>70</b></label><button type="button" class="mu-follow" aria-pressed="false" title="跟着行情：放内置的《工位原声》，速度跟着指标走。手动选歌就会关掉">跟着行情</button></div>' +
@@ -12100,6 +12412,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       if (!narrow && bot) { if (mini.parentNode !== bot) bot.insertBefore(mini, bot.querySelector('.drawers')); }
       else if (top) { if (mini.parentNode !== top) top.appendChild(mini); }
       else if (!mini.parentNode) document.body.appendChild(mini);
+      if (bot) bot.classList.toggle('mu-has', mini.parentNode === bot);
       mini.classList.toggle('mu-float', mini.parentNode === document.body);
     };
     dock(); if (narrowMQ) { if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', dock); else if (narrowMQ.addListener) narrowMQ.addListener(dock); }
@@ -12272,7 +12585,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     if (U.seek != null) frac = U.seek;
     const a = fmtT(U.seek != null ? U.seek * pr.d : pr.t), b = pr.d ? fmtT(pr.d) : '--:--';
     U.fill.style.width = (clamp(frac, 0, 1) * 100).toFixed(1) + '%'; if (U.m) U.m.fill.style.width = U.fill.style.width; if (U.t1.textContent !== a) U.t1.textContent = a; if (U.t2.textContent !== b) U.t2.textContent = b;
-    if (line !== lastLyric) { lastLyric = line; U.lyric.textContent = line; U.lyric.style.animation = 'none'; void U.lyric.offsetWidth; U.lyric.style.animation = ''; }
+    if (line !== lastLyric) { lastLyric = line; U.lyric.textContent = line; U.lyric.parentNode.classList.toggle('mu-nol', !line); U.lyric.style.animation = 'none'; void U.lyric.offsetWidth; U.lyric.style.animation = ''; }
   }
   let freq = null, vizW = 0, vizH = 0, vizCtx = null; const peaks = new Float32Array(20);
   function drawViz() {
@@ -12350,9 +12663,13 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       P.timer = setInterval(tick, 50);     // 全模块唯一的调度定时器
       document.addEventListener('visibilitychange', tick);   // 一切到后台就立刻多排一段，不等下一跳
       // 上次的播放方式和那首歌：不跟行情的话，先等存着的音乐取回来再接着放（P.wait），免得中间先响一段别的
-      const mode = MODES.some(x => x[0] === prefs.mode) ? prefs.mode : 'follow';
-      if (mode !== 'follow' && prefs.cur) { P.wait = prefs.cur; const i = P.list.findIndex(t => t.id === prefs.cur); if (i >= 0) P.cur = i; }
-      setMode(mode); drawUI(); kickFrame();
+      // 默认：列表循环，从第一首自定义的歌开始，工位原声排最后。老的默认是“跟着行情”（只放工位原声）：存档里还是老默认的，按新的来一次
+      const fresh = prefs.dv !== 2 && (!prefs.mode || prefs.mode === 'follow');
+      P.beatLast = prefs.dv !== 2 ? true : prefs.bl !== false;
+      const mode = fresh ? 'loop' : MODES.some(x => x[0] === prefs.mode) ? prefs.mode : 'loop';
+      if (fresh) { P.firstPick = true; P.wait = '*'; setTimeout(() => { P.firstPick = false; }, 30000); }
+      else if (mode !== 'follow' && prefs.cur) { P.wait = prefs.cur; const i = P.list.findIndex(t => t.id === prefs.cur); if (i >= 0) P.cur = i; }
+      setMode(mode); P.inited = true; drawUI(); kickFrame();
       mod.api = api;
       mod.ready = loadLibrary(prefs).then(() => { prefsOn = true; });
     },
@@ -12431,21 +12748,23 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   }
   let st = fresh(), store = null, persist = true, dirty = false, lastSave = 0;
   try { const ls = window.localStorage; const k = '__clips_probe'; ls.setItem(k, '1'); ls.removeItem(k); store = ls; } catch (e) { store = null; }
-  // 游戏本体不存档（刷新就回到第 1 单），终端单独存档会把买过的加成带进新的一局，所以默认只放内存。
-  // 调试存档功能时在地址后面加 ?clipsSave=名字 才启用。
+  // 终端的进度跟着游戏本体的存档走（init 里的 mod.save / mod.load，见 mods.js），不再自己单独往 localStorage 里存：单独存会把买过的加成带进重置之后的新一局。
+  // 只有调试这套单独存档时，在地址后面加 ?clipsSave=名字 才启用。
   if (KEY === 'slop.clips.v1') store = null;
-  function load() {
-    if (!store) return;
-    try {
-      const o = JSON.parse(store.getItem(KEY) || 'null'); if (!o || typeof o !== 'object') return;
+  // 把一份存下来的状态核对一遍再用：数不对的回到默认值。不是这个格式返回 null
+  function adopt(o) {
+      if (!o || typeof o !== 'object') return null;
       const f = fresh(), num = (v, d) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : d);
       for (const k of ['n', 'clicks', 'trustN', 'trustBonus', 'trustFree', 'ops', 'maxTask', 'endT', 'endN0']) f[k] = num(o[k], f[k]);
       f.proc = Math.max(1, Math.floor(num(o.proc, 1))); f.mem = Math.max(1, Math.floor(num(o.mem, 1)));
       f.ending = o.ending === 1 || o.ending === 2 ? o.ending : 0; f.wonLast = !!o.wonLast;
       if (Array.isArray(o.done)) f.done = o.done.filter(id => typeof id === 'string');
       for (const k of ['shown', 'seen', 'flags']) if (o[k] && typeof o[k] === 'object') f[k] = Object.assign({}, o[k]);
-      st = f;
-    } catch (e) { /* 存档坏了就当没有 */ }
+      return f;
+  }
+  function load() {
+    if (!store) return;
+    try { const f = adopt(JSON.parse(store.getItem(KEY) || 'null')); if (f) st = f; } catch (e) { /* 存档坏了就当没有 */ }
   }
   function save(force) {
     if (!store || !persist || (!dirty && !force)) return;
@@ -12776,6 +13095,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       let last = performance.now(), lastScan = 0;
       function step() {
         const now = performance.now(); let dt = (now - last) / 1000; last = now; if (!(dt > 0)) return; dt = Math.min(dt, 5);
+        if (Core.userPaused) return;   // 玩家按了“暂停游戏”：运筹不回复、结局不往下走（结算、浮层那种暂停照旧不管）
         if (st.ending === 1) stepEnd(dt);
         else if (!st.ending) {
           const o = Math.min(opsCap(), st.ops + opsRate() * dt); st.ops = o;   // 运筹自己回复不算改动，不为它单独存档（否则开着不动的标签页会一直覆盖别的标签页的存档）
@@ -12789,6 +13109,13 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       window.addEventListener('resize', () => { if (open) place(); });
       window.addEventListener('pagehide', () => { if (dirty) save(true); });
       scan(); grantTrust(); drawDot();
+
+      /* ---------- 整局存档（见 mods.js）：终端的全部进度跟着游戏的存档走；load(null) 是玩家点了“重置进度”，回到一条也没发过的样子 ---------- */
+      mod.save = () => JSON.parse(JSON.stringify(st));
+      mod.load = o => {
+        const f = adopt(o); if (f) f.done = f.done.filter(id => !!byId[id]); st = f || fresh(); charge = CHARGE_MAX; newTrust = false; syncX(); sig = ''; endShown = -1; touch(); scan(); grantTrust(); if (open) draw(); drawDot(); placeHint(false);
+        if (!f) save(true);
+      };
 
       /* ---------- 调试口子：SlopMods.get('clips').debug ---------- */
       Object.defineProperty(mod.debug, 'state', { get: () => st, configurable: true });
@@ -12877,6 +13204,8 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   const MAXROWS = 8, SHOWN = 4;   // 每条线流水留几条；监控画面里最多画几个人
 
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // 两个 #rrggbb 按比例混（k 是第一个颜色占多少）。老浏览器没有 color-mix()，所以先算好再交给样式
+  const mixHex = (c1, k, c2) => { const p = c => { const m = /^#([0-9a-f]{6})$/i.exec(String(c || '').trim()); return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null; }, a = p(c1), b = p(c2); if (!a || !b) return c2; return '#' + a.map((v, i) => Math.round(v * k + b[i] * (1 - k)).toString(16).padStart(2, '0')).join(''); };
   // 字色：平台给的 ink 压在它的主色上对比度不够（白字压浅绿、浅蓝）时，改用深色或白色里更清楚的那个
   const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return null; const n = parseInt(m[1], 16), f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
   const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -12970,7 +13299,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     '.ln-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(26,20,32,.06) 0 1px,transparent 1px 3px)}',
     '.ln-svg{position:absolute;inset:0;width:100%;height:100%;display:block;fill:none;stroke:#1a1420;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;font-family:var(--f-b);font-weight:700}',
     '.ln-svg text{stroke:none;fill:#1a1420;text-anchor:middle}',
-    '.ln-wall{fill:color-mix(in srgb,var(--pc) 24%,#fff6e6)} .ln-floor{fill:color-mix(in srgb,var(--pc) 14%,#e5cfa2)} .ln-dot{fill:var(--pc)}',
+    '.ln-wall{fill:var(--pcw,#fff6e6)} .ln-floor{fill:var(--pcf,#e5cfa2)} .ln-dot{fill:var(--pc)}',
     '.ln-hud{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:6px;justify-content:space-between;align-items:center;background:rgba(26,20,32,.74);color:#fff;font-family:var(--f-n);font-size:10px;padding:1px 6px;white-space:nowrap}',
     '.ln-hud .ln-rec{flex:none} .ln-hudt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis} .ln-hud b{color:var(--yellow);flex:none}',
     '.ln-camn{display:none;position:absolute;left:0;top:0;z-index:2;align-items:center;gap:4px;max-width:100%;font-family:var(--f-d);font-size:12px;line-height:1.35;background:rgba(26,20,32,.84);color:#fff;padding:0 5px 0 0;border-radius:0 0 7px 0;white-space:nowrap}',
@@ -13038,7 +13367,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     '.ln-chip{display:none;position:absolute;left:8px;bottom:8px;z-index:3;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:9px;background:rgba(26,20,32,.82);color:#fff;font-family:var(--f-n);font-size:10.5px;font-weight:700;padding:2px 7px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}',
     '.ln-chip>b{font-family:var(--f-d);font-weight:400;font-size:12px;color:var(--yellow)}',
     '@media (max-width:980px){.ln-chip:not([hidden]){display:inline-flex}}',
-    'body:has(#ovEnd:not([hidden])) .ln-chip{display:none}',
+    'body.ov-end .ln-chip{display:none}',
     // 监控画面里的小人和零件
     '.ln-svg .ln-head,.ln-svg .ln-halo,.ln-svg .ln-opt,.ln-svg .ln-like,.ln-svg .ln-node,.ln-svg .ln-popi,.ln-svg .ln-filef{transform-box:fill-box;transform-origin:center}',
     '.ln-svg .ln-chair,.ln-svg .ln-wm,.ln-svg .ln-slotg{transform-box:fill-box;transform-origin:50% 100%}',
@@ -13673,7 +14002,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
         const id = L.id, m = mem[id], c = m.c, M = META[id], P = plat(id), st = stOf(L), mode = st === 'void' ? 'void' : focus === id ? 'focus' : 'mini';
         setA(c.card, 'data-mode', mode); setA(c.card, 'data-tier', L.tier); setA(c.card, 'data-st', st);
         const pk = P.id + '|' + P.color + '|' + P.ink + '|' + P.name + '|' + P.iconUrl.length;   // 换平台就换皮
-        if (c.card.__pk !== pk) { c.card.__pk = pk; c.card.style.setProperty('--pc', P.color); c.card.style.setProperty('--pi', P.ink); setIco(c.badge, P); setIco(c.camb, P); txt(c.pname, P.name);
+        if (c.card.__pk !== pk) { c.card.__pk = pk; c.card.style.setProperty('--pc', P.color); c.card.style.setProperty('--pcw', mixHex(P.color, 0.24, '#fff6e6')); c.card.style.setProperty('--pcf', mixHex(P.color, 0.14, '#e5cfa2')); c.card.style.setProperty('--pi', P.ink); setIco(c.badge, P); setIco(c.camb, P); txt(c.pname, P.name);
           c.badge.title = c.pname.title = '发到「' + P.name + '」' + (P.slogan ? '：' + P.slogan : '') + (P.feed ? '\n怎么分发：' + P.feed : '') + (P.crowd ? '\n谁在看：' + P.crowd : ''); }
         drawMeter(c.mS, P.strict, '监管力度'); drawMeter(c.mP, P.pay, '流量收益');
         const P2 = L.also; if (P2) { if (c.badge2.__id !== P2.id) { c.badge2.__id = P2.id; setIco(c.badge2, P2); c.badge2.title = '一键多发：同一条内容同时发到「' + P2.name + '」'; } c.badge2.hidden = false; } else c.badge2.hidden = true;
@@ -15011,6 +15340,23 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       marks: { on: MK.on, hover: V.hover, pin: V.pin, list: V.ep ? defects(V.ep).map(d => d.n + ' ' + d.lab + '：' + d.txt) : [], dots: V.el && V.open ? Array.from(V.el.querySelectorAll('.rl-mk')).map(m => ({ n: +m.dataset.df, left: m.style.left, top: m.style.top, hot: m.classList.contains('rl-hot'), dim: m.classList.contains('rl-dim') })) : [] } }),
     posterSVG, script: SCRIPT, lines: () => Object.keys(SCRIPT).reduce((n, k) => n + SCRIPT[k].d.length, 0),
   };
+  /* 存档（见 mods.js）：存片库里这一单拍的成片（每条的牌、质量、配乐、评论；post 只记编号，读回来接到 Core.S.posts 里的同一个对象上）。
+     调试造的假成片不存；正开着的成片查看器、配乐面板、小预览都不存（读回来是关着的）。小预览的位置、“标出缺陷”开关本来就单独记着，不归这里管。 */
+  MOD.save = function () {
+    const posts = (Core.S && Core.S.posts) || [], lib = [];
+    for (const e of LIB) { if (e.debug || !e.post || posts.indexOf(e.post) < 0) continue; lib.push(Object.assign({}, e, { post: e.post.id })); }
+    return { lib: lib };
+  };
+  MOD.load = function (data) {
+    if (!data || !Array.isArray(data.lib)) return;   // 清空：'reset' 事件那边已经清过了
+    const posts = (Core.S && Core.S.posts) || [], tid = Core.task && Core.task.id;
+    LIB.length = 0;
+    for (const o of data.lib) {
+      if (!o || typeof o !== 'object' || o.taskId !== tid || !o.hand || !o.face) continue; const p = posts.find(x => x.id === o.post && x.type === 'drama'); if (!p) continue;
+      const e = Object.assign({}, o, { post: p }); if (!Array.isArray(e.cms)) e.cms = []; e.id = ++epSeq; LIB.push(e);
+    }
+    libVer++; drawEntry();
+  };
   window.SlopMods.register(MOD);
 })();
 
@@ -15173,8 +15519,12 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       sw.addEventListener('click', swipe);
       // 滚轮：卡片比屏幕矮（不用滚）时，滚一下就算划；卡片比屏幕高时，滚到底再接着滚才算
       const atEnd = () => feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 2;
-      let wheelAcc = 0, wheelT = 0;
-      root.addEventListener('wheel', e => { if (away) return; if (e.deltaY <= 0 || !atEnd()) { wheelAcc = 0; return; } const t = Date.now(); if (t - wheelT > 400) wheelAcc = 0; wheelT = t; wheelAcc += e.deltaY; if (wheelAcc > 60) { wheelAcc = 0; swipe(); } }, { passive: true });
+      /* 触控板：往下读到底的那一下还带着惯性，以前惯性接着算数，刚读到底就被当成“划走”了。
+         现在一次滑动（中间停顿不到 180 毫秒的都算同一次）开始时就已经在底，才开始累计；触控板要累计到 140，鼠标滚轮还是 60 */
+      let wheelAcc = 0, wheelT = 0, wheelOk = false;
+      root.addEventListener('wheel', e => { if (away) return; const t = Date.now(), fresh = t - wheelT > 180; wheelT = t; if (fresh) { wheelAcc = 0; wheelOk = atEnd(); }
+        if (e.deltaY <= 0 || !atEnd()) { wheelAcc = 0; if (e.deltaY < 0) wheelOk = false; return; } if (!wheelOk) return;
+        const pad = e.deltaMode === 0 && Math.abs(e.deltaY) < 50; wheelAcc += e.deltaY; if (wheelAcc > (pad ? 140 : 60)) { wheelAcc = 0; wheelOk = false; swipe(); } }, { passive: true });
       let ty = null, tEnd = false;
       root.addEventListener('touchstart', e => { ty = e.touches[0].clientY; tEnd = atEnd(); }, { passive: true });
       root.addEventListener('touchmove', e => { if (ty == null || away) return; if (tEnd && ty - e.touches[0].clientY > 70) { ty = null; swipe(); } }, { passive: true });
@@ -15942,6 +16292,9 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       persistent: store.persistent(), wins: store.get('wins') || 0, losses: store.get('losses') || 0, xkArt: !!(gSlot.ok || foeSlot.ok),
       battle: B ? { me: B.me, foe: B.foe, turn: B.turn, over: B.over, skip: B.skip, weak: B.weak, guard: B.guard, left: queue.length } : null, text: txtT.textContent,
     });
+    // 整局存档（见 mods.js）：对决本身不存，刷新了就当没打过。胜负和“可以随时关音乐”记在 slop.battle.v1 里，是玩家自己的记录，不算这一局的进度，“重置进度”不清它。
+    // load 只管一件事：玩家重置进度 / 读档的时候，正拦着、正打着的收掉
+    MOD.load = function () { if (phase === 'block') cancelBlock(); else closeBattle(); };
     MOD.debug = {
       block() { if (phase === 'idle') { pending = { type: 'pause' }; openBlock(); } return state(); },
       start() { if (phase !== 'battle') { if (!pending) pending = { type: 'pause' }; openBattle(); } return state(); },
@@ -16003,7 +16356,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   const doc = document, CAP = 30, CM_CAP = 10;
   let Core = null, J = null, $ = null;
   let pane = null, barEl = null, stage = null, app = null, vp = null;
-  let view = 'dalv', pinned = false, station = 'slot', dirty = true, rafOn = false, fakeSeq = 0;
+  let toTop = false, view = 'dalv', pinned = false, station = 'slot', dirty = true, rafOn = false, fakeSeq = 0;
   const pending = [];
   let store = {};
 
@@ -16351,12 +16704,15 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   function flush() {
     rafOn = false; if (!pending.length) return; if (!visible()) { dirty = true; pending.length = 0; return; }
     const list = pending.splice(0), sk = SKIN[view]; stage.classList.toggle('fd-still', still());
-    if (list.length > 4 || !sk.insert || !app) { relist(); return; }   // 一下子来了一批（产线开足马力、测试脚本）：整列重画，不一条条插
+    if (list.length > 4 || !sk.insert || !app) { relist(); goTop(); return; }   // 一下子来了一批（产线开足马力、测试脚本）：整列重画，不一条条插
     const keep = entriesOf(view).map(e => e.key);
     for (const e of list) { if (e.plat !== view || keep.indexOf(e.key) < 0) continue; if (!sk.insert(e)) { relist(); break; } }
     for (const n of app.querySelectorAll('[data-a="open"][data-k],.fd-dn-it[data-k]')) if (keep.indexOf(n.dataset.k) < 0) n.remove();
     tickNums();
+    goTop();
   }
+  // 刚手动发的那条在最上面：滑下去看旧的了也拉回来
+  function goTop() { if (!toTop) return; toTop = false; if (app && app.scrollTop > 0) { try { app.scrollTo({ top: 0, behavior: still() || doc.hidden ? 'auto' : 'smooth' }); } catch (x) { app.scrollTop = 0; } } }
   function queue(e) { pending.push(e); if (!rafOn) { rafOn = true; requestAnimationFrame(flush); } }
   // 两秒一次：把屏幕上的数字（阅读、赞、评论数）刷成最新的
   function tickNums() {
@@ -16377,8 +16733,11 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   function onPost(d) {
     const p = d && d.post; if (!p || !store[p.plat]) return;
     const st = store[p.plat], e = mkEntry(p, d); st.mine.unshift(e); if (st.mine.length > CAP) st.mine.length = CAP;
+    if (e.manual && p.plat !== view) { setView(p.plat, false); return; }   // 手动发的：动态页跟到它发去的平台（哪怕刚才手动点开了别的平台）
     if (p.plat !== view) return; if (!visible()) { dirty = true; return; }
+    if (e.manual && st.open) closeDetail();
     if (view === 'languo') { st.sel = null; pending.length = 0; relist(); return; }
+    if (e.manual) toTop = true;
     queue(e);
   }
   function onComment(c) {
@@ -16598,6 +16957,11 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       try { const s = game.dataset.station || 'slot'; if (s !== station) { station = s; const fp = followPlat(); if (fp) setView(fp, false); else { pinned = false; drawBar(); } } if (dirty && visible()) render(); } catch (e) { console.error('[feed]', e); }
     }).observe(game, { attributes: true, attributeFilter: ['data-station', 'class'] });
     const tab = $('fFd'); if (tab) tab.addEventListener('click', () => setTimeout(() => { if (dirty && visible()) render(); }, 0));
+    /* 动态页重新露出来的那一下就补画。以前只在“点动态这个页签”和“#game 的属性变了”时补：
+       右边切去通知 / 招聘 / 运营，这时换了工位，再切回平台，动态页还停在换工位之前的那个平台上，要等下一次有人发东西才变 */
+    const catchUp = () => { try { if (dirty && visible()) render(); } catch (e) { console.error('[feed]', e); } };
+    if (window.IntersectionObserver) new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) catchUp(); }).observe(pane);
+    Core.on('*', type => { if (type === 'sample') catchUp(); });   // 没有 IntersectionObserver 的浏览器：最迟下一次采样（不到一秒）补上
     render();
     try { const q = new URLSearchParams(location.search), f = q.get('feed'); if (f) setTimeout(() => { try { urlHook(f, q); } catch (e) { console.error('[feed]', e); } }, 600); } catch (e) { /* 没有地址参数 */ }
   }
@@ -16652,6 +17016,26 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     back: () => { closeDetail(); if (sheetEl) { sheetEl.remove(); sheetEl = null; } return true; },
     entries: id => entriesOf(id || view).map(e => ({ key: e.key, mine: e.mine, type: e.type, title: e.title, user: e.user, cms: e.cms.length, cmN: e.cmN, cover: e.type === 'tw' ? (coverPick(e).img ? 'img' : coverPick(e).style) : undefined, flags: flagsOf(e).join('') })),
     render: () => { dirty = true; render(); return !dirty; },
+  };
+  /* 存档（见 mods.js）：只存“我发的”那些条目和它们底下的评论，按平台分。每条里的 post 只记编号，读回来再接到 Core.S.posts 里的同一个对象上（播放量是从那里实时读的）；
+     别人发的（seeds）按任务和平台算得出来，不存；打开着的详情、选中的那一集、画面上的东西都不存。测试造的假条目（不在 S.posts 里）不存。 */
+  MOD.save = function () {
+    const posts = (Core.S && Core.S.posts) || [], out = {};
+    for (const id of Object.keys(store)) {
+      const st = store[id], mine = []; for (const e of st.mine) { if (!e.post || posts.indexOf(e.post) < 0) continue; mine.push(Object.assign({}, e, { post: e.post.id })); }
+      if (mine.length || st.ads) out[id] = { mine: mine, ads: st.ads || 0 };
+    }
+    return out;
+  };
+  MOD.load = function (data) {
+    if (!data || typeof data !== 'object') return;   // 清空：'reset' 事件那边已经清过了
+    const posts = (Core.S && Core.S.posts) || [];
+    for (const id of Object.keys(store)) {
+      const d = data[id], st = store[id]; if (!d || !Array.isArray(d.mine)) continue;
+      st.mine = d.mine.map(o => { if (!o || typeof o !== 'object') return null; const p = posts.find(x => x.id === o.post && x.title === o.title); if (!p) return null; const e = Object.assign({}, o, { post: p, mine: true }); if (!Array.isArray(e.cms)) e.cms = []; e.cmN = +e.cmN || 0; return e; }).filter(Boolean).slice(0, CAP);
+      st.ads = +d.ads || 0; st.open = null; st.sel = null; st.last = null;
+    }
+    pending.length = 0; pinned = false; view = followPlat() || view; dirty = true; render();
   };
   window.SlopMods.register(MOD);
 })();
@@ -17301,7 +17685,8 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     let gen = 0, tms = [], ivs = [];
     function clearTimers() { gen++; tms.forEach(clearTimeout); ivs.forEach(clearInterval); tms = []; ivs = []; }
     function after(ms, fn) { const g = gen, id = setTimeout(() => { if (g === gen) guard(fn); }, ms); tms.push(id); return id; }
-    function every(ms, fn) { const g = gen, id = setInterval(() => { if (g === gen) guard(fn); else clearInterval(id); }, ms); ivs.push(id); return id; }
+    // 玩家按了“暂停游戏”（Core.userPaused）：弹出层里按节拍走的东西（试玩广告的倒计时、实际的游戏的表）先不走，放开了接着走
+    function every(ms, fn) { const g = gen, id = setInterval(() => { if (g !== gen) { clearInterval(id); return; } if (Core.userPaused) return; guard(fn); }, ms); ivs.push(id); return id; }
 
     /* ---------- 停表：只有自己按下去的才负责放开 ---------- */
     let held = false, holdT = 0;
@@ -18215,16 +18600,43 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     /* ---------- 小工具 ---------- */
     const PANELS = '.ov, .drawer, #shop, #ops, .clips-panel, .mu-box';   // 会盖在游戏上面、里面有按钮的东西：浮层、抽屉、别的模块的面板
     function vis(e) { if (!e || !e.getClientRects || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; }
-    // 目标的写法：选择器 / 选择器列表（按顺序找第一个看得见的）/ 元素 / 返回前面任意一种（或一组元素）的函数。找不到返回空数组。
-    function resolve(t) {
+    // 看得见分三档（lv）：0 = 有大小就算；1 = 另外不能是 visibility:hidden 的（手机上没翻到的那一页就是这么藏的）；
+    // 2 = 还得不透明、没被别的东西盖住（浮层、别的页面、滚出去的那一截）。高亮框用 2：还没出现的、被挡住的先不指，等它露出来 place 会再找一遍（每 250ms 一次）
+    const mine = h => !!h && (pet.contains(h) || bub.contains(h) || menu.contains(h) || spot.contains(h));
+    const SEE_PTS = [[0.5, 0.5], [0.2, 0.25], [0.8, 0.25], [0.2, 0.75], [0.8, 0.75]];
+    function seen(e, lv) {
+      if (!vis(e)) return false; if (!lv) return true;
+      let cs; try { cs = getComputedStyle(e); } catch (x) { return true; }
+      if (cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
+      if (lv < 2) return true;
+      for (let a = e, k = 0; a && a.nodeType === 1 && k < 24; a = a.parentElement, k++) { if (parseFloat((a === e ? cs : getComputedStyle(a)).opacity) < 0.15) return false; }
+      const r = e.getBoundingClientRect(), l = Math.max(r.left, 0), tp = Math.max(r.top, 0), rr = Math.min(r.right, innerWidth), b = Math.min(r.bottom, innerHeight);
+      if (rr - l < 2 || b - tp < 2) return false;                              // 整个在屏幕外
+      if (cs.pointerEvents === 'none' || !doc.elementsFromPoint) return true;   // 不接点击的东西没法用“这个点上最上面是谁”来判断，只能算它看得见
+      let ok = 0;
+      for (const q of SEE_PTS) { let top = null; for (const h of doc.elementsFromPoint(l + (rr - l) * q[0], tp + (b - tp) * q[1])) { if (!mine(h)) { top = h; break; } } if (top && (top === e || e.contains(top))) ok++; }
+      return ok >= (lv >= 3 ? 5 : 3);   // 五个点里露出三个才指；3 档要五个全露（reveal 用：露了一半的也替玩家滚出来）
+    }
+    // 要指的东西在，但眼下看不见（滚出了屏幕，或者在能滚的卡片里、被底下钉着的那一条挡住）：替玩家滚到看得见的地方
+    function reveal(e) {
+      if (!e || !e.scrollIntoView || seen(e, 3)) return;
+      try {
+        const r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) e.scrollIntoView({ block: 'nearest' });
+        if (seen(e, 3)) return;
+        for (let a = e.parentElement; a && a !== doc.body; a = a.parentElement) { if (a.scrollHeight > a.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(a).overflowY)) { e.scrollIntoView({ block: 'center' }); break; } }
+      } catch (x) { /* 老浏览器 */ }
+    }
+    // 目标的写法：选择器 / 选择器列表（按顺序找第一个看得见的）/ 元素 / 返回前面任意一种（或一组元素）的函数。找不到返回空数组。lv 见上面，不写是 1。
+    function resolve(t, lv) {
+      if (lv == null) lv = 1;
       if (!t) return [];
       if (typeof t === 'function') { try { t = t(); } catch (e) { return []; } if (!t) return []; }
-      if (t.nodeType) return vis(t) ? [t] : [];
+      if (t.nodeType) return seen(t, lv) ? [t] : [];
       if (typeof t === 'string') { let e = null; try { e = doc.querySelector(t); } catch (x) { e = null; }
         // 手机上“更多选项”收着的时候，要指的东西在里面：先替玩家展开
         if (e && !vis(e) && e.closest && e.closest('#twOpts')) { const g = $('game'), b = $('optsMore'); if (g && b && vis(b) && !g.classList.contains('opts-open')) b.click(); }
-        return e && vis(e) ? [e] : []; }
-      if (Array.isArray(t)) { if (t.length && t[0] && t[0].nodeType) return t.filter(vis); for (const x of t) { const r = resolve(x); if (r.length) return r; } }
+        return e && seen(e, lv) ? [e] : []; }
+      if (Array.isArray(t)) { if (t.length && t[0] && t[0].nodeType) return t.filter(x => seen(x, lv)); for (const x of t) { const r = resolve(x, lv); if (r.length) return r; } }
       return [];
     }
     function unionRect(els) {
@@ -18462,7 +18874,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       foot.style.display = btns.childElementCount || note.textContent ? '' : 'none';
       xBtn.style.display = c.kind === 'guide' ? 'none' : '';
       bub.hidden = false; placed = -1; bub.classList.toggle('xk-calm', calm());
-      const els = resolve(p.target); if (els.length && els[0].scrollIntoView) { const r = els[0].getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) { try { els[0].scrollIntoView({ block: 'nearest' }); } catch (e) { /* 老浏览器 */ } } }
+      const els = resolve(p.target, 0); if (els.length) reveal(els[0]);
       typeOut(text); record(c.kind, (c.id || c.cat || '') + (multi ? '#' + (p.id || c.i) : ''), text);
       holdTick(); place();
     }
@@ -18492,7 +18904,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     function onX() { if (!cur) return; if (cur.kind === 'guide') finishGuide(true); else closeBubble(); }
 
     /* ---------- 摆位置：气泡躲开目标、浮层和抽屉里的按钮、操作条；高亮框跟着目标走 ---------- */
-    function targetRect() { const p = pageOf(cur); if (!p || !p.target) return null; const els = resolve(p.target); return els.length ? unionRect(els) : null; }
+    function targetRect() { const p = pageOf(cur); if (!p || !p.target) return null; const els = resolve(p.target, 2); return els.length ? unionRect(els) : null; }
     function avoidList(tr) {
       const out = []; if (tr) out.push({ r: tr, w: 6 });
       const add = (e, w) => { if (e && vis(e)) out.push({ r: e.getBoundingClientRect(), w: w }); };
@@ -18717,7 +19129,8 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       if (mini) { mini = false; store.set('mini', false); }
       layoutPet(); try { if (cur) place(); } catch (e) { /* 忽略 */ }
     }
-    pet.addEventListener('wheel', e => { if (mini || endMode) return; e.preventDefault(); setScale(scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); if (menuOpen) placeMenu(); }, { passive: false });
+    pet.addEventListener('wheel', e => { if (mini || endMode) return; const kind = window.SlopWheelKind ? window.SlopWheelKind(e) : 'mouse'; if (kind === 'pad') return;   // 触控板双指滑过小克身上：不缩放（以前滑一下就变大变小）。鼠标滚轮和捏合才缩放
+      e.preventDefault(); setScale(scale * (kind === 'pinch' ? Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01) : (e.deltaY < 0 ? 1.1 : 1 / 1.1))); if (menuOpen) placeMenu(); }, { passive: false });
     function setMini(v, speak) { mini = !!v; store.set('mini', mini); if (mini) idleEnd('mini'); layoutPet(); if (speak) sayCat(mini ? 'mini' : 'back', { face: 'happy' }); }
 
     /* ====================================================================== 点小克 / 摸头 / 待机
@@ -19324,7 +19737,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       switch (type) {
         case 'reset':
           gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (!s.taskIdx) saidBuy = {};
-          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.taskIdx === 0) { if (!store.seen('main')) startGuide(HELLO); } else fireTip('taskDeal'); });
+          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.taskIdx === 0) { if (!store.seen('main')) startGuide(helloFrom()); } else fireTip('taskDeal'); });
           break;
         case 'start':
           spentMark = s.spent || 0;
@@ -19492,6 +19905,12 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       const eo = vis($('ovEnd')); if (eo !== endMode) { endMode = eo; closeMenu(); if (!eo) endPend = null; layoutPet(); }
       // 欢迎页开着时没开成的主线：它关了就开（这期间已经开工的话，盖章前的那几步自己会跳过；这一单已经结束就不讲了）
       if (guideWait && !giftOpen()) { const g = guideWait; guideWait = null; if (!guideOn() && !s.done && !s.failed && !eo) startGuide(g.i); }
+      // 读档带回来的主线（开工以后的那几步）：等玩家点了“继续”、面前没有浮层了，从存档那一步接着讲。合同页上的那几步由开场那一下（helloFrom）接
+      if (resumeAt && !guideOn() && !cur && !guideWait) { const k = resumeStep();
+        if (k < 0 || store.seen('main') || s.done || s.failed || s.taskIdx) resumeAt = null;
+        else if (STEPS[k].ov) { if (s.started) resumeAt = null; }
+        else if (!s.started) resumeAt = null;
+        else if (!eo && !Core.userPaused && !anyOverlay()) { resumeAt = null; startGuide(k); } }
       // 主线讲到一半冒出浮层（结算、回看合同、结束页）：先让开，浮层关了接着讲
       if (guideShowing() && !pageOf(cur).ov && anyOverlay()) { susp = cur; cur = null; stopTimers(); typing = false; bub.hidden = true; spot.hidden = true; pet.classList.remove('xk-talk'); }
       if (susp && !cur && !queue.some(q => q.kind === 'tip') && (pageOf(susp).ov || !anyOverlay())) { if (s.done || s.failed || (!s.started && !pageOf(susp).ov)) { susp = null; } else { cur = susp; susp = null; render(); } }
@@ -19519,6 +19938,14 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
     doc.addEventListener('visibilitychange', () => { try { if (doc.hidden) idleEnd('hidden'); } catch (e) { /* 忽略 */ } });   // 页面切到后台：不走动、不做待机动作
     Core.on('*', (type, d) => { try { idleEvent(type, d || {}); } catch (e) { console.error('[xiaoke]', e); } });         // 大动静把睡着的小克吵醒
 
+    /* ---------- 整局存档（见 mods.js）：只记主线引导讲到哪一步，读回来以后从那一步接着讲，不从头再来。
+       讲完 / 跳过主线、看过哪些讲解、小克摆在哪、是不是关着，这些本来就记在 slop.xiaoke.v1 里，是玩家自己的记录，不算这一局的进度，“重置进度”不清。 ---------- */
+    let resumeAt = null;   // 读档带回来的那一步（STEPS 里的 id），等能讲的时候再开（见 tick、helloFrom）
+    const resumeStep = () => (resumeAt ? STEPS.findIndex(x => x.id === resumeAt) : -1);
+    function helloFrom() { const k = resumeStep(); resumeAt = null; return k >= 0 && STEPS[k].ov ? k : HELLO; }   // 开场要讲合同的时候：存档里讲到合同的哪一步，就从哪一步讲起
+    MOD.save = function () { const c = guideShowing() ? cur : (susp && susp.kind === 'guide' ? susp : null), p = c ? pageOf(c) : null; return { guide: p && !store.seen('main') ? p.id : (resumeAt || null), gMan: gMan }; };
+    MOD.load = function (d) { resumeAt = d && typeof d.guide === 'string' ? d.guide : null; if (d && typeof d.gMan === 'number') gMan = d.gMan; };
+
     /* ---------- 启动 ---------- */
     function boot() {
       layoutPet(); setTimeout(layoutPet, 400);
@@ -19528,7 +19955,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       setTimeout(() => {
         try {
           const s2 = S(); if (!s2 || guideOn() || cur) { pet.classList.remove('xk-wait'); return; }
-          if (!s2.started && vis($('ovIntro'))) { if (s2.taskIdx === 0) { if (!store.seen('main')) startGuide(HELLO); } else fireTip('taskDeal'); }
+          if (!s2.started && vis($('ovIntro'))) { if (s2.taskIdx === 0) { if (!store.seen('main')) startGuide(helloFrom()); } else fireTip('taskDeal'); }
           else if (s2.started && s2.taskIdx === 0 && !store.seen('main') && s2.t < 3 && !anyOverlay()) startGuide(FIRST);
         } catch (e) { console.error('[xiaoke]', e); }
         pet.classList.remove('xk-wait');
@@ -19691,7 +20118,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 @keyframes gf-run{to{--gf-ang:360deg}}
 @keyframes gf-in{from{opacity:0;transform:translateY(18px) scale(.96)}}
 @keyframes gf-fade{from{opacity:0}}
-.gf-ov{position:fixed;inset:0;z-index:9500;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;background:rgba(10,6,16,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:gf-fade .25s ease-out;overflow-y:auto;font-family:var(--f-b,system-ui)}
+.gf-ov{position:fixed;inset:0;z-index:9500;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;background:rgba(10,6,16,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:gf-fade .25s ease-out;overflow-y:auto;font-family:var(--f-b,system-ui)}
 .gf-ov::before{content:'';position:fixed;inset:0;pointer-events:none;padding:14px;background:conic-gradient(from var(--gf-ang),#ff5ea8,#ffb13d,#ffe74a,#5ee6a8,#4fb3ff,#a26bff,#ff5ea8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:blur(16px);opacity:.85;animation:gf-run 6s linear infinite}
 .gf-card{position:relative;width:min(460px,100%);border-radius:22px;border:3px solid transparent;background:linear-gradient(#17121d,#221830) padding-box,conic-gradient(from var(--gf-ang),#ff5ea8,#ffb13d,#ffe74a,#5ee6a8,#4fb3ff,#a26bff,#ff5ea8) border-box;animation:gf-in .45s cubic-bezier(.2,1.3,.4,1),gf-run 6s linear infinite;color:#fff;padding:22px 22px 18px;box-shadow:0 18px 60px rgba(0,0,0,.6);text-align:center}
 .gf-k{font-size:11px;letter-spacing:.32em;color:#ffe08a;margin:0 0 6px;text-indent:.32em}
