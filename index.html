@@ -10325,7 +10325,22 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
       fanF = clamp(d.f - dx / fanGap(), -0.35, fanEls.length - 0.65); fanLayout(true); });
     const end = e => { const d = fanDrag; if (!d || (e && d.id !== e.pointerId)) return; fanDrag = null; if (d.on) { fanNoClick = performance.now() + 250; Au.sfx('tick'); fanFocus(fanF); } };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-    let wheelAt = 0; box.addEventListener('wheel', e => { if (!fanEls.length) return; const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(dv) < 4) return; e.preventDefault(); const now = performance.now(); if (now - wheelAt < 110) return; wheelAt = now; fanFocus(fanF + (dv > 0 ? 1 : -1)); }, { passive: false });
+    /* 滚轮和触控板是两种手感：
+       鼠标滚轮一格一个大数（100 左右，或者按行算），一格转一张；
+       触控板双指滑是一长串小数（慢慢滑时每次只有 1、2 像素，松手后还有一段惯性），要跟着手指连续转，停下来再吸到最近的一张。
+       以前两种都按“一格一张”处理，还把小于 4 的数丢掉：触控板慢滑完全没反应，快滑又一下子飞过去好几张 */
+    let wheelAt = 0, wheelLast = 0, wSess = null, wTimer = 0;
+    const wheelSnap = () => { const s = wSess; wSess = null; if (!s || !fanEls.length) return; const d = fanF - s.from;
+      Au.sfx('tick'); fanFocus(Math.abs(d) < 0.18 ? s.from : Math.abs(d) < 1 ? s.from + Math.sign(d) : fanF); };
+    box.addEventListener('wheel', e => { if (!fanEls.length) return;
+      const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1, dv = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit; if (!dv) return;
+      e.preventDefault(); if (e.ctrlKey) return;   // 双指捏合（带 ctrl 的滚轮）不算滑牌
+      const now = performance.now(), gapT = now - wheelLast; wheelLast = now;
+      if (!wSess && (e.deltaMode !== 0 || (Math.abs(dv) >= 50 && gapT > 60))) {   // 鼠标滚轮：一格一张
+        if (now - wheelAt < 110) return; wheelAt = now; fanFocus(fanF + (dv > 0 ? 1 : -1)); return; }
+      if (!wSess) wSess = { from: Math.round(fanF) };
+      fanF = clamp(fanF + dv / (fanGap() * 1.1), -0.35, fanEls.length - 0.65); fanLayout(true);
+      clearTimeout(wTimer); wTimer = setTimeout(wheelSnap, 140); }, { passive: false });
     $('fanPrev').addEventListener('click', () => fanFocus(fanF - 1)); $('fanNext').addEventListener('click', () => fanFocus(fanF + 1));
     $('dPick').addEventListener('click', () => doPick(Math.round(fanF)));
     if (window.ResizeObserver) new ResizeObserver(() => fanLayout(false)).observe(box);
@@ -14561,7 +14576,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   /* ====================================================================== 样式 */
   const CSS = `
 .rl-ph{position:relative;aspect-ratio:9/16;container-type:inline-size;background:#000;overflow:hidden;border-radius:12px;isolation:isolate}
-.rl-in{position:absolute;inset:0;font-size:2.7778cqw;line-height:1.3;color:#fff;font-family:var(--f-b);overflow:hidden;-webkit-user-select:none;user-select:none;text-align:left}
+.rl-in{position:absolute;inset:0;font-size:var(--rl-fs,10px);font-size:2.7778cqw;line-height:1.3;color:#fff;font-family:var(--f-b);overflow:hidden;-webkit-user-select:none;user-select:none;text-align:left}
 .rl-in *,.rl-th *{box-sizing:border-box}
 .rl-in img{max-width:none}
 .rl-in button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
@@ -14612,7 +14627,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 .rl-p-languo .rl-title{top:6.600%} .rl-p-languo .rl-main{transform:none}
 .rl-p-languo .rl-tw{border-top:.1em solid rgba(255,233,160,.7);border-bottom:.1em solid rgba(255,233,160,.7);padding:.3em 0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.28),transparent)}
 .rl-tm{top:3%} .rl-tm .rl-art{display:block}
-.rl-tt{position:absolute;left:0;right:0;top:4%;font-size:2.7778cqw}
+.rl-tt{position:absolute;left:0;right:0;top:4%;font-size:var(--rl-fs,6px);font-size:2.7778cqw}
 /* 字幕、片头、结尾 */
 .rl-sub{position:absolute;left:4%;right:15%;bottom:26.500%;z-index:6;pointer-events:none;text-align:center;font:900 2.050em/1.28 var(--f-b);color:#ffe600;--o:.15em;--oc:#000;text-shadow:var(--ring),0 .14em .3em rgba(0,0,0,.6);letter-spacing:.02em}
 .rl-sub b{color:#fff;font-size:.82em}
@@ -14784,7 +14799,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 /* 查看器 */
 .rl-ov{z-index:52;padding:14px}
 .rl-pkov{z-index:54}
-.rl-view{display:flex;gap:16px;align-items:stretch;height:min(740px,calc(100dvh - 28px));max-width:100%}
+.rl-view{display:flex;gap:16px;align-items:stretch;height:min(740px,calc(100vh - 28px));height:min(740px,calc(100dvh - 28px));max-width:100%}
 .rl-vph{height:100%;aspect-ratio:9/16;flex:none;border:5px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--yellow);overflow:hidden;background:#000}
 .rl-vph .rl-ph{width:100%;height:100%;border-radius:0}
 .rl-info{width:330px;flex:none;background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--pink);display:flex;flex-direction:column;min-height:0;overflow:hidden;font-size:13px}
@@ -14840,7 +14855,7 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 .rl-thp{right:3px} .rl-thx{left:3px;background:var(--red);color:#fff}
 .rl-th .rl-title{top:auto;bottom:16%}
 /* 配乐选择器 */
-.rl-mu{width:min(440px,100%);height:min(660px,calc(100dvh - 28px));background:#161722;color:#fff;border:4px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--pink);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+.rl-mu{width:min(440px,100%);height:min(660px,calc(100vh - 28px));height:min(660px,calc(100dvh - 28px));background:#161722;color:#fff;border:4px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--pink);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
 .rl-muh{background:transparent;color:#fff;padding:12px 10px 4px 16px}
 .rl-muh b{font-size:17px;font-weight:700} .rl-muh .rl-mut{flex:1;min-width:0;font-size:12px;color:#8b8c99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rl-muh .rl-x{border-color:#3a3b4a;color:#fff;background:#2a2b38}
@@ -14877,9 +14892,9 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
 @media (max-width:620px){
   .rl-ov{padding:8px;place-items:start center}
   .rl-view{flex-direction:column;height:auto;width:100%;gap:10px;align-items:center}
-  .rl-vph{height:auto;width:min(100%,calc((100dvh - 130px) * 9 / 16));border-radius:18px;box-shadow:5px 5px 0 var(--yellow)}
+  .rl-vph{height:auto;width:min(100%,calc((100vh - 130px) * 9 / 16));width:min(100%,calc((100dvh - 130px) * 9 / 16));border-radius:18px;box-shadow:5px 5px 0 var(--yellow)}
   .rl-info{width:100%;overflow:visible} .rl-ib{overflow:visible}
-  .rl-mu{height:calc(100dvh - 16px)}
+  .rl-mu{height:calc(100vh - 16px);height:calc(100dvh - 16px)}
   .rl-entry{margin-left:0}
   .rl-mini-w{height:min(46%,260px)} .rl-mini-w.rl-big{height:min(72%,400px)}
 }
@@ -14899,6 +14914,13 @@ body:has(#ovEnd:not([hidden])) .game .stage{visibility:visible;pointer-events:au
   function init(ctx) {
     Core = ctx.Core; J = ctx.Juice; Au = ctx.Audio; $ = ctx.$;
     window.SlopMods.css('reel', CSS);
+    /* 旧浏览器（没有容器查询单位 cqw 的）：成片画面里的字号是按画面宽度的 2.7778% 定的，这里用脚本量宽度，写到 --rl-fs 上。新浏览器不走这段 */
+    if (!(window.CSS && CSS.supports && CSS.supports('width', '1cqw')) && window.ResizeObserver && window.MutationObserver) {
+      const ro = new ResizeObserver(list => { for (const en of list) { const w = en.contentRect.width; if (w > 0) en.target.style.setProperty('--rl-fs', (w * 0.027778).toFixed(2) + 'px'); } });
+      const seen = new WeakSet(), scan = root => { if (!root.querySelectorAll) return; const add = e => { if (!seen.has(e)) { seen.add(e); ro.observe(e); } };
+        if (root.matches && root.matches('.rl-ph,.rl-thin')) add(root); root.querySelectorAll('.rl-ph,.rl-thin').forEach(add); };
+      new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(scan); }).observe(doc.body, { childList: true, subtree: true }); scan(doc.body);
+    }
     { const api = musicApi(); if (api && api.listen) api.listen(onMusic); }   // 播放器换歌、列表变了，这边的歌名跟着变
     // 融化用的扭曲滤镜（SVG 滤镜只能放在页面里按 id 引用）
     const sv = el('div', 'rl-defs', '<svg width="0" height="0" aria-hidden="true"><filter id="rl-wob" x="-20%" y="-10%" width="140%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.07" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>'); sv.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; doc.body.appendChild(sv);
