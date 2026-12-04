@@ -2236,7 +2236,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     </div>
     <div class="biowrap" id="bioWrap">
       <label class="bio-l" for="studio">乙方落款：给你的工作室写一句简介。之后的所有内容都不用你写了。</label>
-      <input type="text" id="studio" maxlength="40" placeholder="工作室简介（可选，建议写）" autocomplete="off" enterkeyhint="done">
+      <input type="text" id="studio" maxlength="40" placeholder="昵称（可选）" autocomplete="off" enterkeyhint="done">
     </div>
     <p class="muted small" id="introFoot">有声音 · 全部内容提前写好，不接任何模型。</p>
     <button type="button" class="reset-link" id="introReset" data-xk-pass hidden>重置进度，回到第 1 单</button>
@@ -11728,7 +11728,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     if (!modeOrig) modeOrig = { toast: J.toast, work: $('btnWork').querySelector('b').textContent, ph: $('studio').placeholder };
     window.SlopLite = LITE; document.body.classList.toggle('lite', LITE); document.body.classList.remove('tools-open');
     J.toast = LITE ? liteToast : modeOrig.toast; Stage.setPip(!LITE);   // 沉浸式：提示走弹幕；角落的监控小窗不画
-    $('btnWork').querySelector('b').textContent = LITE ? '机器' : modeOrig.work; $('studio').placeholder = '工作室简介（可选，建议写）';
+    $('btnWork').querySelector('b').textContent = LITE ? '机器' : modeOrig.work; $('studio').placeholder = '昵称（可选）';
     { const b = $('btnMode'), to = LITE ? '工作台' : '沉浸式'; b.querySelector('b').textContent = to; b.title = '现在是' + (LITE ? '沉浸式（只看机器）' : '工作台（全部面板）') + '，点一下切到' + to; b.setAttribute('aria-label', '切到' + to); }
     if (!LITE) {   // 回工作台：沉浸式留下的痕迹都清掉
       popClose(); document.body.classList.toggle('rumor-on', LITE); $('rumorBox').classList.remove('nil'); $('pnPlat').classList.remove('one-tab'); $('price').style.left = '';
@@ -12282,11 +12282,11 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
      暂停：玩家自己按的那一层是 Core.userPaused，和结算、浮层、小克讲解按的那一层（写 Core.paused）分开；别的模块放开自己按的暂停时碰不到它。
        暂停时整屏盖一层 #ovPause（style.css 里它比别的浮层都高），鼠标和触摸落不到底下；键盘在 window 的捕获阶段全部拦下，只留继续（空格 / 回车 / P / Esc）和浮层里的按钮。
        页面切到后台自动暂停，回来不自动继续。地址带 ?autopause=off 关掉这一条。开场门、礼物欢迎页开着的时候它们在最上面，这里不抢它们的键。
-     重置进度：入口在暂停浮层里，要确认两次。清掉存档和各模块手里的进度，回到第 1 单的合同；音乐、声音和特效开关、礼物口令、小克和对决的记录都不动。 */
+     重置进度：入口在暂停浮层里，确认一次。清掉这个浏览器里的全部存档（进度、昵称、用过的口令、小克和对决的记录），然后整页重新打开；音乐的音量和播放方式、导入的音乐、界面设置不动。 */
   const SAVE_KEY = 'slop.save.v1', SAVE_V = 1, SAVE_MS = 2000;
   const urlFlag = k => { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } };
   const SAVE_ON = urlFlag('save') !== 'off', AUTOPAUSE = urlFlag('autopause') !== 'off';
-  let saveLast = '', saveBusy = false, pauseWhy = '', pauseStep = 0, pauseLockT = 0, endDue = false, askOnly = false;
+  let wiped = false, saveLast = '', saveBusy = false, pauseWhy = '', pauseStep = 0, pauseLockT = 0, endDue = false, askOnly = false;
   const running = () => { const s = S(); return !!(s && s.started && !s.done && !s.failed); };
   const frontOpen = () => { try { return !!(window.SlopGate && window.SlopGate.open) || !!document.querySelector('.gf-ov:not([hidden])'); } catch (e) { return false; } };
   const typingIn = t => !!t && (!!t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|color|file)$/.test(t.type || '')));
@@ -12298,7 +12298,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     return o;
   }
   function writeSave() {
-    if (!SAVE_ON || saveBusy || !S()) return false;
+    if (!SAVE_ON || saveBusy || wiped || !S()) return false;
     try { const body = JSON.stringify(saveData()); if (body !== saveLast) { window.localStorage.setItem(SAVE_KEY, body); saveLast = body; } return true; } catch (e) { return false; }
   }
   function readSave() {
@@ -12353,12 +12353,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     } catch (e) { console.error('[存档] 读不回来', e); Core.userPaused = false; return false; }
     finally { saveBusy = false; }
   }
-  // 暂停浮层：照着 Core.userPaused 摆。pauseStep：0 平时 / 1、2 “重置进度”的第一、第二次确认
+  // 暂停浮层：照着 Core.userPaused 摆。pauseStep：0 平时 / 1 “重置进度”的确认（只问这一次）
   function pauseAsk(n) {
     pauseStep = n; $('pauseMain').hidden = n > 0; $('pauseAsk').hidden = n === 0; clearTimeout(pauseLockT); if (!n) return;
     const s = S(), y = $('pauseYes');
-    $('pauseWarn').textContent = n === 1 ? '重置会清掉这个浏览器里存的进度，回到第 1 单的合同。音乐、声音设置、礼物口令不动。' : '再确认一次：现在是第 ' + (s.taskIdx + 1) + ' 单，' + (s.started ? '发过的 ' + s.posts.length + ' 条内容、' : '前面几单带过来的') + '雇的人、买的东西、解锁的机器都会清空，找不回来。';
-    y.textContent = n === 1 ? '要重置' : '确定重置，从头再来'; $('pauseAsk').classList.toggle('flip', n === 2);   // 第二次确认时两个按钮换个位置，免得连点两下直接点穿
+    $('pauseWarn').textContent = '重置会清掉这个浏览器里的全部存档，从头开始：现在是第 ' + (s.taskIdx + 1) + ' 单，' + (s.started ? '发过的 ' + s.posts.length + ' 条内容、' : '') + '雇的人、买的东西、解锁的机器，还有昵称、用过的口令（专属曲目要重新输口令）、小克的引导和对决记录，都会清空，找不回来。音乐音量、导入的音乐、界面设置不动。';
+    y.textContent = '确定重置，全部清空'; $('pauseAsk').classList.remove('flip');
     y.disabled = true; pauseLockT = setTimeout(() => { y.disabled = false; }, 700); focusOn('pauseNo');
   }
   // 同一个浮层有两种用法：暂停着（Core.userPaused）；或者没在暂停、只是开着“重置进度”的确认（askOnly，从合同页上的“重置进度”点进来，那时候没有东西可暂停）
@@ -12385,12 +12385,17 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function resumeGame() { if (!Core.userPaused) return false; Core.userPaused = false; pauseWhy = ''; drawPause(); Au.sfx('click'); hud(); return true; }
   // 每帧顺手看一眼：顶栏的“暂停游戏”只在这一单进行中能点；合同页上的“重置进度”只在第 2 单以后的合同上出现（第 1 单的合同本来就是起点）
   function pauseHud() { const s = S(), b = $('btnPause'), off = !running(), r = $('introReset'), hide = !(!s.fresh && !s.started); if (b.disabled !== off) b.disabled = off; if (r.hidden !== hide) r.hidden = hide; }
-  // 重置进度：清存档，回到第 1 单的合同；各模块跨单留着的进度（终端等）也清空
-  function wipeProgress() {
-    clearSave(); Core.userPaused = false; askOnly = false; pauseWhy = ''; endDue = false;
-    reset(0, null); $('studio').value = ''; $('ctStudio').textContent = studioText();
-    if (window.SlopMods && window.SlopMods.restore) window.SlopMods.restore(null);
-    drawPause(); writeSave(); J.toast('进度已重置，回到第 1 单。', 'info'); return true;
+  // 重置进度：清掉这个浏览器里的全部存档，再整页重新打开（各模块内存里的记录、播放器里口令解开的曲目也一起没了）。
+  // 不清的：音乐的音量和播放方式（slop.music.v2）、导入的音乐（IndexedDB）、界面设置（slop.ui.v1）、短剧小预览的位置（slop.reel.*）
+  const WIPE_KEYS = [SAVE_KEY, SAVE_KEY + '.bad', 'slop.gift.v1', 'slop.xiaoke.v1', 'slop.battle.v1', 'slop.clips.v1', 'slop.camtip.v1'];
+  function wipeProgress(noReload) {
+    wiped = true; saveLast = '';   // 从这一刻起不再写存档（关页面时的 pagehide 也不写）
+    Core.userPaused = false; askOnly = false; pauseWhy = ''; endDue = false;
+    try { if (window.SlopMods && window.SlopMods.restore) window.SlopMods.restore(null); } catch (e) { console.error(e); }   // 终端之类自己往存储里写的模块：先回到空的，免得重开前又写回去
+    const drop = () => { for (const k of WIPE_KEYS) { try { window.localStorage.removeItem(k); } catch (e) { /* 拿不到存储：本来也没存上 */ } } };
+    drop(); window.SlopGiftName = '';
+    if (!noReload) { window.addEventListener('pagehide', drop); try { location.reload(); return true; } catch (e) { /* 重开不了：下面照样回到第 1 单 */ } }   // 关页面前别的模块（小克、对决）万一又写了一笔：走之前再清一遍
+    reset(0, null); $('studio').value = ''; $('ctStudio').textContent = studioText(); drawPause(); return true;
   }
   function pauseKeys(e) {
     if (frontOpen()) return;
@@ -12418,7 +12423,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     $('pauseReset').addEventListener('click', () => { Au.sfx('click'); pauseAsk(1); });
     $('pauseNo').addEventListener('click', askBack);
     $('introReset').addEventListener('click', askReset);
-    $('pauseYes').addEventListener('click', () => { if (pauseStep === 1) { Au.sfx('click'); pauseAsk(2); } else if (pauseStep === 2) wipeProgress(); });
+    $('pauseYes').addEventListener('click', () => { if (pauseStep === 1) wipeProgress(); });
     // 浮层盖住了整屏，点击本来就落不到底下。在它上面的移动和滚轮也到此为止，不再冒泡给挂在 document / window 上的监听（按下 / 抬起照常冒泡：声音要靠第一下点击解锁）
     for (const t of ['pointermove', 'mousemove', 'touchmove', 'wheel']) $('ovPause').addEventListener(t, e => e.stopPropagation(), { passive: true });
     for (const t of ['keydown', 'keypress', 'keyup']) window.addEventListener(t, pauseKeys, true);
@@ -12474,7 +12479,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       // 等于玩家盖章接单：立刻生效并开始计时。这一单已经开始了就返回 false
       accept(studio) { return sign(studio == null ? null : studio, 0); }, openContract: openContract, closeContract: closeContract,
       // 存档 / 暂停（见“存档 / 暂停”一节）。save()：立刻写一次，写成了返回 true；load()：从浏览器里重新读一遍并摆回来；saveData()：现在会存下去的那份数据；
-      // pause(v)：按下 / 放开玩家的暂停，不给参数就是切换，返回现在是不是暂停着；wipe()：等于点完两次确认的“重置进度”；saveInfo()：钥匙名、开关、存了多少个字符、现在的暂停状态
+      // pause(v)：按下 / 放开玩家的暂停，不给参数就是切换，返回现在是不是暂停着；wipe(noReload)：等于点了确认的“重置进度”（noReload：清完不整页重开，测试用）；saveInfo()：钥匙名、开关、存了多少个字符、现在的暂停状态
       save() { saveLast = ''; return writeSave(); }, load() { const o = readSave(); return !!o && applySave(o); }, saveData: saveData, wipe: wipeProgress,
       pause(v) { if (v == null) v = !Core.userPaused; if (v) pauseGame('user'); else resumeGame(); return Core.userPaused; },
       saveInfo() { let n = -1; try { const t = window.localStorage.getItem(SAVE_KEY); n = t ? t.length : 0; } catch (e) { /* 拿不到存储 */ } return { key: SAVE_KEY, v: SAVE_V, on: SAVE_ON, autopause: AUTOPAUSE, chars: n, paused: Core.userPaused, held: Core.held, why: pauseWhy }; } };
@@ -20724,7 +20729,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     ];
     const STEPS_ALL = STEPS.slice(), TEXT_ALL = STEPS.map(st => st.text);
     const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
-    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', ctBio: '乙方就是您。在这儿写个昵称或者工作室简介，开工以后顶上的“欢迎”就写这句。不写的话就叫“未填写昵称”。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
+    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', ctBio: '乙方就是您。在这儿写个昵称，开工以后顶上的“欢迎”就写这个。不写的话就叫“未填写昵称”。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
         spin: '拉一下右边的杆，换一条标题。', pub: '满意了，就按红色的“发布”。',
         feed: () => (didPost() ? '发出去啦！' : '') + (doc.body.classList.contains('dock') ? '发的东西、评论和通知，都在右边这台手机里。' : '发的东西、评论和通知，都在“平台”里看。'), shop: () => '钱多了，点这里雇人替您发。' };
     function modeSteps() { const lite = !!window.SlopLite; STEPS.length = 0; STEPS_ALL.forEach((st, i) => { st.text = lite && TX[st.id] ? TX[st.id] : TEXT_ALL[i]; if (!(lite && DROP[st.id])) STEPS.push(st); }); }
@@ -21336,8 +21341,11 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   }
 
   /* ---------- 记住解锁过的 ---------- */
-  const got = () => { try { const j = JSON.parse(localStorage.getItem(LS)); return j && Array.isArray(j.got) ? j.got : []; } catch (e) { return []; } };
-  const keep = list => { try { localStorage.setItem(LS, JSON.stringify({ v: 1, got: list })); } catch (e) { /* 存不了就每次重填 */ } };
+  // { v, got: [{ id, k }]（按兑换的先后）, name：第一次兑换成功的那份里的称呼（顶上“欢迎，XXX”用它，之后再兑换别的口令也不换） }
+  const rec = () => { try { const j = JSON.parse(localStorage.getItem(LS)); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } };
+  const got = () => { const j = rec(); return Array.isArray(j.got) ? j.got : []; };
+  const keep = (list, name) => { try { localStorage.setItem(LS, JSON.stringify({ v: 1, got: list, name: name != null ? name : String(rec().name || '') })); } catch (e) { /* 存不了就每次重填 */ } };
+  const firstName = () => String(rec().name || '');
 
   const CSS = `
 @property --gf-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
@@ -21384,11 +21392,15 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       window.SlopMods.css('gift', CSS);
       const open = new Map();   // 编号 → 这一份的内容（称呼、曲目）
       let ov = null, busy = false, st = 0; const tried = new Set(), studio = document.getElementById('studio');
+      if (firstName()) { window.SlopGiftName = firstName(); try { window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ } }   // 不等曲目解开：一打开就用这个称呼
 
       // 把一份解开的内容交给播放器。first：刚解锁（置顶）；不然是下次打开页面认回来（回到上次的位置）
       function install(id, man, first) {
         open.set(id, man);
-        try { window.SlopGiftName = String(man.name || ''); window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ }   // 顶上的“欢迎，XXX”用这个称呼（mods/hello.js）
+        // 顶上的“欢迎，XXX”（mods/hello.js）只用第一次兑换成功的那份里的称呼；以前的记录里没记这一项的，按兑换先后认回来的第一份补上
+        if (!firstName() && man.name && got().some(g => g.id === id)) keep(got(), String(man.name));
+        const nm = firstName() || String(window.SlopGiftName || '') || String(man.name || '');
+        if (nm !== window.SlopGiftName) { window.SlopGiftName = nm; try { window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ } }
         const list = man.tracks.map(t => { let p = null; return { id: 'g-' + t.h, title: t.title, by: t.by, dur: t.dur, excl: !!t.excl, owner: id, load: () => p || (p = blobUrl(t).catch(e => { p = null; throw e; })) }; });
         api.addGift(list, { top: !!first });
         for (const t of man.tracks) if (t.cover) blobUrl(t.cover).then(u => api.giftImg('g-' + t.h, u), () => {});
@@ -21489,7 +21501,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
         index: () => loadIndex().then(i => i && { iter: i.iter, n: i.ids.length }),
         close: play => { if (ov) (play ? ov.querySelector('.gf-go') : ov.querySelector('.gf-later')).click(); },
         // 忘掉这个浏览器里解锁过的（测试用）：曲目从播放器里拿走，下次要重新填口令
-        forget() { keep([]); open.clear(); tried.clear(); window.SlopGiftName = ''; try { window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ } const n = api.dropGift(); showPublic(); return n; },
+        forget() { keep([], ''); open.clear(); tried.clear(); window.SlopGiftName = ''; try { window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ } const n = api.dropGift(); showPublic(); return n; },
         public: () => loadPublic().then(l => l.length),
       };
     },
@@ -21501,9 +21513,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
 <script>
 /* ===== mods/hello.js ===== */
 /* 附加模块：顶上 TOKEN 牌子正下方的一行“欢迎，XXX”（动漫字体）。
-   名字从哪来（第一次盖章那一刻定下来，之后再解锁口令、改落款都不变；存进存档，重置进度后重新定）：
-     解锁过专属 BGM 的 → 口令里的称呼（gift.js 解开时放进 window.SlopGiftName，并在 window 上派发 'slopgift:name'）；
-     没有的话 → 合同上“乙方落款”写的那句（Core.S.studio，太长截成 14 个字）；两个都没有就写“未填写昵称”（这个不定下来：之后解锁口令还能换成口令里的称呼）。
+   名字从哪来，按这个先后：
+     1. 兑换过口令的 → 第一次兑换成功的那个口令里的称呼（合同落款框、播放器口令框都算；gift.js 记在 slop.gift.v1 里，放进 window.SlopGiftName，并派发 'slopgift:name'）。
+        随时生效（开工以后才兑换的也立刻换上），之后再兑换别的口令不换。
+     2. 没有的话 → 合同上“乙方落款”填的昵称（Core.S.studio，太长截成 14 个字），第一次盖章那一刻定下来，存进存档。
+     3. 都没有 → “未填写昵称”。
+   重置进度会把 1、2 都清掉。
    什么时候显示：盖章开工以后，而且是沉浸式界面（body.lite：TOKEN 底下是空的舞台）。工作台界面那里是通知条，不显示。
    只读不写游戏状态。 */
 (function () {
@@ -21528,11 +21543,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       let shown = '', fixed = '';   /* fixed：开局（第一次盖章）那一刻定下来的称呼，之后不变，跟存档走 */
 
       const NONE = '未填写昵称';
-      const name = () => { const on = !!(Core.S && Core.S.started); if (!fixed && on) fixed = live(); return fixed || (on ? NONE : ''); };   // 老存档里没有这一份：读回来时现取一次
-      const live = () => {
-        const g = String(window.SlopGiftName || '').trim(); if (g) return g;
-        const s = String((Core.S && Core.S.studio) || '').trim(); return s.length > 14 ? s.slice(0, 14) + '…' : s;
-      };
+      const gift = () => String(window.SlopGiftName || '').trim();
+      const live = () => { const s = String((Core.S && Core.S.studio) || '').trim(); return s.length > 14 ? s.slice(0, 14) + '…' : s; };   // 落款框里的昵称
+      const name = () => { const on = !!(Core.S && Core.S.started), g = gift(); if (g) return on ? g : ''; if (!fixed && on) fixed = live(); return fixed || (on ? NONE : ''); };   // 老存档里没有这一份：读回来时现取一次
       function place() {
         const tok = $('pTok'); if (!tok) return false; const r = tok.getBoundingClientRect(); if (!r.width || !r.height) return false;
         let bot = r.bottom; const per = $('pPer'); if (per) { const q = per.getBoundingClientRect(); if (q.height && q.top < r.bottom) bot = Math.max(bot, q.bottom); }   // 和账期那块并排的话，取两块里低的那条边
