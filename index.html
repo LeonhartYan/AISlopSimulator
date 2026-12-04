@@ -22402,7 +22402,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       // ① 自我介绍
       { id: 'hello', ov: true, center: true, cond: unsigned, auto: signedNow, face: 'happy', text: '您好呀，我是小克，您的 AI 助手喵。' },
       { id: 'hello2', ov: true, center: true, cond: unsigned, auto: signedNow, face: 'smug', text: '以后接单、发稿、盯数据、挨骂，都有小克陪着您。\n先挑一单接吧。' },
-      // 2026-12-04 用户要求：一开始先引导玩家选关。合同上面那排订单卡能点（allow），点了就换成那一单、接着往下讲（见 reset）；想接亮着的这单就点“下一步”
+      // 2026-12-04 用户要求：一开始先引导玩家选关。合同上面那排订单卡能点（allow），点了就换成那一单、气泡留在这一步（见 reset）；选好了点“下一步”。落款那步同样只有“下一步”（2026-12-04 用户：写昵称、选单之后都点“下一步”，不是“跳过”）
       { id: 'pick', ov: true, allow: true, target: T_PICK, cond: ctSee(T_PICK), auto: signedNow, face: 'happy', text: '这几张卡片就是能接的单，点哪张就接哪张。\n亮着的是现在这单，选好了点“下一步”。' },
       // ② 第一单的合同，一项一步
       { id: 'ctWho', ov: true, target: ctHead, cond: ctSee(ctHead), auto: signedNow, face: 'happy', text: '最上面是甲方，和他要您办成的事。' },
@@ -22410,7 +22410,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       { id: 'ctTime', ov: true, target: ctRow('ctTime'), cond: ctSee(ctRow('ctTime')), auto: signedNow, face: 'think', text: '时间看这一行：账期用完还没推到，这一单就黄了。' },
       { id: 'ctPay', ov: true, target: ctRow('ctPay'), cond: ctSee(ctRow('ctPay')), auto: signedNow, face: 'smug', text: '报酬分三笔：预付、进度款、尾款。\n钱一到手就自动换成 Token。' },
       { id: 'ctFeat', ov: true, target: T_FEAT, cond: ctSee(T_FEAT), auto: signedNow, face: 'think', text: '这是这一单的特点。每单的规矩不太一样，开工前扫一眼。' },
-      { id: 'ctBio', ov: true, allow: true, skip: () => { const e = $('studio'); return !(e && e.value.trim()); }, note: '简介现在就能写', target: T_BIO, cond: ctSee(T_BIO), auto: signedNow, face: 'happy', text: '乙方就是您。可以在这儿给工作室写一句简介，不写也行。' },
+      { id: 'ctBio', ov: true, allow: true, note: '简介现在就能写', target: T_BIO, cond: ctSee(T_BIO), auto: signedNow, face: 'happy', text: '乙方就是您。可以在这儿给工作室写一句简介，不写也行。' },
       { id: 'sign', ov: true, target: SIGN, noNext: true, cond: unsigned, face: 'happy', auto: signedNow, wait: type => type === 'start', text: '都看完啦。在这里盖章，盖了就开工。' },
       // ③ 开工以后的界面
       { id: 'idx', hold: true, dim: true, enter: () => { gMan = S().nMan || 0; }, target: ['#price', '#vIdx'], face: 'happy', text: '看这块牌子：现在是 {idx}，推到 200 就赢啦。' },
@@ -22676,7 +22676,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (guideShowing()) { const p = pageOf(cur); if (p && p.wait && safe(() => p.wait(type, d))) { const c = cur, i = c.i; later(p.delay || 500, () => { if (cur === c && c.i === i) nextPage(false); }); } }
       switch (type) {
         case 'reset':
-          const gp = guideShowing() && cur && cur.pages === STEPS ? STEPS[cur.i] : null, back = gp && gp.ov ? STEPS.indexOf(gp) + (gp.id === 'pick' ? 1 : 0) : -1;   // 主线讲合同时换了单：从下一步（在选单那步换的）或原来那一步接着讲，不从头再自我介绍
+          const gp = guideShowing() && cur && cur.pages === STEPS ? STEPS[cur.i] : null, back = gp && gp.ov ? STEPS.indexOf(gp) : -1;   // 主线讲合同时换了单：停在原来那一步（选单那步换完还是点“下一步”往下走），不从头再自我介绍
           gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (s.fresh) saidBuy = {};
           /* 新开局第一次：主线引导。其余情况（续上一单，或在合同墙上直接挑了某一单开局）：这一单借了小克名字之类的话先说，没有再讲合同。
              原来新开局一律不说，从合同墙直接挑“小克理论”时小克一声不吭（用户 2026-12-04：“只是多喝水”那句加回去） */
