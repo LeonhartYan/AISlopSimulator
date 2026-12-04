@@ -1451,6 +1451,14 @@ img,svg,canvas{-webkit-user-drag:none}
 .ladder span em{grid-column:2}
 .ladder span.lock{color:#6b6278}
 
+/* 触屏第一次开工：3D 画面中间的手势说明（stage.js 的 Stage.touchTip） */
+.camtip{position:absolute;left:50%;top:38%;z-index:8;transform:translate(-50%,-50%);display:flex;gap:6px;pointer-events:none;background:rgba(26,20,32,.86);color:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:8px 10px;font-family:var(--f-b);font-size:13px;line-height:1.3;white-space:nowrap;animation:camtipIn .35s cubic-bezier(.3,1.5,.5,1) both;transition:opacity .4s}
+.camtip[hidden]{display:none}.camtip.out{opacity:0}
+.camtip span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 6px}.camtip span+span{border-left:1px solid rgba(255,255,255,.25)}
+.camtip i{font-style:normal;font-size:20px;line-height:1.1}.camtip b{color:var(--yellow);font-size:13.5px}
+@keyframes camtipIn{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){.camtip{animation:none}}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -1947,6 +1955,10 @@ body.lite:not(.land) .price .rumor .rbar,body.ut .top>.price .rumor .rbar{flex:1
 .mu-mini .mu-mcv,body.ut .mu-mini .mu-mcv,.mu-cover{font-family:var(--f-d);font-weight:400}
 /* 弹幕里的通知（系统消息）用黑体加粗：标题字体又窄又长，跑起来看不清 */
 body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spacing:0}
+
+/* 工作台宽屏：左下角的视角说明和“第几集成片”小图标别叠在一起（小图标放到说明上面） */
+@media (min-width:981px){ body:not(.lite) #stageInner > .rl-chip{bottom:68px} }
+@media (min-width:1101px){ body.lite:not(.land) #stageInner > .rl-chip{bottom:68px} }
 
 </style>
 
@@ -11014,8 +11026,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function capture(e) { try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (x) { /* 合成的指针事件没有真指针 */ } }
   function onDown(e) {
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.size === 2 && (!drag || drag.kind === 'orbit')) {   // 第二根手指落下：改成双指捏合缩放
-      const p = Array.from(ptrs.values()); drag = null; downName = null; pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 }; return;
+    if (ptrs.size === 2 && (!drag || drag.kind === 'orbit')) {   // 第二根手指落下：改成双指——两指张合是缩放，两指一起拖是平移
+      const p = Array.from(ptrs.values()); drag = null; downName = null; pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 }; return;
     }
     // 按住中键拖，或者按着 Shift 拖：平移整个画面。这时不管鼠标底下是不是按钮，都只是拖画面
     if (e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && e.shiftKey))) { e.preventDefault(); downName = null; downAt = [e.clientX, e.clientY]; drag = { kind: 'pan', x: e.clientX, y: e.clientY }; capture(e); canvas.style.cursor = 'move'; return; }
@@ -11025,7 +11037,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function onMove(e) {
     if (e.pointerType === 'mouse' && e.buttons === 0 && (drag || ptrs.has(e.pointerId))) { ptrs.delete(e.pointerId); pinch = null; drag = null; downName = null; canvas.style.cursor = 'default'; }
     if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch) { if (ptrs.size >= 2) { const p = Array.from(ptrs.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1; zoomBy(pinch.d / d); pinch.d = d; } return; }
+    if (pinch) { if (ptrs.size >= 2) { const p = Array.from(ptrs.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2; zoomBy(pinch.d / d); panBy(mx - pinch.mx, my - pinch.my); pinch.d = d; pinch.mx = mx; pinch.my = my; } return; }
     // 按住空白处（或者机器上不是拉杆、旋钮的地方）拖：转视角。拖过 6 像素才算，免得点按钮时手抖也转
     if (!drag && ptrs.has(e.pointerId) && downName !== 'lever' && downName !== 'dial' && Math.abs(e.clientX - downAt[0]) + Math.abs(e.clientY - downAt[1]) > 6) {
       drag = { kind: 'orbit', x: e.clientX, y: e.clientY }; capture(e); canvas.style.cursor = 'grabbing';
@@ -11100,7 +11112,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       }
       ctlEl.lastChild.className = 'camctl-r'; canvas.parentNode.appendChild(ctlEl);
       const hint = document.createElement('div'); hint.className = 'camhint'; hint.setAttribute('aria-hidden', 'true');
-      hint.innerHTML = '<span class="ch-m"><b>拖动</b> 转视角<br><b>中键拖 / Shift + 拖</b> 平移<br><b>滚轮</b> 缩放 · <b>双击空白</b> 复位</span><span class="ch-t"><b>单指拖</b> 转视角 · <b>双指捏</b> 缩放</span>';
+      hint.innerHTML = '<span class="ch-m"><b>拖动</b> 转视角<br><b>中键拖 / Shift + 拖</b> 平移<br><b>滚轮</b> 缩放 · <b>双击空白</b> 复位</span><span class="ch-t"><b>单指拖</b> 转视角 · <b>双指捏</b> 缩放 · <b>双指拖</b> 平移</span>';
       canvas.parentNode.appendChild(hint);
       canvas.addEventListener('pointerleave', () => { hovSt = null; canvas.title = ''; if (hoverName) { hoverName = null; if (H.onHover) H.onHover(null); } });
       ok = true; last = performance.now(); requestAnimationFrame(loop);
@@ -11117,6 +11129,15 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     punch(k) { punchK = Math.max(punchK, k == null ? 1 : k); },
     shake(k) { shakeK = Math.max(shakeK, k == null ? 0.12 : k); },
     setPip(v) { pipOn = v; },
+    // 触屏设备第一次开工：画面中间亮 5 秒手势说明（这个浏览器只亮一次）。force：不管看没看过都亮（测试用）
+    touchTip(force) {
+      if (!ok || !canvas) return false; const touch = window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches; if (!touch && !force) return false;
+      const KEY = 'slop.camtip.v1'; try { if (!force && localStorage.getItem(KEY)) return false; localStorage.setItem(KEY, '1'); } catch (e) { /* 无痕模式存不了：照样亮 */ }
+      let tip = canvas.parentNode.querySelector('.camtip'); if (!tip) { tip = document.createElement('div'); tip.className = 'camtip'; tip.setAttribute('role', 'status'); canvas.parentNode.appendChild(tip); }
+      tip.innerHTML = '<span><i>☝</i><b>单指拖</b>转视角</span><span><i>🤏</i><b>双指捏</b>缩放</span><span><i>✌</i><b>双指拖</b>平移</span>';
+      tip.classList.remove('out'); tip.hidden = false; clearTimeout(tip._t); tip._t = setTimeout(() => { tip.classList.add('out'); tip._t = setTimeout(() => { tip.hidden = true; }, 450); }, 5000);
+      return true;
+    },
     refreshText() { for (const k in models) { try { if (models[k].refreshText) models[k].refreshText(); } catch (e) { console.error(e); } } },
     // 把某个工位里的一个点换算成舞台上的像素位置（给飘字用）
     screenPos(name, x, y, z) {
@@ -11753,8 +11774,14 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
         const sr = $('stage').getBoundingClientRect(), mid = !LITE ? (sr.left + sr.right) / 2 : dock ? (vw - dockW - 24) / 2 : vw / 2, x = Math.max(a, Math.min(mid - w / 2, b - w)), v = Math.round(x + w / 2 - g.left) + 'px'; if (p.style.left !== v) p.style.left = v; } }
     else if (p.style.left) p.style.left = '';
     // 产线小牌（mods/lines.js 的 #lnChip）：手机上贴着底下那一条的左上角，宽屏在左下角
+    //   宽屏左下角从下往上排：视角说明（露着的话）→ 第几集成片的小图标（抽卡台才有）→ 产线小牌，互相不压
     const ch = $('lnChip'); if (LITE && ch && !ch.hidden) { const c = $('ctl'), sg = $('stageInner'), phone = vw <= 760 && !land, cr = c.getClientRects().length ? c.getBoundingClientRect() : null, sr = sg.getBoundingClientRect();
-      const bt = phone ? Math.round(sr.bottom - (cr ? cr.top : sr.bottom - 70) + 6) + 'px' : '14px'; if (ch.style.bottom !== bt) ch.style.bottom = bt; }
+      let bt; if (phone) { bt = Math.round(sr.bottom - (cr ? cr.top : sr.bottom - 70) + 6) + 'px'; const rc = sg.querySelector('.rl-chip'); if (rc && rc.style.bottom) rc.style.bottom = ''; }
+      else { const seen = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', hint = sg.querySelector('.camhint'), rc = sg.querySelector('.rl-chip'); let base = 14;
+        if (seen(hint)) base = Math.max(base, Math.round(sr.bottom - hint.getBoundingClientRect().top) + 8);
+        if (seen(rc)) { const v = base + 'px'; if (rc.style.bottom !== v) rc.style.bottom = v; base += rc.offsetHeight + 8; }
+        bt = base + 'px'; }
+      if (ch.style.bottom !== bt) ch.style.bottom = bt; }
   }
   // 沉浸式用到的几处点击：切换界面、手机上的菜单、点指标牌看行情、点账号牌看账号情况
   function bindLite() {
@@ -21483,7 +21510,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       }
       const soon = () => requestAnimationFrame(draw);
 
-      Core.on('*', type => { if (type === 'start' || type === 'reset' || type === 'load') soon(); });
+      Core.on('*', type => { if (type === 'start' || type === 'reset' || type === 'load') soon(); if (type === 'start') touchTipSoon(); });
+      /* 触屏设备第一次开工：等引导和浮层都没了，在 3D 画面中间亮一下手势说明（stage.js 的 Stage.touchTip，只亮一次） */
+      let tipTry = 0; function touchTipSoon() { const St = window.SlopStage; if (!St || !St.touchTip) return; tipTry = 0; const go = () => { tipTry++; let busy = false; try { const x = window.SlopMods.get('xiaoke'); busy = !!(x && x.debug && x.debug.state().lock.on); } catch (e) { /* 没有小克 */ } busy = busy || Array.prototype.some.call(doc.querySelectorAll('.ov'), o => o.getClientRects().length > 0 && getComputedStyle(o).visibility !== 'hidden'); const view = $('game') && $('game').dataset.view; if (!busy && (!view || view === 'work')) { St.touchTip(); return; } if (tipTry < 60) setTimeout(go, 1000); }; setTimeout(go, 1500); }
       window.addEventListener('slopgift:name', soon);
       window.addEventListener('resize', soon);
       doc.addEventListener('slop:mode', soon); doc.addEventListener('slop:nav', soon);
