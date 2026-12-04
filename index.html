@@ -1460,6 +1460,10 @@ img,svg,canvas{-webkit-user-drag:none}
 /* 结局页的白条按钮（第一次输才有）：和“重接这一单”并排，窄屏时上下排 */
 .endcard .rc-btns{flex-wrap:wrap} #iouBtn[hidden]{display:none}
 
+/* 四单开局任选：合同页上没选中的单都能点 */
+.ladder span.pick{cursor:pointer;border-style:solid;color:var(--ink);transition:transform .12s} .ladder span.pick:hover,.ladder span.pick:focus-visible{background:#fff6c2;transform:translateY(-2px);outline:none} .ladder span.pick em{color:var(--muted)}
+.ladder span.pick.done{color:#cfc6da} .ladder span.pick.done:hover{background:#3a3244}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -9967,7 +9971,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       heat: 0, blogPts: 0, index: 100, peak: 100, milestone: 100, rumor: 0, rumorHits: 0, mockUntil: 0,
       acct: mkAccts(), platOf: Object.assign({}, PLAT_DEF), li: { shift: 0, next: null, at: 0 }, exp: 0, haltUntil: 0,
       lines: { tw: mkLine(), blog: mkLine(), drama: mkLine() }, rsi: { on: false, version: 'v1.0', gen: 0, vj: 0 }, boss: { t: 0, made: 0 }, owed: 0, wageAll: 0, nManAll: 0, alumni: [],
-      discern: 2, pollution: 0, reg: 0, regStage: 0, stateCd: 0, aiDefUsed: false, iou: 0,   /* iou：白条。0 还没输过；1 第一次输了、结局页上摆着白条；2 用掉了或者没要（之后再输就没有了） */
+      discern: 2, pollution: 0, reg: 0, regStage: 0, stateCd: 0, aiDefUsed: false, iou: 0, fresh: true, doneT: [],   /* fresh：这一轮的第一张合同（没带上一单的家底）；doneT：交付过的单（任务 id） */   /* iou：白条。0 还没输过；1 第一次输了、结局页上摆着白条；2 用掉了或者没要（之后再输就没有了） */
      
       posts: [], active: [], nPost: { tw: 0, blog: 0, drama: 0 }, nMan: 0, nAuto: 0, recentMan: [],
       limited: 0, combo: 0, comboT: 0,
@@ -10055,7 +10059,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const weak = flags.includes('限流') || flags.includes('重复');
     if (manual) { if (!weak) { S.combo = S.t - S.comboT < 6 ? S.combo + 1 : 1; S.comboT = S.t; } S.lastManT = S.t; if (type === 'tw') S.lastTwT = S.t; }
     if (once('firstPost')) log('发出第一条内容：' + p.short);
-    if (manual && S.nMan === 8 && !S.up.intern && S.taskIdx === 0) { emit('unlockHint', { id: 'intern' }); toast('手酸了吧。去“招聘采购”招个实习生替你发。', 'good'); }
+    if (manual && S.nMan === 8 && !S.up.intern && S.fresh) { emit('unlockHint', { id: 'intern' }); toast('手酸了吧。去“招聘采购”招个实习生替你发。', 'good'); }
     if (S.posts.length === 50 && once('p50')) news('npc', '工作室', '你的第 50 条内容发出去了。没有一条是你写的。');
     emit('post', { post: p, manual, combo: manual && !weak ? S.combo : 0, plat: p.plat });
     return p;
@@ -10248,7 +10252,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       ['真人编剧', '−' + S.pend.eps], ['全网活人感', '−' + ((S.pollution - (S.lastSetPol || 0)) * 100).toFixed(3) + '%']];
     S.lastSetIdx = S.index; S.lastSetSpent = S.spent; S.lastSetPol = S.pollution;
     S.pend = { tw: 0, blog: 0, drama: 0, client: 0, fines: 0, eps: 0, mil: 0, final: 0, rescue: 0, wage: 0 };
-    if (final && TASKS[S.taskIdx + 1]) other.push(['这些 Token', '不带到下一单']);
+    if (final && TASKS.some(t => t.id !== T.id && (S.doneT || []).indexOf(t.id) < 0)) other.push(['这些 Token', '不带到下一单']);
     const eta = final ? 0 : fee ? null : dIdx > 0.5 ? Math.ceil((200 - S.index) / dIdx) : -1;
     S.setMode = final ? 'final' : fee ? 'fee' : 'period';
     emit('settle', { rows: r.rows, tok: r.tok, wage: Math.round(r.wage), views: r.views, eta, dIdx, epCost: 3 * BAL.pullFirst, left: M.deadline - S.period, other, handled: S.handled, title: final ? '任务完成 · 尾款结算' : fee ? '提前结算' : '第 ' + S.period + ' 账期结算', mode: S.setMode });
@@ -10302,7 +10306,10 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     emit('period', { n: S.period });
   }
   // 失败页写“最高到过 X，差 Y 点”：两个数用同一个取整，加起来是 200
-  function endInfo() { const win = !!S.done, peakShown = Math.min(win ? 200 : 199, Math.round(S.peak)); return { win, peak: peakShown, gap: Math.max(0, 200 - peakShown), last: S.taskIdx >= TASKS.length - 1, next: TASKS[S.taskIdx + 1] || null }; }
+  // 交付过的单（这一单赢了也算进去）；还没交付的单里，排在这一单后面的第一个（转一圈）
+  function doneList() { const d = (S.doneT || []).slice(); if (S.done && d.indexOf(T.id) < 0) d.push(T.id); return d; }
+  function nextOpen() { const d = doneList(); for (let k = 1; k <= TASKS.length; k++) { const j = (S.taskIdx + k) % TASKS.length; if (d.indexOf(TASKS[j].id) < 0) return j; } return -1; }
+  function endInfo() { const win = !!S.done, peakShown = Math.min(win ? 200 : 199, Math.round(S.peak)), ni = nextOpen(); return { win, peak: peakShown, gap: Math.max(0, 200 - peakShown), last: win && ni < 0, next: ni >= 0 ? TASKS[ni] : null, nextIdx: ni }; }
   function endGame(win) { S.done = win; S.failed = !win; paused = true; if (!win && !S.iou) S.iou = 1; emit('end', endInfo()); }
   // 打白条：只在第一次输、结局页还摆着的时候能用。Token 加上，账期拨回倒数第二个，接着跑
   function iou() {
@@ -10380,7 +10387,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     d: '每条内容换个水印，再发到另一个平台。', fx: () => '产线每条内容同时发到同类的另一个平台：那一份的效果是原来的 ' + Math.round(BAL.multiMul * 100) + '%，Token 另算 ' + Math.round(BAL.multiCost * 100) + '%，账号和规矩各算各的' });
   const UNLOCK = { blog: 60, drama: 200 };
   // 第 1 单里抽卡台不能开局就开：指标到过 gateIdx，或者进了第 gatePeriod 账期。返回还差什么（能开了返回 ''）。带着已解锁的抽卡台进后面的单不受影响
-  function dramaLock() { if (S.taskIdx !== 0 || S.un.drama) return ''; if (S.peak >= BAL.gateIdx || S.period >= BAL.gatePeriod) return '';
+  function dramaLock() { if (!S.fresh || S.un.drama) return ''; if (S.peak >= BAL.gateIdx || S.period >= BAL.gatePeriod) return '';
     return T.metric + '到 ' + BAL.gateIdx + '，或者等到第 ' + BAL.gatePeriod + ' 账期'; }
   // 抽卡：每格最多重抽 pullAgainMax 次（再多要报备）；保底在第 pityAt() 次重抽；这一格下一次抽要多少 Token（首抽贵，重抽便宜，买了月卡前几次免费）
   const pityAt = () => Math.max(1, BAL.pullAgainMax - lv('pity'));
@@ -10599,7 +10606,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     if (S.peak - S.index >= BAL.rescueDrop && S.index < 200 && once('rescue')) { S.token += BAL.rescueTok; S.pend.rescue += BAL.rescueTok;
       const txt = String(T.rescue || '指标从 {peak} 掉到 {now} 了。追加 {n} Token，合同里没有这一条，只此一次。').replace('{peak}', S.peak.toFixed(0)).replace('{now}', S.index.toFixed(0)).replace('{n}', BAL.rescueTok);
       news('client', clientTag(), txt); log('指标比最高点低了 ' + BAL.rescueDrop + '，甲方追加 ' + BAL.rescueTok + ' Token'); toast('甲方追加了 ' + BAL.rescueTok + ' Token。', 'good'); emit('rescue', { n: BAL.rescueTok, peak: S.peak, index: S.index }); }
-    if (S.taskIdx === 0 && !S.un.drama && !dramaLock() && once('gateOpen')) { toast('抽卡台可以解锁了。', 'good'); emit('dramaOpen'); }
+    if (S.fresh && !S.un.drama && !dramaLock() && once('gateOpen')) { toast('抽卡台可以解锁了。', 'good'); emit('dramaOpen'); }
     while (S.index >= S.milestone + 10 && S.milestone < 200) { S.milestone += 10; const pay = Math.round(M.pay * (S.up.align ? BAL.alignPay : 1)); S.pend.client += pay; S.pend.mil++;
       news('client', clientTag(), T.milestone.replace('{n}', S.milestone).replace('{pay}', pay)); log(T.metricLong + '到 ' + S.milestone); emit('milestone', { n: S.milestone, pay }); if (!S.un.mk) { S.un.mk = true; emit('unlock', { key: 'mk', free: true }); } }
     const rumorRate = rumorSpeed(); S.rumor += rumorRate * dt;   // 辟谣一次比一次没人看
@@ -10751,11 +10758,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   // 上一单带到下一单的东西：产线（实习生、Skill、工作流、RSI 的版本）、所有升级的等级、解锁的机器、养号经验、已经造成的污染。Token 不带（甲方不同，账不同）。
   function carry() {
     const lines = {}; for (const k of LINES) { const L = S.lines[k]; lines[k] = { tier: L.tier, staff: L.staff.map(x => ({ name: x.name, made: x.made, quirk: x.quirk, q: x.q })), skill: L.skill, off: L.off, madeAll: L.madeAll, data: L.data }; }
-    return { platOf: Object.assign({}, S.platOf), joined: PLAT_IDS.filter(id => S.acct[id].joined), up: Object.assign({}, S.up), lines, rsi: Object.assign({}, S.rsi), alumni: S.alumni.slice(), nManAll: S.nManAll, wageAll: S.wageAll, un: { blog: S.un.blog, drama: S.un.drama }, rateCap: S.rateCap, exp: S.exp, pollution: S.pollution, studio: S.studio, iou: S.iou ? 2 : 0, handledAll: (S.handledAll || 0) + S.handled, spentAll: (S.spentAll || 0) + S.spent };
+    return { platOf: Object.assign({}, S.platOf), joined: PLAT_IDS.filter(id => S.acct[id].joined), up: Object.assign({}, S.up), lines, rsi: Object.assign({}, S.rsi), alumni: S.alumni.slice(), nManAll: S.nManAll, wageAll: S.wageAll, un: { blog: S.un.blog, drama: S.un.drama }, rateCap: S.rateCap, exp: S.exp, pollution: S.pollution, studio: S.studio, iou: S.iou ? 2 : 0, doneT: doneList(), handledAll: (S.handledAll || 0) + S.handled, spentAll: (S.spentAll || 0) + S.spent };
   }
   function newGame(idx, c) {
     idx = clamp(idx || 0, 0, TASKS.length - 1); T = TASKS[idx]; M = Object.assign({}, MOD0, T.mods || {});
-    S = newState(); S.taskIdx = idx; paused = true;
+    S = newState(); S.taskIdx = idx; paused = true; S.fresh = !c;
+    if (c) S.doneT = Array.isArray(c.doneT) ? c.doneT.filter(id => TASKS.some(t => t.id === id)) : TASKS.slice(0, idx).map(t => t.id);   // 旧 carry 没有这一项：那时只能按顺序打，前面的都交付过
     if (c) { const cu = c.un || {}; S.up = Object.assign({}, c.up); S.un.blog = !!cu.blog; S.un.drama = !!cu.drama; S.rateCap = c.rateCap || 480; S.exp = c.exp || 0; S.pollution = c.pollution || 0; S.studio = c.studio || ''; S.iou = c.iou ? 2 : 0; S.handledAll = c.handledAll || 0; S.spentAll = c.spentAll || 0;
       for (const id of c.joined || []) if (S.acct[id]) S.acct[id].joined = true; for (const k of LINES) { const id = c.platOf && c.platOf[k]; if (PLATS[id] && PLATS[id].line === k && S.acct[id].joined) S.platOf[k] = id; }
       S.nManAll = c.nManAll || 0; S.wageAll = c.wageAll || 0; S.alumni = (c.alumni || []).slice(); if (c.rsi) Object.assign(S.rsi, c.rsi);
@@ -10789,6 +10797,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     try {
       const idx = clamp(Math.floor(o.taskIdx), 0, TASKS.length - 1); T = TASKS[idx]; M = Object.assign({}, MOD0, T.mods || {});
       const s = mergeInto(newState(), JSON.parse(JSON.stringify(o)), 0); s.taskIdx = idx;
+      if (o.fresh == null) s.fresh = idx === 0; if (!Array.isArray(o.doneT)) s.doneT = TASKS.slice(0, idx).map(t => t.id);   // 开局任选以前的存档：只能按顺序打
       for (const k of LINES) {
         const pid = s.platOf[k]; if (!PLATS[pid] || PLATS[pid].line !== k || !s.acct[pid]) s.platOf[k] = PLAT_DEF[k];
         const L = s.lines[k]; if (!Array.isArray(L.staff)) L.staff = []; if (!Array.isArray(L.log)) L.log = [];
@@ -11846,7 +11855,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const hi = MACH.filter(m => M[m[0]] >= 1.05).sort((x, y) => M[y[0]] - M[x[0]]), lo = MACH.filter(m => M[m[0]] <= 0.95);
     if (hi.length || lo.length) add('机器', (hi.length ? hi.map(m => m[1]).join('、') + '更管用' : '') + (hi.length && lo.length ? '，' : '') + (lo.length ? lo.map(m => m[1]).join('、') + '差一点' : '') + '。', hi.length ? 'up' : 'dn');
     if (!M.platform) add('平台', '甲方就是平台，这一单不封号。', 'up');
-    if (idx === 0) add('抽卡台', '晚点才开，先用图文机和洗稿机。');
+    if (S().fresh) add('抽卡台', '晚点才开，先用图文机和洗稿机。');
     if (M.rumor >= 1.05) add('辟谣', '来得更快。', 'dn'); else if (M.rumor <= 0.95) add('辟谣', '来得慢一些。', 'up');
     if (M.reg >= 1.05) add('监管', '盯得更紧。', 'dn'); else if (M.reg <= 0.95) add('监管', '松一点。', 'up');
     return out.slice(0, 2);      // 最多两条：只写这一单和别的单不一样、玩家又必须知道的
@@ -11866,7 +11875,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     drop.push('Token、粉丝、监管关注：从头来。');
     return { keep, drop };
   }
-  function studioText() { const s = S(), fixed = s.started || s.taskIdx > 0, v = fixed ? (s.studio || '') : $('studio').value.trim(); return v ? '“' + v + '”' : fixed ? '一家没写简介的工作室' : '你。简介写在下面，不写也能接。'; }
+  function studioText() { const s = S(), fixed = s.started || !s.fresh, v = fixed ? (s.studio || '') : $('studio').value.trim(); return v ? '“' + v + '”' : fixed ? '一家没写简介的工作室' : '你。简介写在下面，不写也能接。'; }
   // 把当前这一单填进合同。view=true 是游戏中回看（只读）
   function fillContract(view) {
     const t = T(), s = S(), M = Core.mods, idx = s.taskIdx, n = Core.tasks.length, yuan = Core.yuan, small = text => el('small', '', text);
@@ -11881,8 +11890,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     kids($('ctPay'), [pay, small('挣的钱自动换成 Token，你一分不留。')]);
     $('contractD').textContent = '“' + t.demand + '”'; $('ctStudio').textContent = studioText();
     { const fl = featList(idx); $('ctFeat').parentNode.hidden = !fl.length; kids($('ctFeat'), fl.map(([tag, text, cls]) => { const li = el('li', cls ? 'f-' + cls : ''); li.append(el('b', 'tg', tag), text); return li; })); }
-    const box = $('ctCarryBox'); box.hidden = idx === 0;
-    if (idx > 0) { const c = carryLists(curCarry); kids($('ctCarry'), c.keep.map(x => el('li', '', x))); kids($('ctDrop'), c.drop.map(x => el('li', '', x))); }
+    const box = $('ctCarryBox'); box.hidden = !curCarry;
+    if (curCarry) { const c = carryLists(curCarry); kids($('ctCarry'), c.keep.map(x => el('li', '', x))); kids($('ctDrop'), c.drop.map(x => el('li', '', x))); }
     $('ctNow').hidden = !view; nowKey = ''; if (view) drawNow(); $('signed').hidden = !view; $('signed').classList.toggle('still', !!view);
     $('contract').classList.toggle('is-view', !!view);
   }
@@ -11901,13 +11910,18 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function drawIntro() {
     const s = S(), M = Core.mods, idx = s.taskIdx, n = Core.tasks.length;
     closeContract(); $('contractSlot').append($('contract')); fillContract(false);
-    const lad = $('ladder'); lad.textContent = ''; Core.tasks.forEach((x, i) => { const d = el('span', i < idx ? 'done' : i === idx ? 'now' : 'lock');
-      d.append(el('i', '', String(i + 1)), el('b', '', x.title), el('small', '', ladDesc(x)), el('em', '', i < idx ? '已交付' : i === idx ? '这一单' : '🔒 未解锁')); d.title = x.title + '：' + ladDesc(x); lad.append(d); }); lad.hidden = n < 2;
-    $('introForm').classList.toggle('later', idx > 0); $('introForm').classList.remove('is-signed'); $('bioWrap').hidden = idx > 0;
+    const lad = $('ladder'); lad.textContent = ''; const doneT = s.doneT || [];   // 四单开局任选：点哪一单就换成哪一单的合同（带着同一份家底）
+    Core.tasks.forEach((x, i) => { const dn = doneT.indexOf(x.id) >= 0, d = el('span', (i === idx ? 'now' : 'pick') + (dn ? ' done' : ''));
+      d.append(el('i', '', String(i + 1)), el('b', '', x.title), el('small', '', ladDesc(x)), el('em', '', i === idx ? '这一单' : dn ? '已交付 · 点了再接一次' : '点这里换成这一单')); d.title = x.title + '：' + ladDesc(x);
+      if (i !== idx) { d.setAttribute('role', 'button'); d.tabIndex = 0; const go2 = () => pickTask(i); d.addEventListener('click', go2); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go2(); } }); }
+      lad.append(d); }); lad.hidden = n < 2;
+    $('introForm').classList.toggle('later', !s.fresh); $('introForm').classList.remove('is-signed'); $('bioWrap').hidden = !s.fresh;
     $('btnSign').disabled = false; $('btnSignB').textContent = '盖章接单'; $('startSub').textContent = '盖了就生效 · 开始计时';
     $('signTip').classList.remove('ok'); $('signTip').textContent = '还没开始计时。';
     $('btnContractN').textContent = '第 ' + (idx + 1) + ' 单'; $('ovIntro').scrollTop = 0;
   }
+  // 合同页上点别的单：换成那一单的合同，家底不变（还没盖章才能换）；落款框里已经打的字留着
+  function pickTask(i) { const s = S(); if (s.started || signing || i === s.taskIdx || !Core.tasks[i]) return; const typed = $('studio').value; reset(i, curCarry); $('studio').value = typed; $('ctStudio').textContent = studioText(); Au.sfx('click'); }
   // 盖章接单。delay 是盖章动画留给玩家看的毫秒数；0 表示立刻开始（测试钩子用）
   function sign(studio, delay) {
     if (signing || S().started) return false;
@@ -11961,7 +11975,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     $('againB').textContent = !win ? '重接这一单' : d.next ? '看下一单的合同' : '从第 1 单重新开张';
     const iouOk = !win && s.iou === 1; $('iouBtn').hidden = !iouOk;   // 第一次输：多一个白条（Core.iou），整局只给这一次
     if (iouOk) $('iouS').textContent = '无偿援助 ' + Core.BAL.iouTok + ' Token · 回到第 ' + Math.max(1, Core.mods.deadline - 1) + ' 账期接着做';
-    $('againS').textContent = !win ? (iouOk ? '从这一单开头重来 · 白条就不给了' : '从这一单开头重来') : d.next ? '第 ' + (s.taskIdx + 2) + ' 单 · 甲方：' + d.next.client : nAll + ' 单都交付了 · 从头再来';
+    $('againS').textContent = !win ? (iouOk ? '从这一单开头重来 · 白条就不给了' : '从这一单开头重来') : d.next ? '第 ' + (d.nextIdx + 1) + ' 单 · 甲方：' + d.next.client : nAll + ' 单都交付了 · 从头再来';
     $('ovEnd').hidden = false; ov.scrollTop = 0; Au.sfx(win ? 'win' : 'fail');
   }
 
@@ -12234,7 +12248,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     });
     $('again').addEventListener('click', () => {
       $('ovEnd').hidden = true; const d = endInfo || {}, idx = S().taskIdx, iouWas = S().iou;
-      if (!d.win) { reset(idx, curCarry); if (iouWas) S().iou = 2; } else if (d.next) reset(idx + 1, Core.carry()); else reset(0, null);
+      if (!d.win) { reset(idx, curCarry); if (iouWas) S().iou = 2; } else if (d.next) reset(d.nextIdx, Core.carry()); else reset(0, null);
       $('ovIntro').hidden = false; $('ovIntro').scrollTop = 0;
     });
     document.addEventListener('pointerdown', () => Au.init(), { once: true });
@@ -12364,7 +12378,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function pauseGame(why) { if (Core.userPaused) return true; if (!running()) return false; Core.userPaused = true; pauseWhy = why || 'user'; drawPause(); hud(); writeSave(); return true; }
   function resumeGame() { if (!Core.userPaused) return false; Core.userPaused = false; pauseWhy = ''; drawPause(); Au.sfx('click'); hud(); return true; }
   // 每帧顺手看一眼：顶栏的“暂停游戏”只在这一单进行中能点；合同页上的“重置进度”只在第 2 单以后的合同上出现（第 1 单的合同本来就是起点）
-  function pauseHud() { const s = S(), b = $('btnPause'), off = !running(), r = $('introReset'), hide = !(s.taskIdx > 0 && !s.started); if (b.disabled !== off) b.disabled = off; if (r.hidden !== hide) r.hidden = hide; }
+  function pauseHud() { const s = S(), b = $('btnPause'), off = !running(), r = $('introReset'), hide = !(!s.fresh && !s.started); if (b.disabled !== off) b.disabled = off; if (r.hidden !== hide) r.hidden = hide; }
   // 重置进度：清存档，回到第 1 单的合同；各模块跨单留着的进度（终端等）也清空
   function wipeProgress() {
     clearSave(); Core.userPaused = false; askOnly = false; pauseWhy = ''; endDue = false;
@@ -14707,7 +14721,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
         if (id === 'blog' && !un.blog) return ['机位空着：先解锁洗稿机，再招人', true];
         if (id === 'drama' && !un.drama) return ['机位空着：先解锁抽卡台，再招人', true];
         if (typeof Core.lineInfo === 'function') { try { const h = Core.lineInfo(id).hire || {}; return [h.why ? '机位空着：' + h.why : '机位空着：去“招聘”招第一个实习生' + (h.cost != null ? '（' + h.cost + ' Token）' : ''), false]; } catch (e) { /* 用下面的 */ } }
-        if (id === 'tw' && !hasNew() && s.taskIdx === 0 && s.nMan < 8) return ['机位空着：先亲手发满 8 条图文（现在 ' + s.nMan + ' 条）', false];
+        if (id === 'tw' && !hasNew() && s.fresh && s.nMan < 8) return ['机位空着：先亲手发满 8 条图文（现在 ' + s.nMan + ' 条）', false];
         return ['机位空着：去“招聘”给这条线招第一个人', false];
       }
       // 这条线当前平台上的账号。新接口按平台记：S.acct[platId]；之前按线记：S.acct[line]。两种都认
@@ -20941,13 +20955,13 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       if (guideShowing()) { const p = pageOf(cur); if (p && p.wait && safe(() => p.wait(type, d))) { const c = cur, i = c.i; later(p.delay || 500, () => { if (cur === c && c.i === i) nextPage(false); }); } }
       switch (type) {
         case 'reset':
-          gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (!s.taskIdx) saidBuy = {};
-          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.taskIdx === 0) { if (!store.seen('main')) startGuide(helloFrom()); } else if (!xkSay('deal', 0, { target: SIGN, ok: () => vis($('ovIntro')) && !S().started })) fireTip('taskDeal'); });
+          gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (s.fresh) saidBuy = {};
+          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.fresh) { if (!store.seen('main')) startGuide(helloFrom()); } else if (!xkSay('deal', 0, { target: SIGN, ok: () => vis($('ovIntro')) && !S().started })) fireTip('taskDeal'); });
           break;
         case 'start':
           spentMark = s.spent || 0;
           if (guideShowing() && pageOf(cur).ov) { const k = STEPS.findIndex(x => x.id === FIRST); cur.i = k; later(700, () => { if (guideShowing()) render(); }); stopTimers(); bub.hidden = true; spot.hidden = true; holdTick(); }
-          else if (s.taskIdx === 0 && !store.seen('main') && !guideOn()) later(700, () => startGuide(FIRST));
+          else if (s.fresh && !store.seen('main') && !guideOn()) later(700, () => startGuide(FIRST));
           xkSay('start', 2600);
           break;
         case 'spin': case 'hold': case 'pick': case 'blogS': touch(); break;
@@ -21161,8 +21175,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       setTimeout(() => {
         try {
           const s2 = S(); if (!s2 || guideOn() || cur) { pet.classList.remove('xk-wait'); return; }
-          if (!s2.started && vis($('ovIntro'))) { if (s2.taskIdx === 0) { if (!store.seen('main')) startGuide(helloFrom()); } else fireTip('taskDeal'); }
-          else if (s2.started && s2.taskIdx === 0 && !store.seen('main') && s2.t < 3 && !anyOverlay()) startGuide(FIRST);
+          if (!s2.started && vis($('ovIntro'))) { if (s2.fresh) { if (!store.seen('main')) startGuide(helloFrom()); } else fireTip('taskDeal'); }
+          else if (s2.started && s2.fresh && !store.seen('main') && s2.t < 3 && !anyOverlay()) startGuide(FIRST);
         } catch (e) { console.error('[xiaoke]', e); }
         pet.classList.remove('xk-wait');
       }, s && s.started ? 300 : 900);
