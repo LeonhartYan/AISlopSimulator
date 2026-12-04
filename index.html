@@ -9858,7 +9858,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     twBase: 0.06, twPer: 0.036,           // 一条图文的热度 = twBase + twPer × 标题分（3–11）
     blogHeat: 0.13, blogBase: 10, blogHalf: 18,   // 博客：一篇的热度；垫底的上限；垫底涨到六成三要的篇数
     edgeBand: 5, edgeMul: 1.3,            // 洗稿擦线过审：查重比线低这么多点以内，流量和热度 ×edgeMul
-    dramaBase: 5, dramaQ: 2.2, tired: 0.75, // 一集短剧的热度 = dramaBase + dramaQ × 质量分（0–4.1）；同账期每多一集 ×tired
+    dramaBase: 4, dramaQ: 1.9, tired: 0.75, // 一集短剧的热度（2026-12-04 由 5 / 2.2 调低：只拍短剧太快通关） = dramaBase + dramaQ × 质量分（0–4.1）；同账期每多一集 ×tired
     pullFirst: 100, pullAgain: 10, pullAgainMax: 3,   // 抽卡：每格首抽、重新抽的价钱；每格最多重抽几次（最后一次保底）
     autoQ: [1.4, 3.2],                    // 抽卡师拍的一集的质量分范围（他不重抽，抽到什么发什么；你自己抽满是 4.1）
     gateIdx: 115, gatePeriod: 2,          // 第 1 单抽卡台的解锁条件：指标到过 gateIdx，或进入第 gatePeriod 账期
@@ -9885,7 +9885,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     hire: { tw: [40, 60, 90, 130], blog: [50, 80, 120, 170], drama: [150, 220, 300, 400] },   // 招第 1–4 个人的价钱
     distillNeed: { tw: 30, blog: 15, drama: 3 },    // 炼 Skill 要的训练数据：这条线的实习生累计产出多少条（短剧线：发 3 集就够）
     distillStaff: { tw: 2, blog: 2, drama: 1 },     // 炼 Skill 时这条线至少有几个实习生（短剧线 1 个就行）
-    dramaRpm: 4,                          // 短剧高投入高回报：结算时短剧流量每千次的广告收入是图文的几倍
+    dramaRpm: 3,                          // 短剧高投入高回报：结算时短剧流量每千次的广告收入是图文的几倍（2026-12-04 由 4 调到 3）
     distillCost: { tw: 200, blog: 250, drama: 500 },
     flowCost: { tw: 500, blog: 500, drama: 900 },  // 升级成工作流的价钱
     rsiNeed: 2, rsiCost: 1800, rsiOut: 1.02, rsiQ: 1.03, rsiBurn: 1.04, rsiCap: 10,   // 内部 RSI：要几条线到了工作流才能买（之后升上来的线自动并入）；价钱；每次自我改进产量 ×rsiOut、每条的效果 ×rsiQ、每条的 Token ×rsiBurn；改进到第 rsiCap 次后只涨版本号
@@ -19927,7 +19927,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     function heatMul() { const s = S() || {}, X = Core.X || {}; return (X.heat || 1) * (s.boost || 1) * (lv('align') ? 1 : clamp(1 - ((s.index || 100) - 100) / 250, bal('hiFloor', 0.85), 1)) * easeNow(); }
     const mulNow = () => heatMul() * (lv('synth') ? 1 : clamp(1 - 0.05 * ((S() || {}).discern || 0), 0.4, 1));
     const gainTw = sc => (bal('twBase', 0.06) + bal('twPer', 0.036) * sc) * (M().tw || 1) * mulNow() * pMul('tw', sc);
-    const gainEp = q => (bal('dramaBase', 5) + bal('dramaQ', 2.2) * epQ(q)) * (M().drama || 1) * Math.pow(tiredK(), (S() || {}).epThisPeriod || 0) * mulNow() * pMul('drama');
+    const gainEp = q => (bal('dramaBase', 4) + bal('dramaQ', 1.9) * epQ(q)) * (M().drama || 1) * Math.pow(tiredK(), (S() || {}).epThisPeriod || 0) * mulNow() * pMul('drama');
     const blogCap = () => (bal('blogBase', 10) + 2 * lv('dir')) * (M().blog || 1) * easeNow();
     function gainBlog() { const p = (S() || {}).blogPts || 0, half = bal('blogHalf', 18); return bal('blogHeat', 0.13) * (M().blog || 1) * mulNow() * pMul('blog') + blogCap() * (Math.exp(-p / half) - Math.exp(-(p + 1) / half)); }
     const epRange = () => Math.round(gainEp(1.5)) + '～' + Math.round(gainEp(4.1));   // 刚好不崩（质量 1.5）～ 三格全挑到最好（4.1）；崩的一集比这个数还少
