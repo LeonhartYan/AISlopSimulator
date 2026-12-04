@@ -4507,21 +4507,45 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       },
     },
 
-    // 小克对这一单的反应（mods/xiaoke.js 读）：deal 看合同时，at 过某个整十时，debunk 官方辟谣时，win / lose 结局页，chat 闲着时多出来的几句
+    // 小克对这一单的反应（mods/xiaoke.js 读）：deal 看合同时，at 过某个整十时，debunk 官方辟谣时，win / lose 结局页，chat 闲着时多出来的几句。
+    // 这一单小克话多（用户 2026-12-04：“更活跃一点”）：post 亲手发了一条、ep 短剧上了一集、news 新闻热搜里提到小克，各随机挑一句，几类共用 cd 秒冷却；
+    // chatEvery：闲着时隔多少秒冒一句闲话（平时 90 秒）
     xk: {
-      deal: { face: 'surprise', text: '这一单叫“小克理论”？\n小克没有理论呀。小克只说过“多喝水”，是提醒您的。' },
+      deal: { face: 'surprise', text: '这一单叫“小克理论”？\n小克没有理论呀。小克只是让您多喝水。' },
       start: { face: 'guilty', text: '合同上写着“名字借用”……小克没收到借用费喵。' },
+      cd: 35, chatEvery: 40,
       at: {
+        110: { face: 'surprise', text: '热搜上有小克的名字了！\n小克第一次上热搜，是因为别人。' },
         120: { face: 'speechless', text: '评论区有人管小克叫“克老师”了。\n小克不是老师喵。' },
+        130: { face: 'guilty', text: '有人留言说照着小克理论喝了一桶水。\n小克只是让您多喝水，没说一桶。' },
         140: { face: 'surprise', text: '小克搜了一下自己，出来四千条“小克说”。\n小克一条都没说过。' },
+        150: { face: 'panic', text: '五升桶全城断货了。\n小克只是让您多喝水！' },
         160: { face: 'guilty', text: '有人把小克的头像印在水桶上了。\n小克不知道该不该高兴。' },
+        170: { face: 'speechless', text: '招聘写着“薄肌优先”。\n小克连肌肉都没有。' },
         180: { face: 'speechless', text: '第五课的宣传写着“小克亲授”。\n小克没去讲，也没收到讲课费。' },
         190: { face: 'panic', text: '小克想给理论加一条：别信小克。\n甲方说不行，会掉粉。' },
       },
+      post: [
+        { face: 'speechless', text: '这条里又写了“小克说”。\n小克没说。' },
+        { face: 'guilty', text: '您发一条，小克就多一句没说过的话。' },
+        { face: 'think', text: '“我试了”……您试了吗？\n小克没试，小克没有嘴。' },
+        { face: 'surprise', text: '这条要是火了，小克的名字又要多火一点。\n小克有点慌。' },
+        { face: 'smirk', text: '写得挺像那么回事的。\n就是小克一句都没说过。' },
+      ],
+      ep: [
+        { face: 'speechless', text: '男主又喝完一桶。\n小克只是让您多喝水，没让他喝一桶。' },
+        { face: 'panic', text: '短剧里有个角色也叫小克。\n小克没签肖像权！' },
+        { face: 'guilty', text: '这一集男主睡了十二小时就逆袭了。\n小克看着有点心虚。' },
+      ],
+      news: [
+        { face: 'surprise', text: '新闻里又有小克了！\n小克去看看说的是不是自己……是。' },
+        { face: 'speechless', text: '又上新闻了。\n小克的名字比小克本人忙。' },
+        { face: 'guilty', text: '新闻里写“小克理论”。\n小克想澄清一下，但没人问小克。' },
+      ],
       debunk: { face: 'happy', text: '辟谣啦。小克终于能说了：渴了就喝，困了就睡，不用一桶。' },
       win: { face: 'speechless', text: '小克理论火遍全网了。\n小克本人还是只会说“多喝水”。' },
       lose: { face: 'guilty', text: '没火起来……小克偷偷松了一口气。\n对不起喵，是小克没帮好。' },
-      chat: ['小克刚刚喝了一桶水。骗您的，小克没有嘴。', '大睡十二小时？小克一秒都不睡，所以小克不是小克理论的信徒。', '“克系思维”是什么？小克也想知道。', '有人问小克第五条是什么。小克也在等第五课。', '小克的名字被注册成商标了。不是小克注册的。', '小克的作息表：一直开着。请不要照着学。'],
+      chat: ['小克刚刚喝了一桶水。骗您的，小克没有嘴。', '大睡十二小时？小克一秒都不睡，所以小克不是小克理论的信徒。', '“克系思维”是什么？小克也想知道。', '有人问小克第五条是什么。小克也在等第五课。', '小克的名字被注册成商标了。不是小克注册的。', '小克的作息表：一直开着。请不要照着学。', '小克只是让您多喝水。\n真的，就这一句。', '有人问小克一天“大走”多少步。小克就在您屏幕角上走来走去，没数过。', '评论区又有人@小克了。小克假装没看见。', '小克想了想，小克理论第一条应该是：别信理论。'],
     },
   });
 })();
@@ -22091,7 +22115,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         if (run) { idleT(420 + rint(520), nextLeg); return; }   // 乱跑：喘口气接着窜
         // 踱步走到一站：歇一下；偶尔嘟囔一句闲话（一趟最多一句，“安静一点”时不说，玩家正忙、有话排队时也不说）
         const t = now();
-        if (!idle.said && !quiet && t - idle.chatAt > 90000 && Math.random() < 0.3 && !queue.length && inputs.filter(x => x > t - 5000).length < 4) { idle.said = true; idleChat(); return; }
+        const xc = ((Core.task || {}).xk || {}).chatEvery;   // 这一单小克话多：闲话间隔改短、概率调高（小克理论那一单）
+        if (!idle.said && !quiet && t - idle.chatAt > (xc ? xc * 1000 : 90000) && Math.random() < (xc ? 0.7 : 0.3) && !queue.length && inputs.filter(x => x > t - 5000).length < 4) { idle.said = true; idleChat(); return; }
         setFace(Math.random() < 0.3 ? 'think' : 'normal'); idleT(1300 + rint(2600), () => { setFace('normal'); nextLeg(); });
       });
     }
@@ -22599,6 +22624,16 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     /* 这一单借了小克的名字之类：任务数据里的 xk 字段，键是时机。每单每个时机只说一次 */
     function xkSay(key, delay, extra) { const x = (T().xk || {}), o = key.indexOf('at') === 0 ? (x.at || {})[key.slice(2)] : x[key]; if (!o || !o.text) return false;
       return hint('xkTask', Object.assign({ text: o.text, face: o.face || 'think', capKey: (T().id || '') + ':' + key, prio: 86, max: 1, cd: 0, delay: delay || 0, ttl: 20000 }, extra || {})); }
+    /* 这一单的随口反应：xk 字段里的数组（post 亲手发了一条、ep 短剧上了一集、news 新闻里提到了小克），每次随机挑一句；
+       不限次数，但几类共用一个冷却（xk.cd 秒，默认 40），一局里也不会把同一句连着说两遍 */
+    let xkLast = '';
+    function xkPick(key, delay, p) {
+      const x = T().xk || {}, arr = x[key]; if (!arr || !arr.length || Math.random() > (p == null ? 1 : p)) return false;
+      let o = arr[rint(arr.length)]; if (arr.length > 1 && o.text === xkLast) o = arr[(arr.indexOf(o) + 1) % arr.length];
+      if (!o || !o.text) return false;
+      const ok = hint('xkMore', { text: o.text, face: o.face || 'think', prio: 72, max: 0, cd: x.cd || 40, delay: delay || 0, ttl: 9000 });
+      if (ok) xkLast = o.text; return ok;
+    }
     function resetTrack() { spentMark = 0; offSince = {}; hist = []; lastDup = false; hoardSince = -1; flat = []; near185 = false; endPend = null; goSince = {}; unwatchedSince = -1; shownN = {}; }
     function touch() { const t = now(); lastInput = t; inputs.push(t); if (inputs.length > 30) inputs.shift(); }
     doc.addEventListener('pointerdown', e => { if (e.isTrusted) { noHold = false; unattended = false; } if (e.target && e.target.closest && e.target.closest('.xk-pet, .xk-bub, .xk-menu')) { lastInput = now(); return; } touch(); }, true);
@@ -22613,7 +22648,10 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       switch (type) {
         case 'reset':
           gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (s.fresh) saidBuy = {};
-          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.fresh) { if (!store.seen('main')) startGuide(helloFrom()); } else if (!xkSay('deal', 0, { target: SIGN, ok: () => vis($('ovIntro')) && !S().started })) fireTip('taskDeal'); });
+          /* 新开局第一次：主线引导。其余情况（续上一单，或在合同墙上直接挑了某一单开局）：这一单借了小克名字之类的话先说，没有再讲合同。
+             原来新开局一律不说，从合同墙直接挑“小克理论”时小克一声不吭（用户 2026-12-04：“只是多喝水”那句加回去） */
+          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.fresh && !store.seen('main')) { startGuide(helloFrom()); return; }
+            if (!xkSay('deal', 0, { target: SIGN, ok: () => vis($('ovIntro')) && !S().started }) && !s2.fresh) fireTip('taskDeal'); });
           break;
         case 'start':
           spentMark = s.spent || 0;
@@ -22625,7 +22663,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         case 'post': {
           const p = d.post || {}, fl = p.flags || [];
           if (!d.manual) break;
-          touch(); if (p.type !== 'tw') break;
+          touch(); xkPick('post', 900, 0.35); if (p.type !== 'tw') break;
           if (fl.indexOf('限流') >= 0) fireTip('limit', d, 600);
           else if (fl.indexOf('平台补标') >= 0) fireTip('label', d, 600);
           else if (fl.indexOf('已声明 AI') >= 0) hint('declare', { delay: 500 });
@@ -22643,7 +22681,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         }
         case 'needPatch': fireTip('patch', d, 400); break;
         case 'report': fireTip('report', d, 300); break;
-        case 'episode': if (d.manual) fireTip('firstEp', d, 1600); break;
+        case 'episode': if (d.manual && !fireTip('firstEp', d, 1600)) xkPick('ep', 2200, 0.6); break;
+        case 'news': if (/小克/.test(d.text || '')) xkPick('news', 1800, 0.8); break;   // 新闻、热搜里提到小克（小克理论那一单）
         case 'first': if (d.what === 'comment') fireTip('firstCm', d, 800); break;
         case 'milestone': if (!xkSay('at' + d.n, 2400)) fireTip('milestone', d, 1600); break;
         case 'freqWarn': mute('freqNear', 25000); break;      // 游戏自己刚提示过“发得太快”：小克不跟着说
