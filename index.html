@@ -16427,9 +16427,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
          音乐：不自己出声，也不再向播放器借。响的就是播放器正在放的那首；选配乐 = SlopMods.get('music').api.playId(id)，让播放器换歌
      DOM #stageInner 里的小预览 .rl-mini-w（div[role=button]，能拖、能切大小两档）/ 小图标 .rl-chip；#dramaBody 最后一行里的 .rl-entry（配乐 + 片库两个按钮）；
          #vWk 里的 .rl-wk（片库入口）；body 下的两个浮层 #rlView（成片查看器）、#rlPick（配乐选择器），都带 .ov，别的模块会把它们当成“有浮层开着”
-     localStorage  slop.reel.mini.v1（小预览的位置和档位）、slop.reel.marks.v1（“标出缺陷”开关）。读写都包了 try/catch，存不了就只在这一次有效
+     localStorage  slop.reel.mini.v1（小预览的位置和档位）。读写都包了 try/catch，存不了就只在这一次有效
    键盘：平时不监听。查看器 / 选择器开着时接管 Esc（关闭）和左右方向键（上一集 / 下一集），并且不让空格、回车、数字键漏到游戏里。
-   找缺陷：成片画面上只放小圆点编号（.rl-mk），文字说明和手部特写都在查看器信息栏的“缺陷”清单里（.rl-dfs）；小预览和片库缩略图里什么标记都没有。
+   找缺陷：成片画面上不放任何标记（也不贴换脸贴片），文字说明和手部特写都在查看器信息栏的“缺陷”清单里（.rl-dfs）。
    类名一律 rl- 前缀。
    调试：SlopMods.get('reel').debug
      make({ trope, set, fingers, extra, face, defect, patch, plat, q, ep, task, bgm, open, freeze, v })   set：第几套标题（0 是原来那套，1 起是 reelsets.js 的）；v：第 0 套里用第几段对白（0 / 1）  造一集并打开查看器（没解锁抽卡台也能看）
@@ -16438,8 +16438,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
      titles([情节名…])                  标题艺术字的特写
      picker()  打开配乐选择器；mini(id) 在舞台上放小预览；close() 全部关掉
      testImg(key, url)  往 SLOP_REEL_IMG 塞一张测试图（不给 url 就现画一张）；fallback(v) 强制用兜底海报
-     addLocal(file 或 Blob, 名字)  走一遍本地导入；state() / lib() 看状态（state().miniPos 是小预览的位置和档位，state().marks 是缺陷标记）
-     marks(开 / 关)  “标出缺陷”开关；hot(n) 高亮第 n 条缺陷（0 取消）；defects(id) 这一集的缺陷清单
+     addLocal(file 或 Blob, 名字)  走一遍本地导入；state() / lib() 看状态（state().miniPos 是小预览的位置和档位，state().defects 是正在看的那一集的缺陷）
+     defects(id) 这一集的缺陷清单
      miniSet({ x, y, big })  摆小预览（x / y 是 0–100）；miniReset()  回到默认位置和默认档
    地址参数（给无头浏览器截图用）：?reel=sheet[&fb=1][&plat=languo]、?reel=titles、?reel=picker、
      ?reel=ep&trope=5&set=2&plat=languo&fingers=6&defect=melt&patch=1&q=1.2&task=1&freeze=2 */
@@ -16883,10 +16883,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   const platOf = id => Core.PLATS[id] || Core.PLATS.douni;
   const platIco = id => { const u = (window.SLOP_PLAT_ICONS || {})[id]; return u ? '<img class="rl-pi" alt="" src="' + esc(u) + '">' : '<i class="rl-pi rl-pi0">' + esc(platOf(id).short) + '</i>'; };
   // 记在浏览器里的两个小偏好（隐私模式之类存不了的时候不报错，只是下次不记得）
-  const MINI_KEY = 'slop.reel.mini.v1', MARK_KEY = 'slop.reel.marks.v1';
+  const MINI_KEY = 'slop.reel.mini.v1';
   const lsGet = k => { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { window.localStorage.setItem(k, v); } catch (e) { /* 存不了：只在这一次有效 */ } };
-  const MK = { on: lsGet(MARK_KEY) !== '0' };   // “标出缺陷”：默认开
 
   /* ====================================================================== 兜底海报
      真图加载失败、或者以后新增了没有图的情节时用。程序画的 SVG，转成 data URI 当图片用（所以和真图走同一条路）。
@@ -17102,8 +17101,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   // 脸牌的后果：贴在主演脸上（真图和兜底图都用同一套坐标）
   function faceFx(ep, f) {
     const k = ep.face.k, cx = f[0], cy = f[1], r = f[2], h = r * 0.5625; let s = '';
-    if (!k && !ep.patch) return '';
-    if (ep.patch) s += '<i class="rl-paste" style="' + box(cx, cy - h * 0.1, r * 1.3) + '">' + head(ep.face.id, k) + '</i>';
+    if (!k) return '';
     if (k === 'melt') s += crop(cx, cy, r, 'rl-melt', box(cx, cy, r) + ';height:' + n2(3.4 * h) + '%') + '<i class="rl-drip" style="left:' + n2(cx - r * 0.5) + '%;top:' + n2(cy + h * 1.4) + '%;width:' + n2(r * 0.3) + '%;height:' + n2(h * 1.6) + '%"></i><i class="rl-drip" style="left:' + n2(cx + r * 0.25) + '%;top:' + n2(cy + h * 1.2) + '%;width:' + n2(r * 0.24) + '%;height:' + n2(h * 2.3) + '%"></i>';
     if (k === 'twin') { const dx = cx > 55 ? -1.55 * r : 1.55 * r; s += crop(cx, cy, r, 'rl-twin', box(cx + dx, cy + h * 0.15, r)); }
     if (k === 'flat') s += '<i class="rl-fx rl-blur" style="' + box(cx, cy, r * 0.92) + '"></i>' + crop(cx, cy + h * 0.1, r * 0.8, 'rl-squish', box(cx, cy + h * 0.1, r * 0.4));
@@ -17142,10 +17140,10 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   // 左上角的主演头像：只是“这一集抽到的是哪张脸”，不带毛病的文字（文字在信息栏的清单里）
   function castFx(ep) { return '<div class="rl-cast">' + head(ep.face.id, ep.face.k, '', !!ep.n && ep.n % 2 === 0) + '<em>主演</em></div>'; }
 
-  /* ---------- 找缺陷：画面上只有小圆点编号，说明都在画面外（查看器信息栏的“缺陷”清单） ---------- */
-  const CNUM = '零一二三四五六七八九', AR = 16 / 9, MR = 3.25;   // AR：画面高 / 宽；MR：圆点半径（画面宽的百分比，直径 6.5%）
+  /* ---------- 找缺陷：画面上不放任何标记，说明都在查看器信息栏的“缺陷”清单里 ---------- */
+  const CNUM = '零一二三四五六七八九';
   const geoOf = ep => realImg(ep) ? scOf(ep) : FB;   // 真图用情节自己的坐标，兜底海报用固定的那一套
-  // 这一集挑得出来的毛病：脸 → 手 → 补丁。编号就是这个顺序，画面上的圆点和信息栏的清单共用
+  // 这一集挑得出来的毛病：脸 → 手 → 补丁
   function defects(ep) {
     const out = [], h = ep.hand;
     if (ep.face.k) out.push({ k: 'face', lab: '脸', txt: ep.face.t });
@@ -17153,36 +17151,13 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     if (ep.patch) out.push({ k: 'patch', lab: '补丁', txt: '片头说法：“' + ep.patch + '”' });
     out.forEach((d, i) => { d.n = i + 1; }); return out;
   }
-  // 圆点放哪：脸的毛病放在脸的外上角，手的毛病放在手上，补丁放在脸另一侧的下方。
-  // 然后在想放的位置周围找一个最近的落点：不出“看得见的那一段画面”（上面是标题，下面是字幕和平台的壳子）、不压主演的脸（和多出来的那张脸）、互相不叠。
-  // sh：剧照往下挪了多少（屏幕高的百分比）。算的时候先都换成“画面宽的百分比”，最后 y 再换回“画面高的百分比”。
-  function markPos(ep, geo, sh, lg) {
-    const list = defects(ep); if (!list.length) return list;
-    const f = geo.f, cx = f[0], cy = f[1] * AR, r = f[2], s = cx > 55 ? 1 : -1, Rf = (ep.patch ? 1.3 : 1) * r + MR + 0.3;   // s：脸靠哪边，圆点就往哪边的外侧放（多出来的那张脸在另一侧）
-    const avoid = [[cx, cy, Rf]]; if (ep.face.k === 'twin') avoid.push([cx - s * 1.55 * r, cy + r * 0.15, r * 0.85 + MR]);
-    const x0 = 5, x1 = 84, y0 = (10 - sh) * AR, y1 = ((lg ? 71 : 74) - sh) * AR;
-    const want = { face: [cx + s * Rf * 0.9, cy - Rf * 0.44], hand: [geo.k[0], geo.k[1] * AR], patch: [cx - s * Rf * 0.8, cy + Rf * 0.6] }, done = [];
-    for (const d of list) {
-      const w = want[d.k]; let bx = w[0], by = w[1], bc = Infinity;
-      for (let ring = 0; ring <= 7; ring++) for (let a = 0; a < (ring ? 12 : 1); a++) {
-        const x = clamp(w[0] + Math.cos(a * Math.PI / 6) * ring * 3, x0, x1), y = clamp(w[1] + Math.sin(a * Math.PI / 6) * ring * 3, y0, y1);
-        let c = Math.hypot(x - w[0], y - w[1]);   // 离想放的位置越近越好
-        for (const o of avoid) { const ov = o[2] - Math.hypot(x - o[0], y - o[1]); if (ov > 0.5) c += 30 + ov * 6; }
-        for (const o of done) { const ov = MR * 2 + 0.8 - Math.hypot(x - o[0], y - o[1]); if (ov > 0) c += 200 + ov * 20; }
-        if (c < bc) { bc = c; bx = x; by = y; }
-      }
-      done.push([bx, by]); d.x = n2(bx); d.y = n2(by / AR);
-    }
-    return list;
-  }
-  const marksHTML = (ep, geo, sh, lg) => markPos(ep, geo, sh, lg).map(d => '<b class="rl-mk" data-df="' + d.n + '" aria-hidden="true" title="' + esc(d.lab + '：' + d.txt) + '" style="' + box(d.x, d.y, MR) + '">' + d.n + '</b>').join('');
   // 手部特写：剧照里手那一块（虚一点当底）+ 画出来的手。放在信息栏的清单里，不再贴在画面上
   const handThumb = (ep, ok) => { const k = geoOf(ep).k; return '<span class="rl-dfth' + (ok ? ' rl-ok' : '') + '" title="手部特写">' + crop(k[0], k[1], 9, 'rl-dfbg', 'left:0;top:0;width:100%') + handSVG(ep.hand, ep.seed) + '</span>'; };
   function defectsHTML(ep) {
     const list = defects(ep);
-    const h = '<section class="rl-dfs' + (MK.on ? '' : ' rl-mkoff') + '" aria-label="缺陷"><div class="rl-dfh"><b>缺陷</b><span>' + (list.length ? '挑出 ' + list.length + ' 处' : '') + '</span><label class="rl-sw"><input type="checkbox" data-rl="marks"' + (MK.on ? ' checked' : '') + '>标出缺陷</label></div>';
+    const h = '<section class="rl-dfs" aria-label="缺陷"><div class="rl-dfh"><b>缺陷</b><span>' + (list.length ? '挑出 ' + list.length + ' 处' : '') + '</span></div>';
     if (!list.length) return h + '<p class="rl-dfok">' + handThumb(ep, true) + '<span><b>没挑出毛病</b></span></p></section>';
-    return h + '<ol class="rl-dfl">' + list.map(d => '<li class="rl-df" data-df="' + d.n + '" tabindex="0" role="button" aria-pressed="false"><i class="rl-dfn">' + d.n + '</i><span class="rl-dft"><em>' + d.lab + '</em>' + esc(d.txt) + '</span>' +
+    return h + '<ol class="rl-dfl">' + list.map(d => '<li class="rl-df"><span class="rl-dft"><em>' + d.lab + '</em>' + esc(d.txt) + '</span>' +
       (d.k === 'hand' ? handThumb(ep, false) : d.k === 'patch' ? '<span class="rl-dfsw">' + head(ep.lead, null) + '<u>→</u>' + head(ep.face.id, ep.face.k) + '</span>' : '') + '</li>').join('') + '</ol></section>';
   }
   function glitchFx(ep) {
@@ -17219,21 +17194,18 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const sc = scOf(ep), lg = ep.plat === 'languo';
     const lines = (ep.patch ? [patchVO(ep)] : []).concat(linesOf(sc, ep));
     const sp = opt.mini ? 0.62 : 1, seq = [{ k: 'intro', ms: 1500 * sp }].concat(lines.map((l, i) => ({ k: 'line', i, ms: clamp(900 + l[1].length * 150, 1700, 3800) * sp }))); if (!opt.mini) seq.push({ k: 'hook', ms: 3000 });
-    const total = seq.reduce((n, x) => n + x.ms, 0); let Q = {}, G = { geo: FB, sh: SHIFT };
-    // 缺陷的小编号：小预览里没有；“标出缺陷”关着的时候一个都不放（外面那层空壳留着，好让它和剧照的慢推镜头对齐）
-    const mk = () => MK.on && !opt.mini && !opt.bare ? marksHTML(ep, G.geo, G.sh, lg) : '';
+    const total = seq.reduce((n, x) => n + x.ms, 0); let Q = {};
     function render() {
       const real = !!realImg(ep), src = imgOf(ep), geo = real ? sc : FB, bad = badEp(ep);
       P.el.className = 'rl-ph rl-p-' + (lg ? 'languo' : 'douni') + (bad ? ' rl-bad' : '') + (opt.mini ? ' rl-mini' : '') + (opt.bare ? ' rl-bare' : '') + (still() || opt.freeze != null ? ' rl-still' : '');
       // 标题压不到主演的脸：标题越高、脸越靠上，剧照就再往下让一点
       const th = titleHTML(ep, opt.mini ? 'mini' : 'full'), nl = (th.match(/rl-ln/g) || []).length / 4 - 1;
       const sh = real && !opt.mini ? clamp((nl >= 3 ? 29.5 : 25.5) + (lg ? 3 : 0) - (geo.f[1] - geo.f[2] * 0.85), SHIFT, 27) : SHIFT;
-      G = { geo, sh };
       // bare（平台 mockup 里）铺满整个框，框不一定是 9:16：剧照按 --ft / --fa 摆，让主演的脸顶落在标题下面那一条（同上面 sh 的算法，换成按框的高算）
       const fv = opt.bare ? ';--ft:' + n2(real ? (nl >= 3 ? 29.5 : 25.5) + (lg ? 3 : 0) : SHIFT) + ';--fa:' + n2(real ? (geo.f[1] - geo.f[2] * 0.85) / 100 : 0) : '';
       P.el.innerHTML = '<div class="rl-in"' + (opt.mini ? '' : ' style="--sh:' + n2(sh) + '%' + fv + '"') + '><img data-s class="rl-bgi" alt=""><div class="rl-cam"><div class="rl-pic"><img data-s class="rl-img" alt="">' +
         (opt.mini ? '' : faceFx(ep, geo.f) + castFx(ep)) + (bad ? glitchFx(ep) : '') + '</div></div><div class="rl-shade"></div>' +
-        th + (opt.mini ? '' : '<div class="rl-mks">' + mk() + '</div>') +
+        th +
         '<div class="rl-sub"><b></b><span></span></div>' +
         '<div class="rl-intro"><p>本故事纯属虚构</p><p>AI 辅助制作 · 如有雷同，是模型的问题</p></div>' +
         '<div class="rl-hook"><b>下集更精彩</b><p>' + esc(String(sc.h).split('{item}').join(ep.item)) + '</p><span>' + (lg ? '看 30 秒广告 · 解锁第 ' + (ep.n + 1) + ' 集' : '第 ' + (ep.n + 1) + ' 集 · 付费解锁 ¥0.1') + '</span></div>' +
@@ -17266,7 +17238,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     P.start = () => { clearTimeout(P.timer); if (opt.freeze != null) { P.i = clamp(opt.freeze + 1, 0, seq.length - 1); show(P.i); return; } P.i = -1; next(); };
     P.destroy = () => { P.dead = true; clearTimeout(P.timer); };
     P.refresh = () => { const i = P.i, open = Q.cm && !Q.cm.hidden; render(); if (i >= 0) show(i); if (open) P.comments(true); };
-    P.marks = () => { const m = P.el.querySelector('.rl-mks'); if (m) m.innerHTML = mk(); if (opt.onRender) opt.onRender(); };   // “标出缺陷”开关变了：只换圆点，不重画整块屏幕
     P.comments = v => {
       if (!Q.cm) return; Q.cm.hidden = !v; if (!v) return; const list = comments(ep);
       Q.cm.innerHTML = '<div class="rl-cmh"><b>' + wan(nums(ep).cm) + ' 条评论</b><button type="button" class="rl-cmx" aria-label="收起评论">×</button></div><div class="rl-cml">' + list.map(c => '<div><i style="background:' + cover(c.u) + '">' + esc(c.u.slice(0, 1)) + '</i><p><em>' + esc(c.u) + '</em>' + esc(c.t) + '</p><span>♥ ' + (c.n == null ? 12 : c.n) + '</span></div>').join('') + '</div><div class="rl-cmi">说点好听的（发不出去，评论区是机器人的）</div>';
@@ -17312,33 +17283,17 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   }
 
   /* ====================================================================== 成片查看器 */
-  const V = { el: null, open: false, ep: null, player: null, libKey: '', opt: null, hover: 0, pin: 0 };   // hover：鼠标正指着第几条缺陷；pin：点住的是第几条（0 = 没有）
+  const V = { el: null, open: false, ep: null, player: null, libKey: '', opt: null };
   const real = () => LIB;   // 片库里的全部（含调试造的）
   function ensureView() {
     if (V.el) return;
     V.el = el('div', 'ov rl-ov', '<div class="rl-view" role="dialog" aria-label="短剧成片"><button type="button" class="rl-back" data-rl="x">‹ 回去干活</button><div class="rl-vph"></div><aside class="rl-info"></aside></div>'); V.el.id = 'rlView'; V.el.hidden = true; doc.body.appendChild(V.el);
     V.el.addEventListener('click', e => {
       if (e.target === V.el) { closeView(); return; }
-      const d = e.target.closest && e.target.closest('[data-df]'); if (d) { pinDefect(+d.dataset.df); return; }   // 画面上的圆点和清单里的一条都一样：点一下高亮，再点一下取消
       const b = e.target.closest && e.target.closest('[data-rl]'); if (!b) return; const a = b.dataset.rl;
       if (a === 'x') closeView(); else if (a === 'prev') stepEp(-1); else if (a === 'next') stepEp(1); else if (a === 'bgm') openPick(V.ep);
-      else if (a === 'marks') setMarks(b.checked);
       else if (a === 'ep') { const ep = LIB.find(x => x.id === +b.dataset.id); if (ep) showEp(ep); }
     });
-    // 鼠标指到圆点或者清单里的一条：两边一起高亮。触屏没有“指着”，只认上面的点一下
-    const hov = e => { if (e.pointerType === 'touch') return; const d = e.type === 'pointerover' && e.target.closest ? e.target.closest('[data-df]') : null, n = d ? +d.dataset.df : 0; if (n !== V.hover) { V.hover = n; applyHot(); } };
-    V.el.addEventListener('pointerover', hov); V.el.addEventListener('pointerleave', hov);
-  }
-  function pinDefect(n) { V.pin = n && V.pin !== n ? n : 0; applyHot(); }
-  // 把“现在高亮第几条”刷到画面上的圆点和信息栏的清单上：这一条变亮，别的变淡
-  function applyHot() {
-    if (!V.el) return; const n = V.hover || V.pin || 0;
-    for (const x of V.el.querySelectorAll('[data-df]')) { const id = +x.dataset.df; x.classList.toggle('rl-hot', id === n); x.classList.toggle('rl-dim', !!n && id !== n); if (x.hasAttribute('aria-pressed')) x.setAttribute('aria-pressed', id === V.pin); }
-  }
-  function setMarks(v) {
-    MK.on = !!v; lsSet(MARK_KEY, MK.on ? '1' : '0'); if (!V.el) return;
-    const s = V.el.querySelector('.rl-dfs'), c = V.el.querySelector('[data-rl=marks]'); if (s) s.classList.toggle('rl-mkoff', !MK.on); if (c) c.checked = MK.on;
-    if (V.player) V.player.marks(); else applyHot();
   }
   function openView(ep, opt) {
     if (!ep) { toast('片库还是空的。', 'info'); return; }
@@ -17347,8 +17302,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     showEp(ep);
   }
   function showEp(ep) {
-    V.ep = ep; V.hover = V.pin = 0; if (V.player) V.player.destroy();
-    const po = { onRender: applyHot, onGeo: () => { if (V.open && V.ep === ep) drawInfo(); } }; if (V.opt && V.opt.freeze != null) po.freeze = V.opt.freeze;
+    V.ep = ep; if (V.player) V.player.destroy();
+    const po = { onGeo: () => { if (V.open && V.ep === ep) drawInfo(); } }; if (V.opt && V.opt.freeze != null) po.freeze = V.opt.freeze;
     V.player = mkPlayer(ep, po);
     const boxEl = V.el.querySelector('.rl-vph'); boxEl.textContent = ''; boxEl.appendChild(V.player.el); V.player.start();
     drawInfo(); syncAudio();
@@ -17380,7 +17335,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     for (const e of show) lib.appendChild(thumb(e, e === ep));
     // 手部特写用的是剧照里的那一块：真图坏了就整集换成兜底海报，再画一遍
     for (const im of box.querySelectorAll('.rl-dfs img[data-s]')) { im.addEventListener('error', () => { if (ep.noimg || V.ep !== ep) return; ep.noimg = true; if (V.player) V.player.refresh(); drawInfo(); }, { once: true }); im.src = imgOf(ep); }
-    box.querySelector('.rl-ib').scrollTop = scroll; applyHot();
+    box.querySelector('.rl-ib').scrollTop = scroll;
   }
   function thumb(e, cur) {
     const b = el('button', 'rl-th' + (cur ? ' rl-cur' : '') + (badEp(e) ? ' rl-thbad' : ''), '<span class="rl-thin"><img alt="">' + titleHTML(e, 'thumb') + '<i class="rl-thp" style="background:' + esc(platOf(e.plat).color) + '">' + esc(platOf(e.plat).short) + '</i>' + (badEp(e) ? '<i class="rl-thx">崩</i>' : '') + '<em>第 ' + e.n + ' 集 · ' + esc(e.trope) + '</em></span>');
@@ -17649,15 +17604,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 .rl-cast{position:absolute;left:3%;top:2.5%;width:13.5%;z-index:2}
 .rl-cast .rl-hd{border:.2em solid #ffe94d;box-shadow:.14em .14em 0 #000}
 .rl-cast em{display:block;position:relative;width:max-content;margin:-.75em auto 0;font:900 .95em/1.4 var(--f-b);font-style:normal;background:#ffe94d;color:#1a1420;border-radius:.7em;padding:0 .55em;box-shadow:.08em .08em 0 #000}
-.rl-paste{position:absolute;aspect-ratio:1;transform:rotate(5deg)}
-.rl-paste .rl-hd{border:.14em dashed #fff;border-radius:46%;box-shadow:0 0 0 .1em #000,0 .2em .5em rgba(0,0,0,.5)}
-/* 缺陷的小编号：画面上只有一个小圆点（直径是画面宽的 6.5%），说明在画面外的清单里。
-   这一层和剧照叠在同一个位置、跟着同一个慢推镜头走，所以圆点一直钉在毛病上；压在标题上面、字幕和平台壳子下面 */
-.rl-mks{position:absolute;left:0;top:var(--sh,${SHIFT}%);width:100%;aspect-ratio:9/16;z-index:5;pointer-events:none;transform-origin:50% 26%;animation:rl-kb 8s ease-in-out infinite alternate}
-.rl-in[data-ph=intro] .rl-mks,.rl-in[data-ph=hook] .rl-mks,.rl-in:not([data-ph]) .rl-mks{visibility:hidden}
-.rl-mk{position:absolute;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(22,14,28,.6);color:#fff;border:.06em solid rgba(255,255,255,.88);font:900 1.4em/1 var(--f-n);box-shadow:0 .06em .22em rgba(0,0,0,.45);pointer-events:auto;cursor:pointer;transition:transform .12s,opacity .12s,background-color .12s,color .12s}
-.rl-mk.rl-hot{transform:scale(1.32);background:#ffe94d;color:#1a1420;border-color:#1a1420;z-index:1}
-.rl-mk.rl-dim{opacity:.35}
 /* 崩了：重影、撕裂、色块、水印 */
 .rl-gh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;transform:translate(2.600%,-1%);filter:hue-rotate(150deg) saturate(2.5);mix-blend-mode:screen;animation:rl-gh 1.700s steps(3) infinite}
 @keyframes rl-gh{0%{transform:translate(2.600%,-1%)}33%{transform:translate(-2%,.6%)}66%{transform:translate(3.400%,1%)}100%{transform:translate(2.600%,-1%)}}
@@ -17792,21 +17738,12 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 .rl-cards em{font-style:normal;font-weight:900;font-size:13px;color:var(--muted)} .rl-cards span{color:var(--muted);font-size:12px}
 .rl-cards .rl-g{background:linear-gradient(135deg,#fff3a0,#ffd66b)} .rl-cards .rl-b{background:#ffe1dc} .rl-cards .rl-b b{color:var(--red)}
 .rl-note{margin:0;font-size:11.500px;color:var(--muted)}
-/* 缺陷清单：编号和画面上的小圆点一一对应；鼠标指着 / 点住的那一条变亮，别的变淡 */
+/* 缺陷清单 */
 .rl-dfs{border:3px solid var(--ink);border-radius:10px;background:var(--white);padding:5px 8px 7px;display:flex;flex-direction:column;gap:5px}
 .rl-dfh{display:flex;align-items:center;gap:8px} .rl-dfh>b{font-size:14px;font-weight:900} .rl-dfh>span{flex:1;min-width:0;color:var(--muted);font-size:11.500px}
-.rl-sw{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}
-.rl-sw input{-webkit-appearance:none;appearance:none;margin:0;width:32px;height:18px;flex:none;border:2px solid var(--ink);border-radius:999px;background:#d9d2c4;position:relative;cursor:pointer;transition:background-color .12s}
-.rl-sw input::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ink);transition:transform .12s}
-.rl-sw input:checked{background:var(--yellow)} .rl-sw input:checked::after{transform:translateX(14px)}
-.rl-sw input:focus-visible,.rl-df:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
 .rl-dfl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.rl-df{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:8px;background:#ffe1dc;padding:4px 6px;cursor:pointer;transition:opacity .12s,background-color .12s}
-.rl-dfn{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:900 12px/1 var(--f-n);font-style:normal;transition:transform .12s,background-color .12s,color .12s}
+.rl-df{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:8px;background:#ffe1dc;padding:4px 6px}
 .rl-dft{flex:1;min-width:0;line-height:1.35} .rl-dft em{font-style:normal;font-weight:900;color:var(--red);margin-right:6px}
-.rl-df.rl-hot{background:#fff3a0;box-shadow:0 0 0 2px var(--ink)} .rl-df.rl-hot .rl-dfn{background:#ffe94d;color:var(--ink);box-shadow:0 0 0 2px var(--ink);transform:scale(1.15)}
-.rl-df.rl-dim{opacity:.45}
-.rl-mkoff .rl-dfn{background:#a59d90}
 .rl-dfth{position:relative;flex:none;width:60px;aspect-ratio:1;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#f3d9c6;box-shadow:2px 2px 0 var(--red)}
 .rl-dfth.rl-ok{box-shadow:2px 2px 0 var(--ink)}
 .rl-dfbg{border-radius:0;aspect-ratio:auto;height:100%;filter:blur(1.500px) brightness(1.15) saturate(.8);opacity:.75} .rl-dfbg img{max-width:none}
@@ -17885,9 +17822,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'text') return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (K.open) closePick(); else closeView(); return; }
     if (!K.open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); stepEp(e.key === 'ArrowLeft' ? -1 : 1); return; }
-    // 焦点在缺陷清单的某一条上：回车 / 空格等于点它一下（这里拦在最外层，那一条自己收不到按键）
-    const df = !K.open && (e.key === 'Enter' || e.key === ' ') && t && t.closest ? t.closest('.rl-df') : null;
-    if (df) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) pinDefect(+df.dataset.df); return; }
     e.stopPropagation();   // 浮层开着：空格、回车、数字键不漏给游戏（按钮自己的回车 / 空格照常）
   }
   function init(ctx) {
@@ -17991,9 +17925,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     use: (id, epId) => { const ep = epId != null ? LIB.find(e => e.id === epId) : null; K.ep = ep; ensurePick(); const ok = useBgm(id, false); return ok ? nowId() : false; },
     preview: id => { if (!K.open) openPick(V.ep); if (id) useBgm(id, false); return nowId(); },
     lib: () => LIB.map(e => ({ id: e.id, n: e.n, trope: e.trope, plat: e.plat, q: +e.q.toFixed(2), manual: e.manual, mirror: e.mirror, guess: e.guess, hand: e.hand.n + (e.hand.x ? '·' + e.hand.x : ''), face: e.face.id + (e.face.k ? '·' + e.face.t : ''), patch: e.patch, bgm: e.bgm, views: Math.round(views(e)), target: e.post ? Math.round(e.post.target) : 0, flags: e.post ? (e.post.flags || []).join('') : '', cms: e.cms.length, debug: e.debug })),
-    // 找缺陷：marks(true / false) 开关“标出缺陷”（不给参数只读）；hot(n) 等于点一下第 n 条（0 取消）；defects(id) 这一集的清单（不给 id 就是正在看的那一集）
-    marks: v => { if (v != null) setMarks(!!v); return MK.on; },
-    hot: n => { V.pin = n ? +n : 0; applyHot(); return V.pin; },
+    // 找缺陷：defects(id) 这一集的清单（不给 id 就是正在看的那一集）
     defects: id => { const ep = id != null ? LIB.find(e => e.id === id) : V.ep || LIB[LIB.length - 1]; return ep ? defects(ep).map(d => ({ n: d.n, k: d.k, text: d.lab + '：' + d.txt })) : []; },
     // 小预览：miniSet({ x, y, big }) 摆位置 / 切档（x、y 是 0–100，会记进 localStorage）；miniReset() 回到左下角、默认档
     miniSet: o => { setMini(o); return { x: n2(M.fx * 100), y: n2(M.fy * 100), big: M.big }; },
@@ -18001,12 +17933,12 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // mini 还是原来的类名字符串；miniPos 是小预览的位置（x / y：在舞台里能走的那一段的百分之几）、档位和它现在在舞台里占的那一块（像素，相对 #stageInner）
     state: () => ({ lib: LIB.length, view: V.open, ep: V.ep ? V.ep.id : null, player: V.player ? V.player.state() : null, picker: K.open, preview: null, tab: 'mine', def: nowId(), audio: { borrowed: AU.on, id: AU.id, api: !!musicApi() }, hold: { n: holdN, mine }, paused: Core.paused, mini: M.box ? M.box.className : null, fallback: forceFb, still: still(), img: Object.keys(window.SLOP_REEL_IMG || {}).length,
       miniPos: (() => { const o = { x: n2(M.fx * 100), y: n2(M.fy * 100), big: M.big, shown: isMini(), chip: !!(M.box && M.box.classList.contains('rl-chip')), dragging: !!(M.drag && M.drag.on), box: null }; try { const h = $('stageInner'); if (M.box && h) { const a = M.box.getBoundingClientRect(), b = h.getBoundingClientRect(); o.box = { left: Math.round(a.left - b.left), top: Math.round(a.top - b.top), w: Math.round(a.width), h: Math.round(a.height), stageW: Math.round(b.width), stageH: Math.round(b.height) }; } } catch (e) { /* 量不出来就不给 */ } return o; })(),
-      marks: { on: MK.on, hover: V.hover, pin: V.pin, list: V.ep ? defects(V.ep).map(d => d.n + ' ' + d.lab + '：' + d.txt) : [], dots: V.el && V.open ? Array.from(V.el.querySelectorAll('.rl-mk')).map(m => ({ n: +m.dataset.df, left: m.style.left, top: m.style.top, hot: m.classList.contains('rl-hot'), dim: m.classList.contains('rl-dim') })) : [] } }),
+      defects: V.ep ? defects(V.ep).map(d => d.lab + '：' + d.txt) : [] }),
     posterSVG, script: SCRIPT, lines: () => Object.keys(SCRIPT).reduce((n, k) => n + SCRIPT[k].d.length + (SCRIPT[k].d2 ? SCRIPT[k].d2.length : 0), 0) + Object.keys(window.SLOP_REEL_SETS || {}).reduce((n, k) => n + window.SLOP_REEL_SETS[k].reduce((m, x) => m + x.d.length, 0), 0),
     sets: () => Core.shared.TROPES.concat(Core.shared.MEMES || []).map(tr => { const n = (tr.tpls || [tr.tpl]).length, R = window.SLOP_REEL_IMG || {}, miss = []; for (let k = 1; k < n; k++) if (!R[tr.t + '#' + k]) miss.push(k); return { trope: tr.t, sets: n, noImg: miss }; }),
   };
   /* 存档（见 mods.js）：存片库里这一单拍的成片（每条的牌、质量、配乐、评论；post 只记编号，读回来接到 Core.S.posts 里的同一个对象上）。
-     调试造的假成片不存；正开着的成片查看器、配乐面板、小预览都不存（读回来是关着的）。小预览的位置、“标出缺陷”开关本来就单独记着，不归这里管。 */
+     调试造的假成片不存；正开着的成片查看器、配乐面板、小预览都不存（读回来是关着的）。小预览的位置本来就单独记着，不归这里管。 */
   MOD.save = function () {
     const posts = (Core.S && Core.S.posts) || [], lib = [];
     for (const e of LIB) { if (e.debug || !e.post || posts.indexOf(e.post) < 0) continue; lib.push(Object.assign({}, e, { post: e.post.id })); }
