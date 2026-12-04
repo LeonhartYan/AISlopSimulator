@@ -9875,8 +9875,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     flowCostMul: 1.5, flowQ: 1.45, flowQIdle: 1.25, flowWatch: 60,        // 工作流：每条内容的 Token 是原来的几倍（三个智能体各烧一遍）；每条内容的效果是原来的几倍
     wage: 0.2,                            // 每个实习生每秒的工资（Token）。叫停了也照发，开除才停
     hire: { tw: [40, 60, 90, 130], blog: [50, 80, 120, 170], drama: [150, 220, 300, 400] },   // 招第 1–4 个人的价钱
-    distillNeed: { tw: 30, blog: 15, drama: 2 },    // 炼 Skill 要的训练数据：这条线的实习生累计产出多少条（原来 40 / 20 / 3，降到 3/4）
-    distillStaff: 2,                      // 炼 Skill 时这条线至少有几个实习生
+    distillNeed: { tw: 30, blog: 15, drama: 3 },    // 炼 Skill 要的训练数据：这条线的实习生累计产出多少条（短剧线：发 3 集就够）
+    distillStaff: { tw: 2, blog: 2, drama: 1 },     // 炼 Skill 时这条线至少有几个实习生（短剧线 1 个就行）
+    dramaRpm: 4,                          // 短剧高投入高回报：结算时短剧流量每千次的广告收入是图文的几倍
     distillCost: { tw: 200, blog: 250, drama: 500 },
     flowCost: { tw: 500, blog: 500, drama: 900 },  // 升级成工作流的价钱
     rsiNeed: 2, rsiCost: 1800, rsiOut: 1.02, rsiQ: 1.03, rsiBurn: 1.04, rsiCap: 10,   // 内部 RSI：要几条线到了工作流才能买（之后升上来的线自动并入）；价钱；每次自我改进产量 ×rsiOut、每条的效果 ×rsiQ、每条的 Token ×rsiBurn；改进到第 rsiCap 次后只涨版本号
@@ -10214,7 +10215,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   /* ---------- 结算 ---------- */
   function calcSet(fee) {
     const P = S.pend, bot = clamp(0.08 + S.pollution * 20 + S.nAuto / Math.max(1, S.nAuto + S.nMan) * 0.06 + (M.platform ? 0 : 0.42) + (S.up.synth ? BAL.synthBot : 0) + (S.un.blog ? (S.platOf.blog === 'li' ? BAL.liBot : BAL.catBot) : 0), 0, 0.95);
-    const rpm = 10 * (1 - S.pollution * 10), adTw = (P.tw + P.blog) * (1 - bot) / 1000 * rpm, adDr = P.drama * (1 - bot) / 1000 * rpm;
+    const rpm = 10 * (1 - S.pollution * 10), adTw = (P.tw + P.blog) * (1 - bot) / 1000 * rpm, adDr = P.drama * (1 - bot) / 1000 * rpm * BAL.dramaRpm;
     const sales = S.followers * 0.02, cut = adTw * 0.3 + adDr * 0.5, afterCut = adTw + adDr + sales - cut, adFee = (afterCut + P.client) * S.ad;
     let net = afterCut - adFee + P.client + P.final - P.fines; const feeAmt = fee ? Math.max(0, net) * 0.2 : 0; net = Math.max(0, net - feeAmt);
     let tok = Math.floor(net / S.tokenPrice); const owedPaid = Math.min(Math.round(S.owed), tok); tok -= owedPaid;
@@ -10222,7 +10223,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const rows = [
       { k: '图文流量', v: fmt(P.tw) + ' 次' }, { k: '博客流量', v: fmt(P.blog) + ' 次' }, { k: '短剧流量', v: fmt(P.drama) + ' 次' },
       { k: '扣：非人类流量', v: '−' + (bot * 100).toFixed(1) + '%', c: 'neg', s: '机器人看的不算钱' },
-      { k: '广告收入', v: yuan(adTw + adDr), c: 'pos' },
+      { k: '广告收入', v: yuan(adTw + adDr), c: 'pos', s: P.drama > 0 ? '短剧每千次是图文的 ' + BAL.dramaRpm + ' 倍' : '' },
       { k: '带货佣金', v: yuan(sales), c: 'pos', s: '粉丝越多越多' },
       { k: '扣：平台抽成', v: '−' + yuan(cut), c: 'neg' },
       { k: '甲方进度款', v: yuan(P.client), c: 'pos', s: P.mil ? '每涨 10 点付一次' : '这次没有' },
@@ -10472,7 +10473,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   const lineWho = (L, p, st) => L.tier === 1 ? (st ? st.name : '') : L.tier === 2 ? L.skill : L.tier === 3 ? '工作流·' + AGENTS[p < 0.25 ? 0 : p < 0.8 ? 1 : 2] : 'RSI ' + S.rsi.version;
   const hireCost = k => BAL.hire[k][Math.min(S.lines[k].staff.length, BAL.hire[k].length - 1)];
   const hireWhy = k => { const L = S.lines[k]; return L.tier >= 2 ? '这条线已经没有人了' : k === 'blog' && !S.un.blog ? '先解锁洗稿机' : k === 'drama' && !S.un.drama ? '先解锁抽卡台' : L.staff.length >= BAL.lineMax ? '满编了（' + BAL.lineMax + ' 个）' : ''; };
-  const distillWhy = k => { const L = S.lines[k]; return L.tier !== 1 ? (L.tier ? '' : '先招实习生') : L.staff.length < BAL.distillStaff ? '要 ' + BAL.distillStaff + ' 个实习生' : L.data < BAL.distillNeed[k] ? '实习生发得还不够：' + L.data + '/' + BAL.distillNeed[k] + ' 条' : ''; };
+  const distillStaff = k => { const d = BAL.distillStaff; return typeof d === 'number' ? d : (d[k] || 2); };
+  const distillWhy = k => { const L = S.lines[k]; return L.tier !== 1 ? (L.tier ? '' : '先招实习生') : L.staff.length < distillStaff(k) ? '要 ' + distillStaff(k) + ' 个实习生' : L.data < BAL.distillNeed[k] ? (k === 'drama' ? '短剧还要再发：' + L.data + '/' + BAL.distillNeed[k] + ' 集（你发的也算）' : '实习生发得还不够：' + L.data + '/' + BAL.distillNeed[k] + ' 条') : ''; };
   // 这条线现在的样子和下一步：给商店、产线监控、自动玩家用
   function lineInfo(k) {
     const L = S.lines[k], t = L.tier; let next = null;
@@ -10670,6 +10672,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       if (!S.leadFace) S.leadFace = picks[2].face; S.lastTropes.push(picks[1].title); if (S.lastTropes.length > 2) S.lastTropes.shift();
       const reports = D.reports; S.D = { step: 0, pulls: 0, cards: [], picks: [null, null, null], wait: 0, approved: false, needPatch: false, reports };
       publishDrama(q, picks[1].sub, patch, true, picks);
+      if (S.lines.drama.tier === 1) S.lines.drama.data++;   // 短剧线有实习生在学：你亲手发的这一集也算它的训练数据
     },
     unlock(key) { if (S.un[key] || !UNLOCK[key]) return false;
       if (key === 'drama') { const why = dramaLock(); if (why) { toast('抽卡台还不能开：' + why, 'info'); emit('locked', { key, why }); return false; } }
@@ -19914,12 +19917,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const againName = () => { const b = $('againB'); return (b && b.textContent) || '再来一局'; };
     // 产线这一侧，眼下最该做的一件事（条件够、钱也够的）：该炼 Skill → 能上 RSI → 能上工作流 → 没人的线招第一个人 → 只有一个人的线再招一个。没有就返回 null
     function lineTodo() {
-      const s = S(); if (!s || !s.lines) return null; const tok = s.token, ds = bal('distillStaff', 2), shop = t => [t, '#btnShop'], hid = { tw: 'intern', blog: 'site', drama: 'gacha' };
+      const s = S(); if (!s || !s.lines) return null; const tok = s.token, dsB = bal('distillStaff', 2), ds = k => (typeof dsB === 'number' ? dsB : (dsB && dsB[k]) || 2), shop = t => [t, '#btnShop'], hid = { tw: 'intern', blog: 'site', drama: 'gacha' };
       for (const k of LNS) { const i = LI(k), n = i.next; if (i.tier === 1 && n && n.what === 'distill' && !n.why && tok >= n.cost) return { key: 'distill', line: k, cost: n.cost, target: shop(sbtn('distill-' + k)) }; }
       { const r = upI('rsi'); if (r && !r.full && !r.why && !(s.rsi || {}).on && tok >= r.cost) return { key: 'rsi', cost: r.cost, target: shop(sbtn('rsi')) }; }
       for (const k of LNS) { const i = LI(k), n = i.next; if (i.tier === 2 && n && n.what === 'workflow' && !n.why && tok >= n.cost) return { key: 'flow', line: k, cost: n.cost, target: shop(sbtn('flow-' + k)) }; }
       for (const k of LNS) { const i = LI(k); if (i.tier === 0 && i.hire && !i.hire.why && tok >= i.hire.cost + (k === 'drama' ? epCost() : 0)) return { key: 'hire', line: k, cost: i.hire.cost, target: shop(sbtn(hid[k])) }; }
-      for (const k of LNS) { const i = LI(k); if (i.tier === 1 && i.staff < ds && i.hire && !i.hire.why && tok >= i.hire.cost + (k === 'drama' ? epCost() : 0)) return { key: 'hire2', line: k, cost: i.hire.cost, target: shop(sbtn(hid[k])) }; }
+      for (const k of LNS) { const i = LI(k); if (i.tier === 1 && i.staff < ds(k) && i.hire && !i.hire.why && tok >= i.hire.cost + (k === 'drama' ? epCost() : 0)) return { key: 'hire2', line: k, cost: i.hire.cost, target: shop(sbtn(hid[k])) }; }
       return null;
     }
     // 平台这一侧：这一单合同点了名，而且算上平台自己的规矩，换到同类的另一个平台明显更划算（至少高 8%）。返回 null 就是不用换
