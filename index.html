@@ -1532,6 +1532,31 @@ img,svg,canvas{-webkit-user-drag:none}
 /* 图文机面板（2026-12-04）：星级和买量按钮只留在机器上（星级屏 + 买量键），界面上不再重复 */
 #twStars,#btnBuy{display:none!important}
 
+/* 洗稿机查重率（2026-12-04）：条上画过审线范围，绿稳过 / 黄看运气 / 红过不了，黑针是现在的查重率；下面那行说明字不要了 */
+#blogNote:empty{display:none!important}
+.washrow .meter .mbar.dupz,.meter .mbar.dupz{display:block;position:relative;flex:1 1 auto;width:auto;min-width:64px;height:12px;margin:0 2px;overflow:visible;border:2px solid var(--ink);border-radius:7px;
+  background:linear-gradient(90deg,#5cc85a 0 var(--a,45%),#ffd23a var(--a,45%) var(--b,55%),#ff5a4e var(--b,55%) 100%)}
+.mbar.dupz i{position:absolute;top:-6px;bottom:-6px;left:var(--v,50%);width:5px!important;margin-left:-2.5px;background:var(--ink)!important;border-radius:3px;box-shadow:0 0 0 2px #fff;transition:left .2s linear}
+#mDupBox{transition:background-color .2s;flex:1 1 220px;min-width:200px} #mDupBox .mbar.dupz{min-width:96px}
+#mDupBox[data-z="ok"]{background:#e4f8dc} #mDupBox[data-z="ok"] b{color:#23852a}
+#mDupBox[data-z="mid"]{background:#fff3c2} #mDupBox[data-z="mid"] b{color:#a26a00}
+#mDupBox[data-z="bad"]{background:#ffe0dc} #mDupBox[data-z="bad"] b{color:#c8281c}
+
+/* 抽卡台（2026-12-04）：面板上只留平台和集名。第几格、手/情节/人脸、提示句都不显示（桌上的三格牌位已经看得到） */
+#dShot,#dPicked,#dNote,#dAsk,#dAskTip{display:none!important}
+
+/* 脸对不上：直接弹窗选说法，不在面板里做 */
+#dPatch.patch-ov,body.lite #dPatch.patch-ov{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:16px;background:rgba(12,8,18,.62);margin:0}
+#dPatch.patch-ov[hidden],body.lite #dPatch.patch-ov[hidden]{display:none}
+.patch-card{width:min(420px,100%);background:var(--paper,#fff8ea);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:18px 18px 20px;text-align:center;animation:patch-in .28s cubic-bezier(.2,1.6,.4,1)}
+.patch-card h3{margin:0 0 4px;font-family:var(--f-d);font-weight:400;font-size:30px;color:var(--pink,#ff4f8b);-webkit-text-stroke:1px var(--ink)}
+.patch-faces{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 14px;font-size:34px}
+.patch-faces u{text-decoration:none;font-size:24px;color:var(--red)}
+.patch-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.patch-opts button{min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--yellow);color:var(--ink);font:700 16px/1.25 inherit;font-family:inherit;padding:6px 8px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.patch-opts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@keyframes patch-in{from{transform:scale(.7);opacity:0}}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -2411,7 +2436,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
                 <button type="button" class="stepb" id="spinUp" aria-label="替换强度加 5" title="加 5">+</button>
                 <input type="range" class="stk" id="spinS" min="0" max="100" value="30" aria-label="替换强度">
               </div>
-              <div class="meter"><span>查重率</span><div class="mbar red"><i id="bDup"></i></div><b id="mDup">73%</b></div>
+              <div class="meter" id="mDupBox"><span>查重率</span><div class="mbar dupz" id="dupBar" aria-hidden="true"><i id="bDup"></i></div><b id="mDup">73%</b></div>
               <div class="meter"><span>可读性</span><div class="mbar green"><i id="bRead"></i></div><b id="mRead">100%</b></div>
               <button class="big b-pub" id="btnWash"><b>开洗</b><small>3 Token<span class="kh"> · 空格</span></small></button>
             </div>
@@ -3593,12 +3618,15 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '沪漂女生', s: 2 }, { t: '985 学姐', s: 2 }, { t: '二胎宝妈', s: 3 }, { t: '独居三年', s: 1 }, { t: '水果店店主的女儿', s: 3 }, { t: '营养师闺蜜', s: 2 }, { t: '00 后整顿果盘', s: 1 }, { t: '月薪三千', s: 2 }],
       [{ t: '橙子马上要买不起了', s: 2 }, { t: '我连夜囤了五箱橙子', s: 3 }, { t: '超市的橙子已经限购', s: 3 }, { t: '原来橙子才是真正的理财', s: 1 }, { t: '今年可能是最后一年吃得起橙', s: 3 }, { t: '橙子自由比车厘子自由还难', s: 2 }, { t: '果农亲戚说今年没货了', s: 2 }, { t: '橙价翻倍前最后的提醒', s: 1 }],
     ],
-    // 爆款词库换上来的煽动词（core.js 的 applyLex 读）：一级换前 2 个、二级前 4 个、三级全部（第一、三个转轮 7 个，第二个 6 个）。
+    // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
     // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
     lexWords: [
-      [{ t: '必须曝光', s: 3 }, { t: '忍不了了', s: 3 }, { t: '细思极恐', s: 3 }, { t: '炸了', s: 3 }, { t: '刺痛了谁', s: 3 }, { t: '寒心', s: 4 }, { t: '彻底怒了', s: 4 }],
-      [{ t: '被割韭菜的打工人', s: 3 }, { t: '县城回来的表姐', s: 3 }, { t: '北上广中产', s: 3 }, { t: '果园二代', s: 3 }, { t: '反卷的 00 后', s: 4 }, { t: '退休教师我妈', s: 4 }],
-      [{ t: '有钱人早就在囤了', s: 3 }, { t: '果商不说媒体不报的真相', s: 3 }, { t: '城里人吃不上乡下人卖不出', s: 3 }, { t: '穷人连橙子都不配吃了', s: 3 }, { t: '这届年轻人连橙子都吃不起', s: 3 }, { t: '橙子背后的利益链看完沉默', s: 4 }, { t: '再不囤你就是下一个韭菜', s: 4 }],
+      [{ t: '必须曝光', s: 3 }, { t: '忍不了了', s: 3 }, { t: '细思极恐', s: 3 }, { t: '炸了', s: 3 }, { t: '刺痛了谁', s: 3 }, { t: '寒心', s: 4 }, { t: '彻底怒了', s: 4 },
+        { t: '笑死，还有人不信', s: 4 }, { t: '活该你吃不起', s: 5 }, { t: '蠢到家了', s: 4 }, { t: '别装了', s: 4 }],
+      [{ t: '被割韭菜的打工人', s: 3 }, { t: '县城回来的表姐', s: 3 }, { t: '北上广中产', s: 3 }, { t: '果园二代', s: 3 }, { t: '反卷的 00 后', s: 4 }, { t: '退休教师我妈', s: 4 },
+        { t: '笑看韭菜的果商千金', s: 4 }, { t: '早就囤满仓的过来人', s: 4 }, { t: '被你们蠢笑的果农', s: 5 }, { t: '一眼看穿你的博主', s: 4 }],
+      [{ t: '有钱人早就在囤了', s: 3 }, { t: '果商不说媒体不报的真相', s: 3 }, { t: '城里人吃不上乡下人卖不出', s: 3 }, { t: '穷人连橙子都不配吃了', s: 3 }, { t: '这届年轻人连橙子都吃不起', s: 3 }, { t: '橙子背后的利益链看完沉默', s: 4 }, { t: '再不囤你就是下一个韭菜', s: 4 },
+        { t: '还在等降价的人脑子是摆设吗', s: 5 }, { t: '吃不起橙子别怪别人，怪你自己', s: 5 }, { t: '劝你别囤的人自己早囤满了', s: 4 }, { t: '你们骂得越凶它涨得越快', s: 4 }],
     ],
     bonus: { '4|6': 2, '2|1': 2, '7|5': 2, '5|4': 1, '0|2': 1, '1|3': 1 },
 
@@ -3792,12 +3820,15 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '旅行博主', s: 2 }, { t: '返乡青年', s: 2 }, { t: '鹿鸣本地人', s: 3 }, { t: '辞职旅居的姐妹', s: 2 }, { t: '去过 40 国的人', s: 3 }, { t: '摄影师男友', s: 1 }, { t: '特种兵大学生', s: 1 }, { t: '社恐女生', s: 2 }],
       [{ t: '人少景美还不要门票', s: 2 }, { t: '趁还没火赶紧去', s: 3 }, { t: '这里的湖像没人来过', s: 3 }, { t: '藏在地图上找不到的县', s: 2 }, { t: '本地人不让我发的秘境', s: 3 }, { t: '人生必去的小众县城', s: 1 }, { t: '在水塔底下坐了一下午', s: 2 }, { t: '不去会后悔一辈子', s: 1 }],
     ],
-    // 爆款词库换上来的煽动词（core.js 的 applyLex 读）：一级换前 2 个、二级前 4 个、三级全部（第一、三个转轮 7 个，第二个 6 个）。
+    // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
     // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
     lexWords: [
-      [{ t: '炸裂', s: 3 }, { t: '必须曝光', s: 3 }, { t: '本地人怒了', s: 3 }, { t: '狠狠共情', s: 3 }, { t: '集体破防', s: 3 }, { t: '破大防', s: 4 }, { t: '凭什么', s: 4 }],
-      [{ t: '被网红景区坑过的人', s: 3 }, { t: '县城原住民', s: 3 }, { t: '月薪两千的县城青年', s: 3 }, { t: '逃离北上广的打工人', s: 3 }, { t: '小镇做题家', s: 4 }, { t: '被游客挤走的老居民', s: 4 }],
-      [{ t: '网红景区全是骗局', s: 3 }, { t: '游客一来本地人就遭殃', s: 3 }, { t: '大城市的人根本不配来', s: 3 }, { t: '有人在悄悄毁掉这个县', s: 3 }, { t: '外地人都在抢我们的湖', s: 3 }, { t: '凭什么好地方都被大城市占了', s: 4 }, { t: '再火下去就没你的份了', s: 4 }],
+      [{ t: '炸裂', s: 3 }, { t: '必须曝光', s: 3 }, { t: '本地人怒了', s: 3 }, { t: '狠狠共情', s: 3 }, { t: '集体破防', s: 3 }, { t: '破大防', s: 4 }, { t: '凭什么', s: 4 },
+        { t: '真当我们是傻子', s: 4 }, { t: '恶心透了', s: 5 }, { t: '别来沾边', s: 4 }, { t: '笑不活了', s: 4 }],
+      [{ t: '被网红景区坑过的人', s: 3 }, { t: '县城原住民', s: 3 }, { t: '月薪两千的县城青年', s: 3 }, { t: '逃离北上广的打工人', s: 3 }, { t: '小镇做题家', s: 4 }, { t: '被游客挤走的老居民', s: 4 },
+        { t: '看透游客嘴脸的本地人', s: 4 }, { t: '家乡被网红毁了的人', s: 5 }, { t: '专宰打卡客的民宿老板', s: 4 }, { t: '骂醒你的旅行博主', s: 4 }],
+      [{ t: '网红景区全是骗局', s: 3 }, { t: '游客一来本地人就遭殃', s: 3 }, { t: '大城市的人根本不配来', s: 3 }, { t: '有人在悄悄毁掉这个县', s: 3 }, { t: '外地人都在抢我们的湖', s: 3 }, { t: '凭什么好地方都被大城市占了', s: 4 }, { t: '再火下去就没你的份了', s: 4 },
+        { t: '只会摆拍的游客能不能别来', s: 5 }, { t: '你那点工资也配谈旅居', s: 5 }, { t: '朋友圈装文艺的都给我闭嘴', s: 4 }, { t: '骂鹿鸣土的人后来都偷偷来了', s: 4 }],
     ],
     bonus: { '2|4': 2, '4|3': 2, '5|2': 1, '1|6': 1, '6|1': 1, '3|0': 1 },
 
@@ -4110,12 +4141,15 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '三甲退休主任（自称）', s: 3 }, { t: '营养师闺蜜', s: 2 }, { t: '三岁娃的宝妈', s: 2 }, { t: '孝顺女儿', s: 2 }, { t: '退休药房阿姨', s: 2 }, { t: '养生博主', s: 1 }, { t: '海归营养学硕士', s: 3 }, { t: '跳广场舞的王姨', s: 1 }],
       [{ t: '中老年人都在补橙皮素', s: 2 }, { t: '橙皮素才是被忽视的营养', s: 1 }, { t: '研究表明每天一粒就够', s: 3 }, { t: '我给爸妈买了三瓶', s: 2 }, { t: '橙子皮里藏着的秘密', s: 2 }, { t: '专家都在悄悄补', s: 3 }, { t: '吃橙子不吃皮等于白吃', s: 3 }, { t: '橙皮素为什么突然火了', s: 1 }],
     ],
-    // 爆款词库换上来的煽动词（core.js 的 applyLex 读）：一级换前 2 个、二级前 4 个、三级全部（第一、三个转轮 7 个，第二个 6 个）。
+    // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
     // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
     lexWords: [
-      [{ t: '太可怕了', s: 3 }, { t: '紧急扩散', s: 3 }, { t: '子女必看', s: 3 }, { t: '震惊医学界', s: 3 }, { t: '看完沉默了', s: 3 }, { t: '不转不是中国人', s: 4 }, { t: '已经晚了', s: 4 }],
-      [{ t: '不孝顺的子女', s: 3 }, { t: '被耽误的老人', s: 3 }, { t: '偷偷停药的大爷', s: 3 }, { t: '被骗过的老干部', s: 3 }, { t: '不信养生的年轻人', s: 4 }, { t: '内部人士', s: 4 }],
-      [{ t: '年轻人根本不懂父母的苦', s: 3 }, { t: '药厂最怕你知道这个', s: 3 }, { t: '孝不孝顺就看这一步', s: 3 }, { t: '医院不会告诉你的秘密', s: 3 }, { t: '不给爸妈买就是不孝', s: 3 }, { t: '那些药越吃越伤身', s: 4 }, { t: '再不补就来不及了', s: 4 }],
+      [{ t: '太可怕了', s: 3 }, { t: '紧急扩散', s: 3 }, { t: '子女必看', s: 3 }, { t: '震惊医学界', s: 3 }, { t: '看完沉默了', s: 3 }, { t: '不转不是中国人', s: 4 }, { t: '已经晚了', s: 4 },
+        { t: '愚孝', s: 4 }, { t: '活该生病', s: 5 }, { t: '别再害爸妈了', s: 4 }, { t: '蠢哭了', s: 4 }],
+      [{ t: '不孝顺的子女', s: 3 }, { t: '被耽误的老人', s: 3 }, { t: '偷偷停药的大爷', s: 3 }, { t: '被骗过的老干部', s: 3 }, { t: '不信养生的年轻人', s: 4 }, { t: '内部人士', s: 4 },
+        { t: '看透医院的前药代', s: 4 }, { t: '被不孝子气病的老人', s: 5 }, { t: '骂醒子女的老专家（自称）', s: 4 }, { t: '给婆婆买三瓶的模范儿媳', s: 4 }],
+      [{ t: '年轻人根本不懂父母的苦', s: 3 }, { t: '药厂最怕你知道这个', s: 3 }, { t: '孝不孝顺就看这一步', s: 3 }, { t: '医院不会告诉你的秘密', s: 3 }, { t: '不给爸妈买就是不孝', s: 3 }, { t: '那些药越吃越伤身', s: 4 }, { t: '再不补就来不及了', s: 4 },
+        { t: '不给爸妈补的子女别装孝顺', s: 5 }, { t: '说它是骗局的都收了药厂的钱', s: 5 }, { t: '爸妈的病就是被你拖出来的', s: 4 }, { t: '不信的人等着后悔吧', s: 4 }],
     ],
     bonus: { '3|3': 2, '0|5': 2, '7|0': 2, '1|4': 1, '6|2': 1, '2|6': 1 },
 
@@ -4305,12 +4339,15 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '普通上班族', s: 1 }, { t: '体制内', s: 1 }, { t: '外卖小哥', s: 1 }, { t: '前月薪三千', s: 2 }, { t: '大厂离职', s: 2 }, { t: '三胎宝妈', s: 2 }, { t: '小克理论第 30 天', s: 3 }, { t: '负债二十万', s: 3 }],
       [{ t: '睡满十二小时，年薪翻倍', s: 3 }, { t: '一桶大水喝出松弛感', s: 2 }, { t: '薄肌才是硬通货', s: 2 }, { t: '一天两万步，老板加薪了', s: 3 }, { t: '先冲再说，我辞职了', s: 2 }, { t: '大水大睡，三个月', s: 1 }, { t: '早睡早起不如大睡', s: 1 }, { t: '克系思维改变一生', s: 2 }],
     ],
-    // 爆款词库换上来的煽动词（core.js 的 applyLex 读）：一级换前 2 个、二级前 4 个、三级全部（第一、三个转轮 7 个，第二个 6 个）。
+    // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
     // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
     lexWords: [
-      [{ t: '醒醒吧', s: 3 }, { t: '扎心了', s: 3 }, { t: '残酷真相', s: 3 }, { t: '别再被骗了', s: 3 }, { t: '彻底清醒', s: 3 }, { t: '狠狠打脸', s: 4 }, { t: '穷人思维', s: 4 }],
-      [{ t: '被老板 PUA 的打工人', s: 3 }, { t: '35 岁被裁的中年人', s: 3 }, { t: '靠爸妈的富二代', s: 3 }, { t: '还在卷的同事', s: 3 }, { t: '月入十万的 00 后', s: 4 }, { t: '看不起我的亲戚', s: 4 }],
-      [{ t: '老板最怕你知道这个', s: 3 }, { t: '穷人越努力越穷', s: 3 }, { t: '卷的人都被淘汰了', s: 3 }, { t: '上班就是给别人打工', s: 3 }, { t: '躺赢的人从不加班', s: 3 }, { t: '你不行是因为你太勤奋', s: 4 }, { t: '学历没用了早点认清', s: 4 }],
+      [{ t: '醒醒吧', s: 3 }, { t: '扎心了', s: 3 }, { t: '残酷真相', s: 3 }, { t: '别再被骗了', s: 3 }, { t: '彻底清醒', s: 3 }, { t: '狠狠打脸', s: 4 }, { t: '穷人思维', s: 4 },
+        { t: '活该你穷', s: 5 }, { t: '笑死人了', s: 4 }, { t: '韭菜都这样', s: 4 }, { t: '别洗了', s: 4 }],
+      [{ t: '被老板 PUA 的打工人', s: 3 }, { t: '35 岁被裁的中年人', s: 3 }, { t: '靠爸妈的富二代', s: 3 }, { t: '还在卷的同事', s: 3 }, { t: '月入十万的 00 后', s: 4 }, { t: '看不起我的亲戚', s: 4 },
+        { t: '笑看同事加班的前卷王', s: 4 }, { t: '靠躺平碾压学霸的学渣', s: 5 }, { t: '把老板炒了的实习生', s: 4 }, { t: '早就财务自由的过来人', s: 4 }],
+      [{ t: '老板最怕你知道这个', s: 3 }, { t: '穷人越努力越穷', s: 3 }, { t: '卷的人都被淘汰了', s: 3 }, { t: '上班就是给别人打工', s: 3 }, { t: '躺赢的人从不加班', s: 3 }, { t: '你不行是因为你太勤奋', s: 4 }, { t: '学历没用了早点认清', s: 4 },
+        { t: '加班到凌晨的都是蠢货', s: 5 }, { t: '你穷就穷在太听老板的话', s: 5 }, { t: '骂小克理论的人还在挤地铁', s: 4 }, { t: '打工人的努力只配感动自己', s: 4 }],
     ],
     bonus: { '7|4': 2, '0|0': 2, '2|3': 1, '6|5': 1, '4|2': 1 },
 
@@ -7217,11 +7254,20 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 
     /* ---------- 接口 ---------- */
     // list[i][k]：字符串，或者 { t, hot }（hot = 买词库换上来的煽动词，画成红的）
+    // 转轮只有 8 个面，词可以更多（买“爆款词库”加进来的）：pool 存全部的词，停在第 k 个词时把它写到第 k % 8 个面上再转过去
+    const pool = [[], [], []];
     function setItems(list) {
       if (!list) return;
       for (let i = 0; i < 3; i++) { if (!list[i]) continue; items[i] = []; hot[i] = [];
-        for (let k = 0; k < REEL.cells; k++) { const x = list[i][k], o = x && typeof x === 'object'; items[i].push(x == null ? '' : String(o ? x.t : x)); hot[i].push(!!(o && x.hot)); }
+        pool[i] = list[i].map(x => { const o = x && typeof x === 'object'; return { t: x == null ? '' : String(o ? x.t : x), hot: !!(o && x.hot) }; });
+        for (let k = 0; k < REEL.cells; k++) { const p = pool[i][k] || { t: '', hot: false }; items[i].push(p.t); hot[i].push(p.hot); }
         redrawReel(i); }
+    }
+    // 第 i 个转轮要停在池子里第 k 个词：那个面上写的不是它就改写，返回面的序号
+    function place(i, k) {
+      const c = clampIdx(k), p = pool[i][k | 0]; if (!p) return c;
+      if (items[i][c] !== p.t || hot[i][c] !== p.hot) { items[i][c] = p.t; hot[i][c] = p.hot; redrawReel(i); }
+      return c;
     }
     // 星级屏和买量键：base 本来几星，star 现在几星（含买的），hot 这条标题里有几个煽动词；cost 下一颗星的价钱，full 已经五星，can 现在能不能买
     function setStars(o) {
@@ -7232,7 +7278,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     function setReels(idx, immediate) {
       idx = idx || [0, 0, 0]; spinState = null;
       for (let i = 0; i < 3; i++) {
-        const r = reels[i], k = clampIdx(idx[i]); r.idx = k;
+        const r = reels[i], k = place(i, idx[i]); r.idx = k;
         if (immediate) { r.spin = null; r.ang = cellAng(k); r.mesh.rotation.x = r.ang; setBlur(r, false); continue; }
         const base = cellAng(k), to = base + Math.ceil((r.ang - base) / TAU - 1e-6) * TAU;
         if (Math.abs(to - r.ang) < 1e-4) { r.spin = null; r.ang = to; continue; }
@@ -7245,7 +7291,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       for (let i = 0; i < 3; i++) {
         const r = reels[i];
         if (held[i]) { if (r.spin) { r.spin = null; r.ang = cellAng(r.idx); setBlur(r, false); } continue; }   // 按住的转轮不动
-        const k = clampIdx(target[i]), ts = STOP[i], base = cellAng(k); r.idx = k;
+        const k = place(i, target[i]), ts = STOP[i], base = cellAng(k); r.idx = k;
         const to = base + Math.ceil((r.ang + 13 * ts - base) / TAU) * TAU;
         r.spin = { t: 0, from: r.ang, to, ts, over: 0.17, stopped: false, quiet: false };
         doneAt = Math.max(doneAt, ts + 0.32);
@@ -10854,9 +10900,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     prepay: 500, prepayDrama: 600, dramaGrant: 600,        // 预付；带着已解锁的抽卡台开局时的预付
     dupWin: 8, dupMul: 0.5, dupFloor: 0.1, dupReg: 0.5,   // 没有平台管的那一单：最近 dupWin 条里每有一条同标题，效果 ×dupMul，最低 dupFloor；每条重复的让监管关注 +dupReg
     satN: 10,                             // 没有平台管的那一单：20 秒内发超过 satN 条，这一条的效果按 satN / 条数 打折
-    // 爆款词库（升级 lex 的等级 0–3）：每级把三个转轮上分最低的几格换成任务文件 lexWords 里的煽动词（累计：一级 6 个、二级 12 个、三级 20 个）。
+    // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
     // 标题里每有一个煽动词：有平台管的单 hotRisk 的机会被判“违规”（效果打折、健康分 −hotHp，每 hotStrikeEvery 次违规记 1 次警示）；所有单监管关注 +hotReg
-    lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [7, 6, 7]], hotRisk: 0.05, hotHp: 6, hotReg: 0.12, hotStrikeEvery: 4,
+    lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotRisk: 0.05, hotHp: 6, hotReg: 0.12, hotStrikeEvery: 4,
 
     /* ---- 产线人事（图文线 tw / 洗稿线 blog / 短剧线 drama）---- */
     lineMax: 4,                           // 一条线最多几个实习生
@@ -11096,16 +11142,13 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   function twBuyInfo() { const n = S.twBuy || 0, sc = twScore(S.reel), base = twStarOf(sc), star = twStarOf(sc + BAL.buyStarScore * n); return { n, base, star, full: star >= 5, cost: BAL.buyStar[Math.min(n, BAL.buyStar.length - 1)] }; }
   const twScore = c => T.reels[0][c[0]].s + T.reels[1][c[1]].s + T.reels[2][c[2]].s + ((T.bonus || {})[c[1] + '|' + c[2]] || 0);   // 词库不再直接加分：换上来的煽动词本身分高
   const twHot = c => [0, 1, 2].filter(i => (T.reels[i][c[i]] || {}).hot).length;   // 这条标题里有几个煽动词
-  // 爆款词库：T 换成任务对象的浅拷贝，reels 是换过词的那一份（任务文件本身不动）。换哪几格：先换不在加分组合里的、分低的；
-  // 顺序只看原来的转轮，所以升一级只是在原来换过的基础上再多换几格，已经换上来的词不变
+  // 爆款词库：T 换成任务对象的浅拷贝，reels 是加过词的那一份（任务文件本身不动）。
+  // 煽动词是“加进”转轮的随机池，不换掉原来的词：原来的 8 个词序号不变（存档、加分组合都照旧），新词接在后面；升一级就多接几个
   function applyLex() {
     const B = TASKS[S.taskIdx] || T; if (!B.lexWords) { T = B; return; }
     const n = BAL.lexSwap[clamp(lv('lex'), 0, BAL.lexSwap.length - 1)];
-    T = Object.assign({}, B, { reels: B.reels.map((r, i) => {
-      const out = r.slice(), add = B.lexWords[i] || [], k = Math.min(n[i], add.length, out.length - 1), bon = new Set();
-      for (const key of Object.keys(B.bonus || {})) { const ab = key.split('|'); if (i === 1) bon.add(+ab[0]); if (i === 2) bon.add(+ab[1]); }
-      out.map((x, j) => j).sort((a, b) => (bon.has(a) - bon.has(b)) || (r[a].s - r[b].s) || (a - b)).slice(0, k).forEach((j, m) => { out[j] = Object.assign({ hot: 1 }, add[m]); });
-      return out; }) });
+    T = Object.assign({}, B, { reels: B.reels.map((r, i) => r.concat((B.lexWords[i] || []).slice(0, n[i]).map(x => Object.assign({ hot: 1 }, x)))) });
+    for (let i = 0; i < 3; i++) if (S.reel && S.reel[i] >= T.reels[i].length) S.reel[i] = 0;   // 换单、降级后序号超出就回到第一格
   }
   const twTitle = c => T.reels[0][c[0]].t + '！' + T.reels[1][c[1]].t + '：' + T.reels[2][c[2]].t;
   // 有平台管的单：和最近 6 篇（装了喷枪是 2 篇）里任意一篇相同就算重复。平台自己当甲方的那一单：看最近 dupWin 篇里有几篇相同
@@ -11362,7 +11405,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     Object.defineProperty(o, 'd', { enumerable: true, get: () => '替你自动发。每人每分钟工资 ' + Math.round(BAL.wage * 60) + ' Token。' });
     o.req = () => !o.why(); UPS.push(o); }
   // 机器（mach：改的是哪一台，招聘采购里按机器分组）
-  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上换进更煽动、更挑对立的新词（标红），标题分更高，违规风险也更高。', fx: l => '转轮上换进 ' + [6, 12, 20][l - 1] + ' 个煽动词（标红）。标题里每有一个，被判违规的机会 +' + Math.round(BAL.hotRisk * 100) + '%' });
+  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上加进更煽动、更挑对立的新词（标红），标题分更高，违规风险也更高。', fx: l => '转轮上加进 ' + (l >= 3 ? '全部' : [6, 12][l - 1] + ' 个') + '煽动词（标红）。标题里每有一个，被判违规的机会 +' + Math.round(BAL.hotRisk * 100) + '%' });
   defUp({ id: 'reel', sec: 'mach', mach: 'tw', icon: '铅', n: '灌铅转轮', costs: [120, 280, 600], d: '拉杆更容易出高分词。', fx: l => '重摇概率 ' + [25, 45, 65][l - 1] + '%' });
   defUp({ id: 'typo', sec: 'mach', mach: 'tw', icon: '错', n: '错别字喷枪', costs: [120, 260, 520], d: '加点错字，重复的不容易被抓。',
     fx: l => ['重复只看最近 2 篇（原来 6 篇）；实习生照抄的不再算同质化', '再加：被补打 AI 标识的概率 12% → 6%', '再加：被限流的那条流量 30% → 60%，不扣健康分'][l - 1] });
@@ -11522,7 +11565,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   }
   function syncUp() { for (const k of LINES) { const L = S.lines[k], id = LINE_UP[k]; if (L.tier > 0) S.up[id] = 1; else delete S.up[id]; if (L.off) S.autoOff[id] = true; else delete S.autoOff[id]; L.version = L.tier === 4 ? S.rsi.version : ''; } }
   function setIdle(k, L, why) { if (L.idle === why) return; L.idle = why; if (!why) return; emit('lineIdle', { line: k, why }); if (k === 'drama' && (why === 'token' || why === 'rate')) emit('autoIdle', { id: 'gacha', why }); }
-  const rndCombo = () => [0, 1, 2].map(() => Math.floor(Math.random() * 8));
+  const rndCombo = () => [0, 1, 2].map(i => Math.floor(Math.random() * T.reels[i].length));   // 词库加进来的煽动词也在池子里
   function bestCombo(n) { let best = null; for (let i = 0; i < n; i++) { const x = rndCombo(); if (twDup(x)) continue; if (!best || twScore(x) > twScore(best)) best = x; } return best || rndCombo(); }
   // 接下一条活：这一条是谁做、做什么，现在就定下来
   function rollJob(k, L) {
@@ -11531,7 +11574,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const J = { t: 0, need, st }; let title;
     if (k === 'tw') {
       if (L.tier >= 2) J.c = bestCombo(L.tier >= 3 ? 3 : 2);
-      else if (q(st, 'copy') && S.lastManCombo && S.t - S.lastTwT <= 30 && Math.random() < BAL.copyP) { J.c = S.lastManCombo.slice(); const i = Math.floor(Math.random() * 3); J.c[i] = (J.c[i] + 1 + Math.floor(Math.random() * 7)) % 8; J.copy = true; }   // 照抄时换掉一个词，换成的一定和原来不同
+      else if (q(st, 'copy') && S.lastManCombo && S.t - S.lastTwT <= 30 && Math.random() < BAL.copyP) { J.c = S.lastManCombo.slice(); const i = Math.floor(Math.random() * 3); { const L = T.reels[i].length; J.c[i] = (J.c[i] + 1 + Math.floor(Math.random() * (L - 1))) % L; } J.copy = true; }   // 照抄时换掉一个词，换成的一定和原来不同
       else if (q(st, 'same') && st.last && Math.random() < BAL.sameP) J.c = st.last.slice();
       else J.c = rndCombo();
       J.em = q(st, 'emoji') ? 12 : 6; title = twTitle(J.c);
@@ -11666,7 +11709,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (!spend(1, true)) return null;
       // 灌铅转轮：有一定概率偷偷重摇一次，留分高的那个词
       const lead = [0, 0.25, 0.45, 0.65][lv('reel')] || 0;
-      for (let i = 0; i < 3; i++) if (!S.hold[i]) { let r = Math.floor(Math.random() * 8); if (lead && Math.random() < lead) { const r2 = Math.floor(Math.random() * 8); if (T.reels[i][r2].s > T.reels[i][r].s) r = r2; } S.reel[i] = r; }
+      for (let i = 0; i < 3; i++) if (!S.hold[i]) { const L = T.reels[i].length; let r = Math.floor(Math.random() * L); if (lead && Math.random() < lead) { const r2 = Math.floor(Math.random() * L); if (T.reels[i][r2].s > T.reels[i][r].s) r = r2; } S.reel[i] = r; }
       const r = { target: S.reel.slice(), held: S.hold.slice() }; emit('spin', r); return r;
     },
     publishTw() {
@@ -11714,7 +11757,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (UP_LINE[id]) return S.lines[UP_LINE[id]].tier === 0 ? A.hire(UP_LINE[id]) : false; if (id === 'rsi') return A.rsi();
       const u = UPS.find(x => x.id === id); if (!u || lv(id) >= u.max) return false; const why = u.why && u.why(); if (why) { toast('还不能买：' + why, 'info'); return false; }
       if (!spend(u.c, false)) return false; S.up[id] = lv(id) + 1; if (u.cap) S.rateCap = Math.max(S.rateCap, u.cap);
-      if (id === 'lex') { applyLex(); news('npc', '工作室 · 词库', '词库更新了 ' + [6, 12, 20][Math.min(2, lv('lex') - 1)] + ' 个新词，转轮上标红的就是。供应商说这一批“情绪更饱满”，又补了一句：平台最近在查这类词。'); }
+      if (id === 'lex') { applyLex(); news('npc', '工作室 · 词库', '词库更新了一批新词，转轮上标红的就是。供应商说这一批“情绪更饱满”，又补了一句：平台最近在查这类词。'); }
       if (id === 'align') { news('npc', '工作室 · 对齐团队', '对齐团队成立，成员是三个智能体。第一份报告的结论：模型已与甲方的 KPI 完全对齐。报告的作者是被对齐的那个模型。'); log('成立对齐团队，对齐的是甲方的 KPI'); }
       if (id === 'synth') { news('flash', '快讯', '某工作室宣布接入“合成用户”：浏览、点赞、评论均由智能体完成。负责人表示，用户留存率首次达到 100%，因为用户不会走。'); log('观众换成了合成用户'); }
       if (id === 'boss') { news('npc', '工作室', '老板.skill 上线，训练数据是你亲手发过的 ' + S.nManAll + ' 条。它拉杆比你快，也不问为什么。现在这家工作室里一个人都没有了。' + (S.up.human ? '按发布键的那位是外包，不算。' : '')); log('把自己炼成了 老板.skill，人工参与度 0%'); toast('老板.skill 上线。你可以去楼下走走了。', 'good'); }
@@ -12277,7 +12320,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     syncOpts();
   }
   // 转轮上的词：买过“爆款词库”的话，有几格是换上来的煽动词（带 hot，机器上画成红的）
-  function slotItems() { call('slot', 'setItems', T().reels.map(r => r.map(x => x.hot ? { t: x.t, hot: 1 } : x.t))); }
+  function slotItems() { call('slot', 'setItems', T().reels.map(r => r.map(x => x.hot ? { t: x.t, hot: 1 } : x.t))); if (S()) call('slot', 'setReels', S().reel, true); }   // 词比转轮的面多：停着的那个词重新写到面上
   function doBuyStar() { if (spinning || Core.paused || justPub) return; if (Core.A.buyStar()) { Au.sfx('stamp'); drawTw(); J.pulse($('twStars')); } }
   // 抽卡 Plan：现在哪一档、各种好牌的机会，点一下升下一档（就是招聘页里的“抽卡 Plan”那一项）
   function drawPlan() {
@@ -12329,10 +12372,12 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const s = S(); if (!s.un.blog) return; const B = T().blogSrc[s.blog.src % T().blogSrc.length], v = s.blog.s, m = Core.blogMetric(v);
     $('blogSrc').textContent = '原文（' + B.by + '）：' + B.seg.join('');
     const out = $('blogOut'); out.textContent = ''; for (const [k, t] of Core.blogOut(v)) { if (k === 'o') out.append(t); else out.append(el('mark', k === 'x' ? 'x' : '', t)); }
-    $('spinS').value = v; $('spinV').textContent = v; $('mDup').textContent = m.dup + '%'; $('mRead').textContent = m.read + '%'; $('bDup').style.width = m.dup + '%'; $('bRead').style.width = m.read + '%';
-    // 洗之前先给这一篇过审线的大概范围（线在范围里的哪儿不知道），并说清现在的强度是稳过、看运气还是必挂
-    const h = s.blog.hint || [45, 55], B2 = Core.BAL;
-    $('blogNote').textContent = '过审线 ' + h[0] + '%–' + h[1] + '% · ' + (m.dup <= h[0] ? '稳过' : m.dup > h[1] ? '过不了' : '看运气');
+    $('spinS').value = v; $('spinV').textContent = v; $('mDup').textContent = m.dup + '%'; $('mRead').textContent = m.read + '%'; $('bRead').style.width = m.read + '%';
+    // 查重率条上画出过审线的大概范围（绿：稳过 / 黄：看运气 / 红：过不了），黑针是现在的查重率；不写字
+    const h = s.blog.hint || [45, 55], bar = $('dupBar');
+    bar.style.setProperty('--a', h[0] + '%'); bar.style.setProperty('--b', h[1] + '%'); bar.style.setProperty('--v', Math.max(0, Math.min(100, m.dup)) + '%');
+    const zone = m.dup <= h[0] ? 'ok' : m.dup > h[1] ? 'bad' : 'mid', box = $('mDupBox'); if (box.dataset.z !== zone) box.dataset.z = zone;
+    $('blogNote').textContent = '';
   }
   let blogLast = '';   // 上一篇洗出来的结果，写在说明的最前面
   function doWash() {
@@ -12443,8 +12488,14 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     $('dCards').classList.toggle('pick', canPick); $('dramaBody').classList.toggle('picking', canPick);
     const pk = $('dPicked'); pk.textContent = ''; D.picks.forEach((c, i) => { const sp = el('span', (c ? 'got' : '') + (i === D.step && !D.needPatch ? ' now' : ''), pickedText(c, i)), th = cardThumb(c, 44, 44); if (th) { th.className = 'pk-art'; sp.prepend(th); sp.classList.add('has-art'); } pk.append(sp); });
     drawFan(D, canPick); drawPlan();
-    const pt = $('dPatch'); pt.hidden = !D.needPatch; pt.textContent = '';
-    if (D.needPatch) { pt.append(el('span', 'muted', '选一个说法圆过去：')); patchChoices.forEach(p => { const b = el('button', 'hold', p); b.addEventListener('click', () => { Au.sfx('click'); Core.A.finishEp(p); }); pt.append(b); }); }
+    // 脸对不上：整屏弹窗，标题 + 新这张脸 + 几个说法按钮，点一个就上线
+    const pt = $('dPatch'); if (!pt.classList.contains('patch-ov')) { pt.className = 'patch-ov'; pt.setAttribute('role', 'dialog'); pt.setAttribute('aria-modal', 'true'); pt.setAttribute('aria-label', '脸对不上'); pt.setAttribute('data-xk-pass', ''); document.body.append(pt); }
+    const pKey = D.needPatch ? patchChoices.join('|') : ''; if (pt.dataset.k !== pKey) { pt.dataset.k = pKey; pt.textContent = '';
+      if (D.needPatch) { const card = el('div', 'patch-card'), opts = el('div', 'patch-opts'); card.append(el('h3', '', '脸对不上'));
+        const th = cardThumb(D.picks[2], 96, 96); if (th) { const f = el('div', 'patch-faces'); f.append(th); card.append(f); }
+        patchChoices.forEach(p => { const b = el('button', '', p); b.type = 'button'; b.addEventListener('click', () => { Au.sfx('click'); Core.A.finishEp(p); }); opts.append(b); });
+        card.append(opts); pt.append(card); } }
+    pt.hidden = !D.needPatch;
     drawPull();
   }
   /* 抽卡按钮现在是什么状态。按钮、旁边的说明、空格键、桌上的大红按钮都看这一个结果。
@@ -13110,7 +13161,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     });
     on('pick', d => { call('gacha', 'pick', d.i, {}); Au.sfx('pop'); const n = S().D.picks.filter(Boolean).length; setTimeout(() => { call('gacha', 'setPicked', S().D.picks.filter(Boolean).map(cardView)); call('gacha', 'setStep', Math.min(S().D.step, 2)); }, 900); drawDrama();
       const at = xy('gacha', -1.1, 1.3, 0.2), c = d.card, good = c.kind === 'plot' ? !c.stale && c.s >= 2 : c.kind === 'face' ? !c.defect : c.fingers === 5; J.floater(STEP[d.step - 1] + '定了 ' + Math.max(n, d.step) + '/3', at.x, at.y, good ? 'good' : 'bad'); });
-    on('needPatch', () => { patchChoices = SH.PATCHES.slice().sort(() => Math.random() - 0.5).slice(0, 4); drawDrama(); J.slam('脸对不上', { size: 'md', color: 'var(--pink)', y: 13 }); Au.sfx('fail'); });
+    on('needPatch', () => { patchChoices = SH.PATCHES.slice().sort(() => Math.random() - 0.5).slice(0, 4); drawDrama(); Au.sfx('fail'); });   // 弹窗自己写着“脸对不上”，不再打大字
     on('report', () => { call('gacha', 'showSeal', '已报备'); Au.sfx('stamp'); J.shake(5); drawDrama(); });
     on('approved', () => { Au.sfx('up'); drawDrama(); J.pulse($('btnPull')); });
     on('episode', d => {
@@ -22388,7 +22439,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       plag: () => ({ target: ['#spinBox', '#blogNote'], face: 'guilty', text: '这篇被判抄袭了：改得太少。滑条往右多拖一点。' }),
       garble: () => ({ target: ['#spinBox', '#blogNote'], face: 'speechless', text: '这篇读不通：改得太多啦。滑条往左收一点。' }),
       cards: () => ({ target: ['#dCards'], face: 'happy', text: '牌翻开啦，挑一张最好的。' }),
-      patch: () => ({ target: ['#dPatch'], face: 'speechless', text: '这张脸和上一集对不上，点这里圆一下。' }),
+      patch: () => ({ target: ['#dPatch .patch-opts', '#dPatch'], face: 'speechless', text: '这张脸和上一集对不上，点这里圆一下。' }),
       report: () => ({ target: ['#btnPull'], face: 'speechless', text: '重抽太多次啦，要先报备，等一下才能接着抽。' }),
       tired: () => ({ target: ['#btnPull'], face: 'think', text: '这一期已经上过一集了，再上涨得少。\n留到下一期更划算。' }),
       firstEp: () => ({ target: ['#price'], face: 'happy', text: '第一集上线啦！看牌子涨了多少。' }),
@@ -22446,7 +22497,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (s.token < needNow()) return sum > 0 && s.periodT <= 45 ? f('钱不够啦。点“运营”提前结算，马上有钱。', { target: ['#btnOps'], face: 'guilty' }) : f('钱花光啦，等这一期结算就有了。', { target: ['#pPer'], face: 'cry' });
       if (st === 'slot' && twMode() && s.t < (a.cool || 0)) { const al = altId('tw'); return al && acctOf(al).joined ? f('这个号被封着呢，先换另一个平台发。', { target: [PP.tw], face: 'guilty' }) : f('号被封着，等一会儿就好。', { target: ['#pHp'], face: 'cry' }); }
       if (st === 'gacha' && s.un.drama) {
-        if (D.needPatch) return f('点这里圆一下，把脸对上。', { target: ['#dPatch'] });
+        if (D.needPatch) return f('点这里圆一下，把脸对上。', { target: ['#dPatch .patch-opts', '#dPatch'] });
         if (D.wait > 0) return f('报备中，等一下下就好。', { target: ['#btnPull'] });
         if ((D.cards || []).length) return f('挑一张最好的牌，点下去。', { target: ['#dCards'] });
       }
