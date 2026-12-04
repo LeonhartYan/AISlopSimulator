@@ -17408,6 +17408,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   const doc = document, CAP = 30, CM_CAP = 10;
   let Core = null, J = null, $ = null;
   let pane = null, barEl = null, stage = null, app = null, vp = null;
+  const closed = new Set();   /* 玩家在标签栏上关掉的平台 */
   let toTop = false, view = 'dalv', pinned = false, station = 'slot', dirty = true, rafOn = false, fakeSeq = 0;
   let inboxOpen = false, unreadN = 0, pushT = 0, pushEl = null;   // 消息列表开没开、没看的通知有几条、顶部推送的定时器
   const pending = [];
@@ -17739,9 +17740,11 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   const visible = () => !!(pane && !pane.hidden && pane.getClientRects().length);
   function shown(id) { const S = Core.S, P = PL(id); return S.acct[id].joined && (P.line === 'tw' || S.un[P.line]); }
   function followPlat() { const line = { slot: 'tw', washer: 'blog', gacha: 'drama' }[station]; return line ? Core.S.platOf[line] : null; }
+  const barIds = () => Object.keys(Core.PLATS).filter(id => (shown(id) && !closed.has(id)) || id === view);
+  function closeView() { const ids = barIds(), i = ids.indexOf(view); if (ids.length < 2 || i < 0) return; const to = ids[i - 1] || ids[i + 1]; closed.add(view); setView(to, true); }   /* 关掉当前这个：先去左边那个，没有就右边那个 */
   function drawBar() {
-    if (!barEl) return; const ids = Object.keys(Core.PLATS).filter(id => shown(id) || id === view), fp = followPlat(); barEl.classList.toggle('many', ids.length > 2);
-    barEl.innerHTML = ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
+    if (!barEl) return; const ids = barIds(), fp = followPlat(); barEl.classList.toggle('many', ids.length > 2);
+    barEl.innerHTML = '<button type="button" class="fd-x" data-a="closePlat"' + (ids.length < 2 ? ' disabled title="只剩这一个平台，关不掉"' : ' title="关掉这个平台的页面"') + ' aria-label="关掉当前平台">×</button>' + ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
       '<button type="button" class="fd-bell' + (unreadN ? ' has' : '') + '" data-a="inbox" title="消息" aria-label="消息' + (unreadN ? '，' + unreadN + ' 条没看' : '') + '">' + BELL + (unreadN ? '<i>' + (unreadN > 99 ? '99+' : unreadN) + '</i>' : '') + '</button>';
     { let bk = pane.querySelector(':scope > .fd-bk-out'); if (!bk) { bk = doc.createElement('button'); bk.type = 'button'; bk.className = 'fd-bk fd-bk-out'; bk.dataset.a = 'follow'; bk.title = '回到当前工位发的平台'; bk.textContent = '看正在发的'; pane.insertBefore(bk, pane.firstChild); }
       bk.hidden = !(pinned && fp && fp !== view); }
@@ -17808,7 +17811,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     }
   }
   function setView(id, pin) {
-    if (!PL(id)) return; pinned = !!pin; if (id === view && !dirty) { drawBar(); return; }
+    if (!PL(id)) return; closed.delete(id); pinned = !!pin; if (id === view && !dirty) { drawBar(); return; }
     if (id !== view && store[view]) store[view].open = null; view = id; render();
   }
   const follow = () => { const fp = followPlat(); pinned = false; if (fp) setView(fp, false); else drawBar(); };
@@ -17841,6 +17844,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     else if (a === 'inboxX') setInbox(false);
     else if (a === 'none') { /* 消息列表里面：点了不关 */ }
     else if (a === 'plat') setView(t.dataset.p, true);
+    else if (a === 'closePlat') closeView();
     else if (a === 'follow') follow();
     else if (a === 'back') closeDetail();
     else if (a === 'open' || a === 'note') { if (e) { if (view === 'languo') { store.languo.sel = e.key; relist(); const c = app.querySelector('.fd-lg-cm'); if (c) app.scrollTop = c.offsetTop - 40; } else openDetail(e); } }
@@ -17865,6 +17869,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     '.fd-ch:hover{opacity:.85}.fd-ci{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--ink);flex:none;object-fit:cover;background:var(--pc);font-size:9px;font-style:normal;color:#fff;display:block;text-align:center;line-height:16px}',
     '.fd-ch b{display:none;font-size:11.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.fd-ch.on{opacity:1;border-color:var(--ink);background:#fff;padding:1px 6px 1px 2px;flex:0 1 auto;box-shadow:1.5px 1.5px 0 var(--ink)}.fd-ch.on b{display:block}',
+    '.fd-x{position:sticky;left:0;z-index:2;flex:none;width:22px;height:22px;margin-right:3px;padding:0;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font-size:15px;font-weight:800;line-height:1;cursor:pointer;box-shadow:1.5px 1.5px 0 var(--ink)}.fd-x:hover{background:var(--yellow)}.fd-x:disabled{opacity:.3;cursor:default;box-shadow:none;background:#fff}',
     '.fd-bar-r{margin-left:auto;font-size:10.5px;color:var(--muted);white-space:nowrap;flex:none}',
     '.fd-bk{margin-left:auto;flex:none;font-size:10.5px;font-weight:700;border:2px solid var(--ink);border-radius:7px;background:var(--yellow);padding:0 5px;line-height:1.6}',
     '#vFd{position:relative} .fd-bk-out{position:absolute;right:calc(100% + 10px);top:4px;z-index:6;margin:0;font-size:13px;padding:5px 10px;border-width:3px;border-radius:10px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}',
@@ -18053,7 +18058,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
         else if (type === 'comment') onComment(d);
         else if (type === 'news') onNews(d);
         else if (type === 'sample') tickNums();
-        else if (type === 'reset') { resetStore(); inboxOpen = false; unreadN = 0; pinned = false; pending.length = 0; view = followPlat() || 'dalv'; render(); }
+        else if (type === 'reset') { resetStore(); closed.clear(); inboxOpen = false; unreadN = 0; pinned = false; pending.length = 0; view = followPlat() || 'dalv'; render(); }
         else if (type === 'start') render();
         else if (type === 'platChange') { if (d && PL(view).line === d.line) setView(d.plat, false); else drawBar(); }
         else if (type === 'unlock' || type === 'platJoin') drawBar();
