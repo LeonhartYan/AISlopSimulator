@@ -1464,6 +1464,13 @@ img,svg,canvas{-webkit-user-drag:none}
 .ladder span.pick{cursor:pointer;border-style:solid;color:var(--ink);transition:transform .12s} .ladder span.pick:hover,.ladder span.pick:focus-visible{background:#fff6c2;transform:translateY(-2px);outline:none} .ladder span.pick em{color:var(--muted)}
 .ladder span.pick.done{color:#cfc6da} .ladder span.pick.done:hover{background:#3a3244}
 
+/* 招聘采购 · 机器改装：按机器分组的小标题（图文机 / 洗稿机 / 抽卡台）；还没解锁的那台整组淡一点 */
+.mach-g{margin:6px 0 2px}
+.mach-h{margin:8px 14px 2px;display:flex;align-items:baseline;gap:8px;font-weight:400;border-bottom:1.5px dashed var(--line,#d9d2c3);padding-bottom:3px}
+.mach-h b{font-size:13.5px;font-weight:700;color:var(--ink)}
+.mach-h span{font-size:11px;color:var(--muted)}
+.mach-g.locked .mach-h b{color:var(--muted)}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -2779,7 +2786,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     },
     side: [['橘子批发价', 4.2, 0.45, '元/斤', 2], ['橙汁零售价', 6.5, 0.6, '元/瓶', 2], ['榨汁机周销量', 1800, -0.35, '台', 0]],
 
-    mods: { tw: 1, blog: 1, drama: 1, rumor: 1, reg: 1, pay: 830, final: 3000, deadline: 15, platform: 1, plat: { dajia: 1.15 } },
+    mods: { ease: 1.12, tw: 1, blog: 1, drama: 1, rumor: 1, reg: 1, pay: 830, final: 3000, deadline: 15, platform: 1, plat: { dajia: 1.15 } },
 
     // 这一单里某个平台的特殊情况：plat 是每条内容效果的倍率，platNote 是写给玩家看的一句话（合同和平台规则里会显示）
 
@@ -3286,7 +3293,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     },
     side: [['橙皮收购价', 0.4, 9, '元/斤', 2], ['整橙批发价', 3.2, -0.4, '元/斤', 2], ['“橙皮素”搜索结果', 1200, 40, '条', 0]],
 
-    mods: { tw: 0.9, blog: 2, drama: 1, rumor: 1.1, reg: 1.3, pay: 1200, final: 4000, deadline: 15, platform: 1, plat: { dajia: 1.2, cat: 0.9, li: 1.1 } },
+    mods: { ease: 1.04, tw: 0.9, blog: 2, drama: 1, rumor: 1.1, reg: 1.3, pay: 1200, final: 4000, deadline: 15, platform: 1, plat: { dajia: 1.2, cat: 0.9, li: 1.1 } },
 
     // 这一单里某个平台的特殊情况：plat 是每条内容效果的倍率，platNote 是写给玩家看的一句话（合同和平台规则里会显示）
 
@@ -3459,7 +3466,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     },
     side: [['5 升桶装水零售价', 9.9, 0.6, '元/桶', 1], ['“大睡”相关搜索量', 3200, 4.5, '次/日', 0], ['早班迟到人数', 140, 0.9, '人次/日', 0]],
 
-    mods: { tw: 1.2, blog: 0.9, drama: 1.15, rumor: 1.1, reg: 1.0, pay: 1650, final: 5000, deadline: 15, platform: 1, plat: { dajia: 0.85, douni: 1.2 } },
+    mods: { ease: 0.82, tw: 1.2, blog: 0.9, drama: 1.15, rumor: 1.1, reg: 1.0, pay: 1650, final: 5000, deadline: 15, platform: 1, plat: { dajia: 0.85, douni: 1.2 } },
     platNote: { dajia: '大家号的读者年纪大，觉得“薄肌”这个词不正经。', douni: '逗你短视频上“大 X 理论”的跟拍正火，带着水桶出镜的视频推得多。' },
 
     // 这一单甲方顺手塞过来的小程序游戏（mods/minigame.js 读，字段说明见 orange.js）。广告是喝水过门，点进去是开健身房，送一节理论试听课。
@@ -9854,7 +9861,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     buyStar: [3, 5, 8, 12], buyStarScore: 2,
     decayTau: 600,            // 热度衰减的时间常数（秒）。越大掉得越慢
     hiFloor: 0.85,            // 指标越高越难推：效果从 100 时的 1 线性降到这个下限
-    taskEase: [1, 0.72, 0.75, 0.68],   // 第 1–4 单的整体效果倍率
+    autoOrder: [1, 0.86, 0.74, 0.64],           // 产线发的内容再乘这一层（按接的第几单）：产线和升级会带到下一单，不压的话后面的单反而更快
+    orderEase: [1, 0.75, 0.71, 0.68],  // 整体效果倍率，按“这是玩家接的第几单”算（四单开局任选，不按任务排）：第 2 单起越来越难。各单本身的差别用任务包 mods.ease 拉平
     twBase: 0.06, twPer: 0.036,           // 一条图文的热度 = twBase + twPer × 标题分（3–11）
     blogHeat: 0.13, blogBase: 10, blogHalf: 18,   // 博客：一篇的热度；垫底的上限；垫底涨到六成三要的篇数
     edgeBand: 5, edgeMul: 1.3,            // 洗稿擦线过审：查重比线低这么多点以内，流量和热度 ×edgeMul
@@ -10070,7 +10078,11 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   }
   // 指标越高越难再往上推：同样的内容，在 175 以上只有 100 附近七成的效果
   // 越往后的单越难：带着上一单雇的人和套餐开局，所以同样的内容效果打折
-  const ease = () => BAL.taskEase[Math.min(S.taskIdx, BAL.taskEase.length - 1)];
+  // 这是玩家接的第几单（0 起）：交付过几单（不算这一单自己，重接交付过的单也一样）
+  const orderPos = () => (S.doneT || []).filter(id => id !== T.id).length;
+  const ease = () => BAL.orderEase[Math.min(orderPos(), BAL.orderEase.length - 1)] * (M.ease || 1);
+  // 产线（实习生、Skill、工作流、RSI、老板.skill）发的内容另乘一层：越往后接的单，平台越认得出批量内容。产线会带到下一单，不压这一层后面的单反而越打越快
+  const autoEase = () => BAL.autoOrder[Math.min(orderPos(), BAL.autoOrder.length - 1)];
   // 返回这一条实际加了多少热度（约等于指标涨了多少）。买了“对齐”就不再有“越高越难推”的折扣
   const addHeat = h => { const d = h * X.heat * S.boost * (S.up.align ? 1 : clamp(1 - (S.index - 100) / 250, BAL.hiFloor, 1)) * ease(); S.heat += d; return d; };
   /* 三个平台各管各的号。图文平台：警示、健康分、封号；搜索平台：站点权重、除名；短视频平台：审核信用、下架复审。一个平台出事只停这个平台这条线 */
@@ -10343,20 +10355,20 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     Object.defineProperty(o, 'c', { enumerable: true, get: () => hireCost(k) });
     Object.defineProperty(o, 'd', { enumerable: true, get: () => '替你自动发。每人每分钟工资 ' + Math.round(BAL.wage * 60) + ' Token。' });
     o.req = () => !o.why(); UPS.push(o); }
-  // 机器
-  defUp({ id: 'lex', sec: 'mach', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上的词更吓人，标题分更高。', fx: l => '每条图文的标题分 +' + l });
-  defUp({ id: 'reel', sec: 'mach', icon: '铅', n: '灌铅转轮', costs: [120, 280, 600], d: '拉杆更容易出高分词。', fx: l => '重摇概率 ' + [25, 45, 65][l - 1] + '%' });
-  defUp({ id: 'typo', sec: 'mach', icon: '错', n: '错别字喷枪', costs: [120, 260, 520], d: '加点错字，重复的不容易被抓。',
+  // 机器（mach：改的是哪一台，招聘采购里按机器分组）
+  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上的词更吓人，标题分更高。', fx: l => '每条图文的标题分 +' + l });
+  defUp({ id: 'reel', sec: 'mach', mach: 'tw', icon: '铅', n: '灌铅转轮', costs: [120, 280, 600], d: '拉杆更容易出高分词。', fx: l => '重摇概率 ' + [25, 45, 65][l - 1] + '%' });
+  defUp({ id: 'typo', sec: 'mach', mach: 'tw', icon: '错', n: '错别字喷枪', costs: [120, 260, 520], d: '加点错字，重复的不容易被抓。',
     fx: l => ['重复只看最近 2 篇（原来 6 篇）；实习生照抄的不再算同质化', '再加：被补打 AI 标识的概率 12% → 6%', '再加：被限流的那条流量 30% → 60%，不扣健康分'][l - 1] });
-  defUp({ id: 'syn', sec: 'mach', icon: '义', n: '同义词库', costs: [140, 300, 640], d: '洗稿更容易过查重。', why: needUn('blog', '洗稿机'),
+  defUp({ id: 'syn', sec: 'mach', mach: 'blog', icon: '义', n: '同义词库', costs: [140, 300, 640], d: '洗稿更容易过查重。', why: needUn('blog', '洗稿机'),
     fx: l => '过审线 +' + 2 * l + ' 个点；擦线范围 ' + (BAL.edgeBand + 2 * l) + ' 个点；擦线加成 +' + Math.round((BAL.edgeMul + 0.1 * l - 1) * 100) + '%' });
-  defUp({ id: 'dir', sec: 'mach', icon: '抄', n: '对手目录', costs: [160, 340, 700], d: '博客的流量更多、更长久。', why: needUn('blog', '洗稿机'),
+  defUp({ id: 'dir', sec: 'mach', mach: 'blog', icon: '抄', n: '对手目录', costs: [160, 340, 700], d: '博客的流量更多、更长久。', why: needUn('blog', '洗稿机'),
     fx: l => '博客垫底的上限 +' + 2 * l + '；每篇的长尾流量 +' + 25 * l + '%' });
-  defUp({ id: 'pool', sec: 'mach', icon: '卡', n: '抽卡 Plan', costs: [200, 420, 860], d: '抽卡工具的会员档位。越贵的档 SSR 越多，梗牌也越多。手指还是会多。', why: needUn('drama', '抽卡台'),
+  defUp({ id: 'pool', sec: 'mach', mach: 'drama', icon: '卡', n: '抽卡 Plan', costs: [200, 420, 860], d: '抽卡工具的会员档位。越贵的档 SSR 越多，梗牌也越多。手指还是会多。', why: needUn('drama', '抽卡台'),
     fx: l => { const P = BAL.plan, pc = a => +(a[Math.min(l, a.length - 1)] * 100).toFixed(1); return P.name[Math.min(l, P.name.length - 1)] + '：每张牌出 SSR 的机会，手 ' + pc(P.hand) + '%，脸 ' + pc(P.face) + '%，梗牌 ' + pc(P.meme) + '%；短剧线每集质量 +' + (0.15 * l).toFixed(2); } });
-  defUp({ id: 'pity', sec: 'mach', icon: '保', n: '保底提前', costs: [260, 620], d: '保底来得更早。', why: needUn('drama', '抽卡台'),
+  defUp({ id: 'pity', sec: 'mach', mach: 'drama', icon: '保', n: '保底提前', costs: [260, 620], d: '保底来得更早。', why: needUn('drama', '抽卡台'),
     fx: l => '保底从第 ' + BAL.pullAgainMax + ' 次重抽提前到第 ' + (BAL.pullAgainMax - l) + ' 次' });
-  defUp({ id: 'again', sec: 'mach', icon: '抽', n: '重抽月卡', costs: [180, 420], d: '每格头几次重抽免费。', why: needUn('drama', '抽卡台'),
+  defUp({ id: 'again', sec: 'mach', mach: 'drama', icon: '抽', n: '重抽月卡', costs: [180, 420], d: '每格头几次重抽免费。', why: needUn('drama', '抽卡台'),
     fx: l => '每格前 ' + l + ' 次重抽免费；短剧线每格重抽 ' + l + ' 次，每集质量 +' + (0.3 * l).toFixed(1) });
   // 套餐
   defUp({ id: 'pro', sec: 'plan', icon: 'P', n: '套餐升级 Pro', costs: [400], cap: 1000, d: '每分钟能烧 1000 Token。', fx: () => '每分钟限速 480 → 1000 Token' });
@@ -10475,7 +10487,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   const rsiMul = which => S.rsi.on ? Math.pow(which === 'out' ? BAL.rsiOut : which === 'q' ? BAL.rsiQ : BAL.rsiBurn, Math.min(S.rsi.gen, BAL.rsiCap)) : 1;
   // 工作流的三个智能体互相夸，得有人验收：你最近 flowWatch 秒内亲手发过东西（或者 老板.skill 在岗），每条的效果是 flowQ，否则降到 flowQIdle
   const flowWatched = () => !!S.up.boss || S.t - S.lastManT <= BAL.flowWatch;
-  const lineQm = L => L.tier >= 3 ? (flowWatched() ? BAL.flowQ : BAL.flowQIdle) * (L.tier === 4 ? rsiMul('q') : 1) : 1;
+  const lineQm = L => autoEase() * (L.tier >= 3 ? (flowWatched() ? BAL.flowQ : BAL.flowQIdle) * (L.tier === 4 ? rsiMul('q') : 1) : 1);
   const rsiVersion = () => 'v' + (1 + (S.rsi.gen + S.rsi.vj) / 10).toFixed(1);
   const lineUnits = L => L.tier === 1 ? BAL.lineEff[Math.min(L.staff.length, BAL.lineEff.length - 1)] : L.tier === 2 ? BAL.skillEff : L.tier >= 3 ? BAL.flowEff * (L.tier === 4 ? rsiMul('out') : 1) : 0;
   const lineEvery = (k, L) => { const u = lineUnits(L); return u > 0 ? BAL.lineEvery[k] / u : Infinity; };
@@ -10575,7 +10587,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     // 老板.skill：替你拉杆、发图文。跟图文线用同一个开关、同一条频率线
     if (S.up.boss && !S.lines.tw.off && !halted && S.t >= acc('tw').hold && S.t >= acc('tw').cool) { S.boss.t += dt;
       if (S.boss.t >= BAL.bossEvery && (!twMode() || freqCount() < freqLim() - BAL.lineMargin) && spend(4, true, true)) {
-        S.boss.t = 0; S.boss.made++; const p = publishTw(bestCombo(2), false, false, { em: S.emoji });
+        S.boss.t = 0; S.boss.made++; const p = publishTw(bestCombo(2), false, false, { em: S.emoji, qm: autoEase() });
         emit('lineItem', { line: 'tw', plat: S.platOf.tw, who: '老板.skill', tier: S.lines.tw.tier, title: p.title, flags: p.flags.map(x => x === '平台补标' ? '补标' : x), ok: !p.flags.length, views: Math.round(p.target), dIndex: +p.dI.toFixed(2), cost: 4 }); } }
     // 工资按秒扣。余额是 0 也照记，记成欠薪，下次结算先补
     if (wage > 0) { const due = wage * dt, paid = Math.min(S.token, due); S.token -= paid; S.pend.wage += paid; S.wageAll += paid; S.owed += due - paid; }
@@ -10827,7 +10839,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
-    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
+    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
   };
 })();
 
@@ -11212,6 +11224,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   const $ = id => document.getElementById(id);
   const Core = window.SlopCore, J = window.SlopJuice, Au = window.SlopAudio, Stage = window.SlopStage;
   const S = () => Core.S, T = () => Core.task, SH = Core.shared;
+  // 这是玩家接的第几单（1 起）。四单开局任选，所以不是任务本身的序号；难度也按这个递增（core.js 的 BAL.orderEase）
+  const nth = () => { try { return (Core.orderPos ? Core.orderPos() : S().taskIdx) + 1; } catch (e) { return S().taskIdx + 1; } };
+  const stars = k => { const n = Core.tasks.length; k = Math.max(1, Math.min(n, k)); return '★'.repeat(k) + '☆'.repeat(n - k); };
   /* 简化版界面（默认）：机器铺满整个窗口，和“平台 / 招聘 / 运营”这几页二选一，不同时出现；机器上有的操作（拉杆、发布、锁词、旋钮、开洗、抽卡、挑牌）不再另给按钮；
      通知条、通知页、结算小票、角落的监控小窗都不出现，通知和提示改走弹幕和平台界面里的消息。样式在 lite.css，都挂在 body.lite 下面。
      网址带 ?ui=full 回到原来的完整界面。 */
@@ -11561,7 +11576,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   }
 
   /* ---------- 招聘采购：产线人事 / 机器 / Token 套餐 / 账号与风控 / 终局 ---------- */
-  const SECS = [['line', '产线人事', '招人 → 炼成 Skill → 工作流 → 内部 RSI'], ['mach', '机器', '三台机器的改装'], ['plan', 'Token 套餐', '每分钟能烧多少'], ['acct', '账号与风控', '平台、辟谣、监管'], ['end', '终局', '全厂级的，买了回不去']];
+  const MACH_GROUPS = [['tw', '标题更狠、更不容易被抓重复'], ['blog', '更容易过查重、博客流量更久'], ['drama', '抽卡更容易出好牌']];
+  const SECS = [['line', '产线人事', '招人 → 炼成 Skill → 工作流 → 内部 RSI'], ['mach', '机器改装', '按机器分：图文机 · 洗稿机 · 抽卡台'], ['plan', 'Token 套餐', '每分钟能烧多少'], ['acct', '账号与风控', '平台、辟谣、监管'], ['end', '终局', '全厂级的，买了回不去']];
   // 商店的“结构”：升了档、换了人、买了东西、条件变了才变。数字（产出几条、够不够钱）不在里面，那些每帧原地改
   function shopSigOf(s) {
     return [s.taskIdx, s.un.blog, s.un.drama, s.rsi.on, s.rsi.version, s.up.course, ruleTab, s.li.shift, s.li.next,
@@ -11575,7 +11591,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     return false;
   }
   /* 抽屉顶上的分区跳转条（#shopNav）：点了滚到那一区，滚动时当前那一区高亮；标签上的数字是这一区现在买得起的东西有几样 */
-  const NAV_NAME = { line: '产线人事', mach: '机器', plan: '套餐', acct: '账号与风控', end: '终局', rules: '平台规则' };
+  const NAV_NAME = { line: '产线人事', mach: '机器改装', plan: '套餐', acct: '账号与风控', end: '终局', rules: '平台规则' };
   const navTarget = id => { const sh = $('shop'); if (id !== 'rules') return sh.querySelector('.shop-sec[data-sec="' + id + '"]'); const t = $('ruleTabs') || $('rules'); if (!t) return null; let e = t; while (e.previousElementSibling && /^Hd$/.test(e.previousElementSibling.tagName)) e = e.previousElementSibling; return e; };   // 平台规则那一块：从标签条往上找到它的小标题
   function secBuyable(s) {
     const n = { line: 0, mach: 0, plan: 0, acct: 0, end: 0 };
@@ -11664,6 +11680,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     navBuild(); { const h = $('shop').querySelector('.drawer-h'), nav = $('shopNav'); if (h && nav) nav.style.top = h.offsetHeight + 'px'; } live(navBadges);
     for (const [id, name, sub] of SECS) { const sec = el('section', 'shop-sec sec-' + id); sec.dataset.sec = id; const h = el('h3', 'shop-h'); h.append(el('b', '', name), el('span', '', sub)); sec.append(h);
       if (id === 'line') for (const k of LINE_KEYS) sec.append(lineRow(k, live));
+      else if (id === 'mach') {   // 机器改装按机器分组：图文机 / 洗稿机 / 抽卡台，各自一个小标题
+        for (const [k, sub] of MACH_GROUPS) { const ups = Core.UPS.filter(u => u.sec === 'mach' && (u.mach || 'tw') === k); if (!ups.length) continue; const locked = k !== 'tw' && !s.un[k];
+          const g = el('div', 'mach-g' + (locked ? ' locked' : '')); g.dataset.mach = k; const gh = el('h4', 'mach-h'); gh.append(el('b', '', MACH_NAME[k]), el('span', '', locked ? '还没解锁 · ' + sub : sub)); g.append(gh); for (const u of ups) g.append(upRow(u, live)); sec.append(g); } }
       else { if (id === 'acct') sec.append(joinRow(live)); for (const u of Core.UPS) if (u.sec === id) sec.append(upRow(u, live)); }
       box.append(sec); }
     drawRules(); $('shop').scrollTop = top; navSync();
@@ -11862,7 +11881,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     if (S().fresh) add('抽卡台', '晚点才开，先用图文机和洗稿机。');
     if (M.rumor >= 1.05) add('辟谣', '来得更快。', 'dn'); else if (M.rumor <= 0.95) add('辟谣', '来得慢一些。', 'up');
     if (M.reg >= 1.05) add('监管', '盯得更紧。', 'dn'); else if (M.reg <= 0.95) add('监管', '松一点。', 'up');
-    return out.slice(0, 2);      // 最多两条：只写这一单和别的单不一样、玩家又必须知道的
+    // 接的第 2 单起：难度往上走（core.js 的 BAL.orderEase / autoOrder），产线带过来的加成也压一点
+    const k = nth(), B = Core.BAL; if (k > 1 && B.orderEase && B.autoOrder) { const e = B.orderEase[Math.min(k - 1, B.orderEase.length - 1)], au = B.autoOrder[Math.min(k - 1, B.autoOrder.length - 1)]; out.unshift(['难度 ' + stars(k), (k >= Core.tasks.length ? '最后一单，最难。' : '比上一单难。') + '同样一条内容推得更少；产线自动发的再少一点，平台越来越认得出批量内容。', 'dn']); void e; void au; }
+    return out.slice(0, k > 1 ? 3 : 2);      // 难度那条之外最多两条：只写这一单和别的单不一样、玩家又必须知道的
   }
   // 从上一单带过来的 / 不带的。数据是开这一单时的那份 carry（Core.carry() 的结果）
   function carryLists(c) {
@@ -11883,7 +11904,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   // 把当前这一单填进合同。view=true 是游戏中回看（只读）
   function fillContract(view) {
     const t = T(), s = S(), M = Core.mods, idx = s.taskIdx, n = Core.tasks.length, yuan = Core.yuan, small = text => el('small', '', text);
-    $('contractNo').textContent = '第 ' + (idx + 1) + ' 单 / 共 ' + n + ' 单'; $('contractH').textContent = '第 ' + (idx + 1) + ' 单 · 甲方：' + t.client;
+    $('contractNo').textContent = '第 ' + nth() + ' 单 / 共 ' + n + ' 单 · 难度 ' + stars(nth()); $('contractNo').title = '难度按你接的第几单算，和选哪一单无关：越往后接，同样一条内容推的指标越少。'; $('contractH').textContent = '第 ' + nth() + ' 单 · 甲方：' + t.client;
     $('contractT').textContent = t.title + '。'; const lead = String(t.brief).split('预付')[0].trim(); $('contractB').textContent = lead && lead !== t.title + '。' ? lead : '';
     kids($('ctGoal'), [el('b', '', t.metricLong), ' 从 100 推到 ', el('b', 'num', '200')]);
     kids($('ctTime'), [el('b', 'num', M.deadline + ' 个账期'), '，一个 ' + Math.round(60 * TICK_MS / 200) + ' 秒']);
@@ -11922,7 +11943,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     $('introForm').classList.toggle('later', !s.fresh); $('introForm').classList.remove('is-signed'); $('bioWrap').hidden = !s.fresh;
     $('btnSign').disabled = false; $('btnSignB').textContent = '盖章接单'; $('startSub').textContent = '盖了就生效 · 开始计时';
     $('signTip').classList.remove('ok'); $('signTip').textContent = '还没开始计时。';
-    $('btnContractN').textContent = '第 ' + (idx + 1) + ' 单'; $('ovIntro').scrollTop = 0;
+    $('btnContractN').textContent = '第 ' + nth() + ' 单'; $('ovIntro').scrollTop = 0;
   }
   // 合同页上点别的单：换成那一单的合同，家底不变（还没盖章才能换）；落款框里已经打的字留着
   function pickTask(i) { const s = S(); if (s.started || signing || i === s.taskIdx || !Core.tasks[i]) return; const typed = $('studio').value; reset(i, curCarry); $('studio').value = typed; $('ctStudio').textContent = studioText(); Au.sfx('click'); }
@@ -11954,10 +11975,10 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     closeContract(); endInfo = d; const s = S(), t = T(), win = d.win, nAll = Core.tasks.length, kind = !win ? 'lose' : d.last ? 'final' : 'win', ov = $('ovEnd');
     ov.dataset.end = kind; ov.classList.toggle('all', J.motion !== 'full');   // all：字幕不排队，全部直接显示
     ov.onclick = e => { if (!e.target.closest('button,details')) ov.classList.add('all'); };   // 点一下空白处：跳过字幕的排队
-    $('endTag').textContent = '第 ' + (s.taskIdx + 1) + ' 单 / 共 ' + nAll + ' 单 · 甲方：' + t.client;
+    $('endTag').textContent = '第 ' + nth() + ' 单 / 共 ' + nAll + ' 单 · 甲方：' + t.client;
     $('endSeal').textContent = kind === 'final' ? nAll + ' 单全部交付' : win ? '已交付' : '甲方撤单';
     $('endTitle').textContent = win ? t.endWin : t.endLose;
-    $('endSub').textContent = win ? '第 ' + (s.taskIdx + 1) + ' 单完成，用了 ' + s.period + ' 个账期。甲方很满意。' : '甲方撤单。最高到过 ' + s.peak.toFixed(0) + '，差 ' + Math.ceil(d.gap || 0) + ' 点。';
+    $('endSub').textContent = win ? '第 ' + nth() + ' 单完成，用了 ' + s.period + ' 个账期。甲方很满意。' : '甲方撤单。最高到过 ' + s.peak.toFixed(0) + '，差 ' + Math.ceil(d.gap || 0) + ' 点。';
     const kv = $('endKv'); kv.textContent = '';
     [['发布内容', s.posts.length + ' 条'], ['其中你亲手发的', s.nMan + ' 条'], ['烧掉 Token', Core.fmt(s.spent)], ['累计经手', Core.yuan((s.handledAll || 0) + s.handled)], ['留下', '¥0'], ['全网活人感', (100 - s.pollution * 100).toFixed(3) + '%']].forEach(([k, v]) => { const dd = el('div', k === '留下' ? 'zero' : '', k); dd.append(el('b', '', v)); kv.append(dd); });
     const tl = $('endTl'); tl.textContent = ''; for (const [at, text] of s.log) { const li = el('li'); li.append(el('time', '', at), text); tl.append(li); }
@@ -11979,7 +12000,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     $('againB').textContent = !win ? '重接这一单' : d.next ? '看下一单的合同' : '从第 1 单重新开张';
     const iouOk = !win && s.iou === 1; $('iouBtn').hidden = !iouOk;   // 第一次输：多一个白条（Core.iou），整局只给这一次
     if (iouOk) $('iouS').textContent = '无偿援助 ' + Core.BAL.iouTok + ' Token · 回到第 ' + Math.max(1, Core.mods.deadline - 1) + ' 账期接着做';
-    $('againS').textContent = !win ? (iouOk ? '从这一单开头重来 · 白条就不给了' : '从这一单开头重来') : d.next ? '第 ' + (d.nextIdx + 1) + ' 单 · 甲方：' + d.next.client : nAll + ' 单都交付了 · 从头再来';
+    $('againS').textContent = !win ? (iouOk ? '从这一单开头重来 · 白条就不给了' : '从这一单开头重来') : d.next ? '第 ' + (nth() + 1) + ' 单 · 难度 ' + stars(nth() + 1) + ' · 甲方：' + d.next.client : nAll + ' 单都交付了 · 从头再来';
     $('ovEnd').hidden = false; ov.scrollTop = 0; Au.sfx(win ? 'win' : 'fail');
   }
 
@@ -12370,7 +12391,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     if (!on) { ov.hidden = true; clearTimeout(pauseLockT); pauseStep = 0; return; }
     const s = S(), M = Core.mods; ov.dataset.mode = askOnly ? 'ask' : 'pause'; $('pauseTitle').textContent = askOnly ? '重置进度' : '已暂停';
     $('pauseWhy').textContent = askOnly ? '现在停在第 ' + (s.taskIdx + 1) + ' 单的合同上，还没盖章。' : pauseWhy === 'auto' ? '页面切到了后台，自动暂停。' : pauseWhy === 'load' ? '上次的进度读回来了。' : '游戏时间停住了，音乐照常放。';
-    $('pauseAt').hidden = askOnly; $('pauseAt').textContent = askOnly ? '' : '第 ' + (s.taskIdx + 1) + ' 单 · 第 ' + Math.min(s.period, M.deadline) + '/' + M.deadline + ' 账期 · ' + T().metric + ' ' + s.index.toFixed(1) + ' · Token ' + Math.floor(s.token);
+    $('pauseAt').hidden = askOnly; $('pauseAt').textContent = askOnly ? '' : '第 ' + nth() + ' 单 · 第 ' + Math.min(s.period, M.deadline) + '/' + M.deadline + ' 账期 · ' + T().metric + ' ' + s.index.toFixed(1) + ' · Token ' + Math.floor(s.token);
     $('pauseSave').textContent = SAVE_ON ? '进度已自动保存在这个浏览器里' : '这次打开没有开存档（地址里带了 save=off）';
     $('pauseCard').classList.toggle('still', J.motion !== 'full'); ov.hidden = false; ov.scrollTop = 0;
     if (!was && !frontOpen()) { try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch (e) { /* 无所谓 */ } }
@@ -12442,7 +12463,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     spinning = washing = dealing = cardsReady = false; streetKey = ''; idxSmooth = 100; tickerList = []; justPub = false; zhouTier = -1; speed = 1; $('btnSpeed').textContent = '速度 ×1';
     for (const id of ['cmFeed', 'nwFeed', 'fx', 'danmaku', 'extra', 'mini', 'toasts']) $(id).textContent = '';
     showUnlocked(); $('metricName').textContent = t.metric; $('emo').value = s.emoji; $('emoV').textContent = s.emoji; $('declare').checked = false; $('ad').value = Math.round(s.ad * 100); $('adV').textContent = Math.round(s.ad * 100) + '%'; syncOpts(); platKey = ''; acctKey = ''; shopSig = ''; ruleTab = ''; lockKey = null; $('combo').hidden = true;
-    $('ticker').textContent = '第 ' + (s.taskIdx + 1) + ' 单：' + t.title + '。'; setUnread(0); noteBar('第 ' + (s.taskIdx + 1) + ' 单', t.title + '。', 'client', false); view = narrowQ.matches ? 'work' : 'plat'; panel = 'plat'; navSyncUI(); subTab('fFd'); blogLast = ''; $('blogNote').textContent = '强度太低算抄袭，太高读不通。';
+    $('ticker').textContent = '第 ' + nth() + ' 单：' + t.title + '。'; setUnread(0); noteBar('第 ' + nth() + ' 单', t.title + '。', 'client', false); view = narrowQ.matches ? 'work' : 'plat'; panel = 'plat'; navSyncUI(); subTab('fFd'); blogLast = ''; $('blogNote').textContent = '强度太低算抄袭，太高读不通。';
     call('slot', 'setItems', t.reels.map(r => r.map(x => x.t))); call('slot', 'setReels', s.reel, true); for (let i = 0; i < 3; i++) call('slot', 'setHeld', i, false);
     call('gacha', 'clear'); call('gacha', 'setPicked', []); call('gacha', 'setStep', 0); call('washer', 'dialDrag', s.blog.s); streetLabels();
     J.sun(100); drawIntro(); drawTw(); drawUps(); drawWorks(); drawMarks(); if (s.un.blog) drawBlog(); if (s.un.drama) drawDrama(); updateStreet(true); go('slot', true); hud();
@@ -15101,7 +15122,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       }
       function fromPost(p) {
         const post = p.post, s = S() || {}, B = Core.BAL || {}, X = Core.X || {}, fl = post.flags || []; let d = null;
-        if (typeof post.heat === 'number') { const ease = (B.taskEase || [1])[Math.min(s.taskIdx || 0, (B.taskEase || [1]).length - 1)] || 1; d = post.heat * num(X.heat, 1) * num(s.boost, 1) * clamp(1 - (p.index - 100) / 250, num(B.hiFloor, 0.85), 1) * ease; }
+        if (typeof post.heat === 'number') { let ease = 1; try { if (Core.ease) ease = Core.ease(); } catch (e) { /* 旧版规则没有这个接口 */ } d = post.heat * num(X.heat, 1) * num(s.boost, 1) * clamp(1 - (p.index - 100) / 250, num(B.hiFloor, 0.85), 1) * ease; }
         const L = snap(post.type), who = L.staff.length ? pick(L.staff).name : META[post.type].who;
         return { line: post.type, who, tier: L.tier || 1, title: post.title, flags: fl, ok: !fl.some(f => /限流|抄袭|封|下架/.test(f)), views: post.target, dIndex: d, cost: META[post.type].cost };
       }
@@ -15282,7 +15303,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
 /* ===== mods/reel.js ===== */
 /* 附加模块：短剧成片。
    玩家在抽卡台拼出一集之后，能看到这一集在短视频 App 里播出来的样子（竖屏 9:16 的成片），并给它配 BGM。
-   全部内容提前写死：20 个情节各一套土味对白（原创，不照抄任何真实短剧），不接模型。
+   全部内容提前写死：20 个情节和 7 张梗牌各两套土味对白（原创，不照抄任何真实短剧），不接模型。同一部剧里同一个情节再拍一次换另一套。
 
    和游戏本体的接触面：
      读  Core.on('*')：'episode'（每一集）、'post'（一键多发的那一份）、'comment'、'reset'、'start'、'unlock'、'platChange'；
@@ -15296,7 +15317,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
    找缺陷：成片画面上只放小圆点编号（.rl-mk），文字说明和手部特写都在查看器信息栏的“缺陷”清单里（.rl-dfs）；小预览和片库缩略图里什么标记都没有。
    类名一律 rl- 前缀。
    调试：SlopMods.get('reel').debug
-     make({ trope, fingers, extra, face, defect, patch, plat, q, ep, task, bgm, open, freeze })  造一集并打开查看器（没解锁抽卡台也能看）
+     make({ trope, fingers, extra, face, defect, patch, plat, q, ep, task, bgm, open, freeze, v })   v：用第几套对白（0 / 1）  造一集并打开查看器（没解锁抽卡台也能看）
      sheet({ fallback, plat, cols })   20 个情节排成一张总览（左上角有“真图 / 兜底”开关）
      titles([情节名…])                  标题艺术字的特写
      picker()  打开配乐选择器；mini(id) 在舞台上放小预览；close() 全部关掉
@@ -15361,7 +15382,360 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       d: ['婆婆|进了我家的门，{item}就得归我管！', '女主|妈，那是我的陪嫁……', '婆婆|什么你的我的！锁进保险柜！密码只有我知道！', '老公|（看报纸）妈说得对。', '女主|好。那这套房子的密码，我也改了。', '婆婆|？？？'] },
   };
   const GEO2 = { '重生复仇': { f: [35, 21, 9], k: [28, 43] }, '龙王归来': { f: [41, 25, 5], k: [39, 50] }, '隐藏大佬': { f: [41, 28, 6.5], k: [18, 56] }, '闪婚豪门': { f: [31, 29, 5.5], k: [68, 38] }, '真假千金': { f: [19, 20, 5.5], k: [24, 29] }, '霸总娇妻': { f: [69, 35, 6.5], k: [60, 47] }, '追妻火葬场': { f: [41, 21, 5.5], k: [87, 31] }, '带球跑': { f: [20, 12, 4.5], k: [31, 55] }, '替身白月光': { f: [45, 38, 6], k: [20, 36] }, '车祸失忆': { f: [44, 50, 6], k: [58, 55] }, '前夫跪了': { f: [21, 24, 5.5], k: [35, 42] }, '保洁董事长': { f: [18, 20, 5.5], k: [27, 38] }, '神医下山': { f: [49, 30, 4], k: [59, 40] }, '穿越战神': { f: [45, 15, 4.5], k: [37, 51] }, '罪妻开荒': { f: [38, 20, 5], k: [58, 40] }, '银发闪婚': { f: [44, 18, 4.5], k: [76, 39] }, '豪门认亲': { f: [25, 48, 4.5], k: [13, 35] }, '直播打脸': { f: [41, 26, 6], k: [59, 51] }, '退婚逆袭': { f: [33, 13, 4], k: [19, 47] }, '恶婆婆': { f: [70, 27, 5], k: [56, 43] } };   // 变体剧照上脸和手的位置，出图后照着图量的（百分比），没量的用原图那一套
-  const GENERIC = { f: [50, 28, 8], k: [50, 50], c: 0, z: '短剧', w: [], h: '下一集，更离谱。', d: ['旁白|这一集的剧本还没写。', '女主|没关系，观众只看{item}。', '男主|那我的台词呢？', '旁白|你没有台词。你是 AI 生成的。'] };
+  const GENERIC = { f: [50, 28, 8], k: [50, 50], c: 0, z: '短剧', w: [], h: '下一集，更离谱。', d: ['旁白|这一集的剧本还没写。', '女主|没关系，观众只看{item}。', '男主|那我的台词呢？', '旁白|你没有台词。你是 AI 生成的。'],
+    d2: ["导演|这集的剧本呢？","编剧|AI 还在生成，进度 99%。","导演|卡在 99% 多久了？","编剧|三集了。","女主|那我先随便说点什么？{item}！","导演|好！就这条，过！"] };
+  // 每个情节的第二套对白（d2）。同一部剧里同一个情节再拍一次，换另一套（addEp 里的 v：这一单里这个情节是第几次出现）
+  const SCRIPT_D2 = {
+    "重生复仇": [
+    "旁白|叮！检测到宿主重生，复仇系统已绑定。",
+    "女主|系统，第一个任务是什么？",
+    "系统|三秒内说出“{item}”。奖励：全家道歉礼包。",
+    "大伯|她嘀咕什么呢？中邪了吧？",
+    "女主|{item}。",
+    "全家|（齐刷刷跪下）对不起！",
+    "女主|命运的齿轮，开始转动了。"
+    ],
+    "龙王归来": [
+    "门卫|送外卖的走侧门！",
+    "男主|（摘下头盔）我，回来了。",
+    "门卫|你是……{item}龙王？！",
+    "男主|嘘。今天我只是来取个快递。",
+    "手下|龙王！您的快递是一整个{item}！",
+    "旁白|这一刻，小区业主群炸了。99+。"
+    ],
+    "隐藏大佬": [
+    "店员|这{item}八千八一份，你买得起吗？",
+    "男主|那就……全包了吧。",
+    "店员|呵，刷卡还是刷脸？",
+    "男主|刷脸。",
+    "手机|您的{item}集团已到账：一个小目标。",
+    "店员|家人们谁懂啊，我刚把老板骂了。",
+    "男主|没事。明天你当店长，后天你当我。"
+    ],
+    "闪婚豪门": [
+    "民政局阿姨|下一对！你俩认识多久了？",
+    "女主|三……三分钟？",
+    "男主|三分零七秒。我掐着表的。",
+    "阿姨|行，这对我看好。祝你们和{item}长长久久。",
+    "女主|你到底是干什么的？",
+    "男主|主打一个低调。全国的{item}，归我管。"
+    ],
+    "真假千金": [
+    "假千金|姐姐，你在乡下见过{item}吗？给，尝尝。",
+    "女主|这是去年的。你没发现？",
+    "宾客|她说得对！我上周刚吃过新的！",
+    "母亲|原来真懂{item}的，是我亲闺女！",
+    "假千金|我不服！我要找 AI 鉴定！",
+    "AI|鉴定结果：你是假的。另外，我也是假的。"
+    ],
+    "霸总娇妻": [
+    "霸总|天凉了，让{item}破产吧。",
+    "特助|总裁，{item}是您自己家的。",
+    "霸总|……那就让它，再涨一点。",
+    "女主|你这人怎么说一出是一出？",
+    "霸总|女人，你又一次成功引起了我的注意。",
+    "特助|这是本月第十七次了，总裁。"
+    ],
+    "追妻火葬场": [
+    "女主|离婚协议签好了，{item}归你。",
+    "男主|你以为我会在乎？",
+    "旁白|第二天。",
+    "男主|（雪地里跪着）老婆，{item}我一口没动，我错了。",
+    "女主|晚了。我开了直播，标题叫“前夫哥雪地 99 跪”。",
+    "弹幕|跪姿不标准，重跪！"
+    ],
+    "带球跑": [
+    "萌宝|叔叔，你的{item}公司，我刚收购了。",
+    "霸总|你几岁？",
+    "萌宝|五岁。上个月刚从哈佛幼儿园毕业。",
+    "霸总|你妈妈呢？",
+    "女主|宝，别跟陌生人说话。他是你爹。",
+    "霸总|？？？"
+    ],
+    "替身白月光": [
+    "男主|你只是她的替身，别妄想更多。",
+    "女主|好的。替身合同我看了，按小时计费。",
+    "男主|什么？",
+    "女主|陪你看{item}，三百一小时；假装哭，另加五百。",
+    "白月光|我回来了！",
+    "女主|姐，这单你接吗？我可以转包。"
+    ],
+    "车祸失忆": [
+    "医生|撞得不重，但他忘了一件事。",
+    "女主|忘了我？",
+    "医生|不，他忘了{item}的密码。",
+    "男主|我是谁？我在哪？{item}在哪？",
+    "婆婆|儿子，你还记得妈吗？",
+    "男主|阿姨好。扫码进群吗？"
+    ],
+    "前夫跪了": [
+    "前夫|我新女朋友，比你懂{item}。",
+    "新女友|哥哥，{item}是什么呀？能吃吗？",
+    "女主|（推门而入）董事会决定：你被开除了。",
+    "前夫|你凭什么？！",
+    "女主|凭我刚把公司买了。用的是离婚分的那箱{item}。",
+    "前夫|（扑通）老婆我错了！",
+    "女主|叫董事长。退！退！退！"
+    ],
+    "保洁董事长": [
+    "实习生|阿姨，这{item}是给领导的，您别动。",
+    "保洁阿姨|那我能动什么？",
+    "实习生|您能动这个拖把。",
+    "秘书|董事长，您的拖把镶好钻了。",
+    "实习生|阿姨……我能叫您妈吗？",
+    "保洁阿姨|不能。但你明天可以来拖地。"
+    ],
+    "神医下山": [
+    "患者|大夫，我这病还有救吗？",
+    "男主|（把脉三秒）你这是缺{item}。",
+    "患者|可我说的是腿疼。",
+    "男主|腿疼，也是缺{item}。",
+    "专家|胡说！没有任何研究证明——",
+    "男主|研究？师父说了，研究下一集就有。"
+    ],
+    "穿越战神": [
+    "战神|呔！此铁盒为何会说话？",
+    "手机|你好，我是你的 AI 助手小克。",
+    "战神|大胆妖物，报上名来！",
+    "手机|已为您搜索“{item}”，共找到 0 个靠谱结果。",
+    "战神|本将军要的是战报！",
+    "手机|好的，已为您生成一篇战报。纯属虚构。"
+    ],
+    "罪妻开荒": [
+    "婆婆|带上你的破锄头，滚去边关！",
+    "女主|好嘞。{item}的种子我顺手带走了。",
+    "旁白|一年后，边关成了网红打卡地。",
+    "游客|老板！{item}还有吗？我从京城排了三天队！",
+    "女主|有。先关注，再下单，最后排队。",
+    "前夫|是我，能插个队吗？",
+    "女主|不能。下一位。"
+    ],
+    "银发闪婚": [
+    "王奶奶|老头子，你这{item}是正品吗？",
+    "李爷爷|放心。我年轻时候就是{item}代言人。",
+    "孙子|奶奶！他是网红！粉丝八十万！",
+    "王奶奶|那正好，咱俩开直播，就叫“银发{item}情侣”。",
+    "李爷爷|老铁们，点点关注，一键三连！",
+    "旁白|一周后，他俩的粉丝比孙子多了。"
+    ],
+    "豪门认亲": [
+    "老爷|二十年了，我终于找到你了！",
+    "女主|你怎么确定我是你女儿？",
+    "老爷|我们全家看见{item}，都会流泪。",
+    "女主|（看见{item}，流泪）",
+    "管家|老爷，她是剥{item}的时候辣到眼睛了。",
+    "老爷|别管了！是就是！家产给她！"
+    ],
+    "直播打脸": [
+    "主播|家人们，三、二、一，上链接！",
+    "女主|等一下。你这{item}的检测报告呢？",
+    "主播|报告？我们主打一个信任！",
+    "女主|行，那连麦打个 PK。",
+    "弹幕|PK！PK！PK！",
+    "主播|（PK 输了）我宣布，今天的{item}全部白送！",
+    "弹幕|这才是我们要看的！"
+    ],
+    "退婚逆袭": [
+    "未婚妻|我爸说了，你连{item}都没有，配不上我。",
+    "男主|好。三十年河东，三十年河西——",
+    "未婚妻|莫欺少年穷？这句我听腻了。",
+    "男主|不，我是想说：今天{item}降价。",
+    "旁白|没有人知道，那天的价格是他定的。",
+    "未婚妻|等等！复合还来得及吗？",
+    "男主|我们没在一起过。"
+    ],
+    "恶婆婆": [
+    "婆婆|我儿子娶你，是看你会弄{item}！",
+    "女主|妈，我是 985 博士。",
+    "婆婆|博士能当饭吃吗？",
+    "女主|能。我研究的就是{item}，年薪二百万。",
+    "婆婆|……儿媳妇，渴不渴？妈给你倒水。",
+    "老公|妈，你变得好快。",
+    "婆婆|你懂什么，这叫松弛感。"
+    ]
+    };
+  Object.keys(SCRIPT_D2).forEach(k => { if (SCRIPT[k]) SCRIPT[k].d2 = SCRIPT_D2[k]; });
+  // 沙雕梗牌（shared.js 的 MEMES）：各自两套专属对白；成片上的脸和手的位置用通用那一套
+  const MEME_SCRIPT = {
+    "曼波": {
+    "c": 3,
+    "z": "神曲",
+    "w": [
+    "曼波",
+    "成精"
+    ],
+    "h": "下一集，它会说第二个词吗？",
+    "d": [
+    "旁白|凌晨三点，仓库里的{item}睁开了眼睛。",
+    "{item}精|曼波。",
+    "女主|你、你会说话？",
+    "{item}精|曼波～曼波～",
+    "女主|你到底想说什么？",
+    "{item}精|哈基米，曼波，南北绿豆！",
+    "弹幕|这集我能循环一百遍"
+    ],
+    "d2": [
+    "霸总|你是谁派来的？",
+    "{item}精|曼波。",
+    "霸总|很好。你是第一个敢用“曼波”回答我的。",
+    "特助|总裁，这段播放量破亿了。",
+    "霸总|那就……曼波。",
+    "全员|曼波！曼波！曼波！"
+    ]
+    },
+    "大肥鱼": {
+    "c": 1,
+    "z": "离谱",
+    "w": [
+    "大肥鱼",
+    "一夜"
+    ],
+    "h": "大肥鱼的号，什么时候被封？",
+    "d": [
+    "旁白|他太累，睡着了。手机还亮着。",
+    "大肥鱼|（用鳍划屏）下一条。下一条。下一条。",
+    "算法|检测到用户深夜高强度观看{item}，已推送三万条相关视频。",
+    "大肥鱼|（吐泡泡）点赞，收藏，转发。",
+    "男主|（醒来）我怎么成了{item}领域的头部博主？",
+    "大肥鱼|咕噜。不用谢。"
+    ],
+    "d2": [
+    "大肥鱼|我不是一条普通的鱼。",
+    "女主|那你是什么？",
+    "大肥鱼|我是一条被 AI 画出七根胡子的鱼。",
+    "女主|你来人间做什么？",
+    "大肥鱼|刷{item}视频。你们的视频，比海里的好看。",
+    "旁白|那一夜，它刷到了互联网的尽头。"
+    ]
+    },
+    "奶蛙": {
+    "c": 0,
+    "z": "魔性",
+    "w": [
+    "奶蛙",
+    "吃光"
+    ],
+    "h": "奶蛙一家，下一顿吃什么？",
+    "d": [
+    "奶蛙爸爸|哈哈哈哈哈！",
+    "奶蛙妈妈|哈哈哈哈哈哈！",
+    "奶蛙宝宝|哈哈哈哈哈哈哈！",
+    "女主|你们为什么要吃我的{item}？",
+    "奶蛙一家|（沉默三秒）哈哈哈哈哈哈哈哈！",
+    "旁白|没人知道它们在笑什么。播放量三千万。"
+    ],
+    "d2": [
+    "奶蛙宝宝|妈妈，{item}是什么味道的？",
+    "奶蛙妈妈|是流量的味道。",
+    "奶蛙爸爸|吃一口，涨粉一万！",
+    "奶蛙宝宝|那我全吃了！",
+    "奶蛙一家|哈哈哈哈哈哈！",
+    "平台|该视频疑似 AI 生成，已限流。",
+    "奶蛙一家|哈哈哈哈哈哈哈哈！"
+    ]
+    },
+    "酱板鸭": {
+    "c": 2,
+    "z": "变身",
+    "w": [
+    "哭着说"
+    ],
+    "h": "下一集，谁又会变成别的东西？",
+    "d": [
+    "男主|老婆，你为什么一直哭？",
+    "女主|因为我有一个秘密。",
+    "男主|什么秘密我都能接受！",
+    "女主|（哭）不，我是那箱{item}。",
+    "男主|……那我能尝一口吗？",
+    "旁白|生成到第七秒，女主变成了一箱{item}。"
+    ],
+    "d2": [
+    "婆婆|你嫁进我们家，到底图什么？",
+    "女主|我什么都不图。",
+    "婆婆|那你到底是谁？",
+    "女主|我是酱板鸭。",
+    "婆婆|？",
+    "女主|哦不对，台词串了。我是{item}。"
+    ]
+    },
+    "无尽冬夜": {
+    "c": 1,
+    "z": "末日",
+    "w": [
+    "零下五十度",
+    "熔炉"
+    ],
+    "h": "只有 1% 的人能看到下一集。",
+    "d": [
+    "旁白|末日降临，气温零下五十度。",
+    "首领|快！往熔炉里加{item}！",
+    "幸存者|首领，{item}只剩最后一箱了！",
+    "首领|那就烧！只有 1% 的人敢做这个选择！",
+    "旁白|（下载以后发现，是另一个游戏）",
+    "弹幕|广告和游戏不一样，但我还是下了"
+    ],
+    "d2": [
+    "旁白|暴风雪来了，只能救一个人。",
+    "选项|A 救老人　B 救小孩　C 把{item}扔进熔炉",
+    "玩家|我选 C！",
+    "熔炉|（轰的一声）恭喜！你的智商超过了 99% 的人！",
+    "老人和小孩|那我们呢？",
+    "旁白|下载游戏，解锁真相。"
+    ]
+    },
+    "疯狂水星球": {
+    "c": 0,
+    "z": "拔针",
+    "w": [
+    "启动",
+    "澡盆"
+    ],
+    "h": "澡盆能漂到第几集？",
+    "d": [
+    "男主|洪水要来了！只剩一个办法！",
+    "女主|什么办法？",
+    "男主|{item}，启动！",
+    "旁白|他坐着澡盆漂走了，留下了全村人。",
+    "村长|快！拔第二根针！",
+    "弹幕|拔错了，水全灌进来了，笑死"
+    ],
+    "d2": [
+    "旁白|第 99 届拔针锦标赛，决赛。",
+    "选手|先拔金币那根，再拔{item}那根。",
+    "解说|错了！他拔的是岩浆那根！",
+    "选手|没事，我还有澡盆。{item}，启动！",
+    "解说|他漂走了！他是本届唯一的幸存者！"
+    ]
+    },
+    "猫总裁": {
+    "c": 3,
+    "z": "喵总",
+    "w": [
+    "橘猫霸总",
+    "本喵"
+    ],
+    "h": "橘总下一个收购的，是谁家？",
+    "d": [
+    "店员|哪来的流浪猫？出去出去！",
+    "橘猫|喵。（掏出黑卡）",
+    "店员|黑、黑卡？！",
+    "橘猫|这车{item}，本喵包了。",
+    "白猫秘书|总裁，您又在体验生活了？",
+    "橘猫|嗯。今天体验的是被人看不起。很新鲜。"
+    ],
+    "d2": [
+    "旁白|三年前，它是被赶出家门的小橘猫。",
+    "旁白|三年后，它是{item}集团最年轻的 CEO。",
+    "前主人|咪咪？是你吗？回来吧咪咪！",
+    "橘猫|请叫我橘总。",
+    "前主人|我错了！我给你买{item}，买猫条！",
+    "橘猫|晚了。（转身，尾巴甩出一张律师函）"
+    ]
+    }
+    };
+  Object.keys(MEME_SCRIPT).forEach(k => { SCRIPT[k] = Object.assign({ f: GENERIC.f, k: GENERIC.k }, MEME_SCRIPT[k]); });
+  // 这一集用哪套对白：说话人和台词里的 {item} 都换成这一单的东西
+  const linesOf = (sc, ep) => { const all = [sc.d].concat(sc.d2 ? [sc.d2] : []), d = all[(ep.v || 0) % all.length]; return d.map(x => { const k = x.indexOf('|'), f = t => t.split('{item}').join(ep.item); return [f(x.slice(0, k)), f(x.slice(k + 1))]; }); };
   // 评论池：先放游戏里真的刷出来的那几条，再按这一集的毛病补
   const CM = {
     any: ['第一集就上头', '编剧出来挨打', '明知道土，手就是停不下来', '我妈看了三遍，已转发家族群', '台词比我老板说话还顺', '就这？再来十集', '建议申遗', '看完去买了{item}', '别更了，我明天还要上班', '这剧情我奶奶都猜得到，但我奶奶爱看', '{item}：我只是个道具'],
@@ -15532,6 +15906,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function addEp(o) {
     const T = o.T || Core.task, tr = o.tr, r = rng(hash(T.id + '#' + o.n + '#' + o.plat));
     const ep = { id: ++epSeq, n: o.n, taskId: T.id, drama: T.drama, item: T.item, trope: tr ? tr.t : (o.sub || '短剧'), s: tr ? tr.s : 1, sub: o.sub, hand: o.hand, face: o.face, lead: leadOf(o), patch: o.patch || null, q: o.q, manual: !!o.manual, guess: !!o.guess, post: o.post, plat: o.plat, mirror: !!o.mirror, debug: !!o.debug, bgm: o.bgm != null ? o.bgm : nowId(), cms: [], seed: Math.floor(r() * 1e6) };
+    ep.v = o.v != null ? o.v : LIB.filter(e => !e.mirror && !!e.debug === !!o.debug && e.taskId === T.id && e.trope === ep.trope).length;
     LIB.push(ep); while (LIB.length > 160) LIB.shift(); libVer++; return ep;
   }
   // 自动产线拍的没有牌可看：照着质量分倒推一副“成片里看得出来的”牌
@@ -15553,7 +15928,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function onMirror(post) {   // 一键多发：同一集在另一个平台的那一条
     // 这条消息发出来的时候 post.ep 还没填上，集数从标题里读
     const n = post.ep != null ? post.ep : +((/第 (\d+) 集/.exec(post.title || post.short || '') || [])[1]);
-    for (let i = LIB.length - 1; i >= 0; i--) { const e = LIB[i]; if (!e.debug && !e.mirror && e.n === n && e.taskId === Core.task.id) { const m = addEp({ n: e.n, tr: findTrope(e.trope), sub: e.sub, hand: e.hand, face: e.face, patch: e.patch, q: e.q, manual: false, guess: e.guess, post, plat: post.plat, mirror: true, bgm: e.bgm, lead: e.lead }); m.trope = e.trope; m.s = e.s; return m; } }
+    for (let i = LIB.length - 1; i >= 0; i--) { const e = LIB[i]; if (!e.debug && !e.mirror && e.n === n && e.taskId === Core.task.id) { const m = addEp({ n: e.n, tr: findTrope(e.trope), sub: e.sub, hand: e.hand, face: e.face, patch: e.patch, q: e.q, manual: false, guess: e.guess, post, plat: post.plat, mirror: true, bgm: e.bgm, lead: e.lead, v: e.v }); m.trope = e.trope; m.s = e.s; return m; } }
     return null;
   }
   const badEp = ep => ep.q < 1.5;
@@ -15709,7 +16084,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     opt = opt || {};
     const P = { ep, el: el('div'), i: -1, timer: 0, dead: false };
     const sc = scOf(ep), lg = ep.plat === 'languo';
-    const lines = sc.d.map(s => { const k = s.indexOf('|'); return [s.slice(0, k), s.slice(k + 1).split('{item}').join(ep.item)]; });
+    const lines = linesOf(sc, ep);
     const sp = opt.mini ? 0.62 : 1, seq = [{ k: 'intro', ms: 1500 * sp }].concat(lines.map((l, i) => ({ k: 'line', i, ms: clamp(900 + l[1].length * 150, 1700, 3800) * sp }))); if (!opt.mini) seq.push({ k: 'hook', ms: 3000 });
     const total = seq.reduce((n, x) => n + x.ms, 0); let Q = {}, G = { geo: FB, sh: SHIFT };
     // 缺陷的小编号：小预览里没有；“标出缺陷”关着的时候一个都不放（外面那层空壳留着，好让它和剧照的慢推镜头对齐）
@@ -15726,7 +16101,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
         th + (opt.mini ? '' : '<div class="rl-mks">' + mk() + '</div>') +
         '<div class="rl-sub"><b></b><span></span></div>' +
         '<div class="rl-intro"><p>本故事纯属虚构</p><p>AI 辅助制作 · 如有雷同，是模型的问题</p>' + (ep.patch ? '<p class="rl-ip">' + swapCard(ep) + '</p>' : '') + '</div>' +
-        '<div class="rl-hook"><b>下集更精彩</b><p>' + esc(sc.h) + '</p><span>' + (lg ? '看 30 秒广告 · 解锁第 ' + (ep.n + 1) + ' 集' : '第 ' + (ep.n + 1) + ' 集 · 付费解锁 ¥0.1') + '</span></div>' +
+        '<div class="rl-hook"><b>下集更精彩</b><p>' + esc(String(sc.h).split('{item}').join(ep.item)) + '</p><span>' + (lg ? '看 30 秒广告 · 解锁第 ' + (ep.n + 1) + ' 集' : '第 ' + (ep.n + 1) + ' 集 · 付费解锁 ¥0.1') + '</span></div>' +
         '<div class="rl-ui">' + shellHTML(ep, P) + '</div><div class="rl-cm" hidden></div></div>';
       const main = P.el.querySelector('.rl-img');
       main.addEventListener('error', () => { if (ep.noimg || P.dead) return; ep.noimg = true; render(); if (P.i >= 0) show(P.i); if (opt.onGeo) opt.onGeo(); }, { once: true });   // 换成兜底海报：脸和手的坐标也跟着换，信息栏里的手部特写要重画
@@ -16403,7 +16778,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
 
   /* ====================================================================== 调试 */
   function make(o) {
-    o = o || {}; const SH = Core.shared, T = Core.tasks[o.task != null ? o.task : Core.S.taskIdx] || Core.task, TR = SH.TROPES;
+    o = o || {}; const SH = Core.shared, T = Core.tasks[o.task != null ? o.task : Core.S.taskIdx] || Core.task, TR = SH.TROPES.concat(SH.MEMES || []);
     const tr = typeof o.trope === 'number' ? TR[o.trope % TR.length] : TR.find(x => x.t === o.trope) || TR[0], plat = Core.PLATS[o.plat] && Core.PLATS[o.plat].line === 'drama' ? o.plat : Core.S.platOf.drama;
     const hand = { n: o.fingers || 5, x: o.extra === true ? SH.HAND[0] : typeof o.extra === 'number' ? SH.HAND[o.extra % SH.HAND.length] : o.extra || '' };
     const fd = o.defect ? SH.FACE.find(f => f.k === o.defect) || SH.FACE.find(f => f.t === o.defect) : null, face = { id: o.face || 'A', k: fd ? fd.k : null, t: fd ? (o.defect === fd.t ? fd.t : fd.t) : '' };
@@ -16411,7 +16786,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const q = o.q != null ? +o.q : (hand.n === 5 ? 1 : 0) + (hand.n === 5 && !hand.x ? 0.3 : 0) + [0, 0.3, 0.8, 1.3][tr.s] + (face.k ? 0 : 1) + (patch ? 0 : 0.5);
     const bad = q < 1.5, v = o.views != null ? +o.views : Math.round(60000 * (0.7 + 0.15 * q) * (bad && plat === 'douni' ? 0.5 : 1) * (0.8 + (hash(tr.t) % 70) / 100));
     const post = { fake: true, plat, views: v, target: v, flags: bad ? (plat === 'languo' ? ['崩'] : ['崩', '补标']) : [], at: '调试造的' };
-    const ep = addEp({ T, n: o.ep || LIB.filter(e => e.debug).length + 1, tr, sub: tr.tpl.replace('{item}', T.item), hand, face, patch, q, manual: o.manual !== false, post, plat, debug: true, bgm: o.bgm, lead: o.lead });
+    const ep = addEp({ T, n: o.ep || LIB.filter(e => e.debug).length + 1, tr, sub: tr.tpl.replace('{item}', T.item), hand, face, patch, q, manual: o.manual !== false, post, plat, debug: true, bgm: o.bgm, lead: o.lead, v: o.v });
     drawEntry(); if (o.open !== false) openView(ep, o.freeze != null ? { freeze: +o.freeze } : null);
     return ep;
   }
@@ -16472,7 +16847,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     state: () => ({ lib: LIB.length, view: V.open, ep: V.ep ? V.ep.id : null, player: V.player ? V.player.state() : null, picker: K.open, preview: null, tab: 'mine', def: nowId(), audio: { borrowed: AU.on, id: AU.id, api: !!musicApi() }, hold: { n: holdN, mine }, paused: Core.paused, mini: M.box ? M.box.className : null, fallback: forceFb, still: still(), img: Object.keys(window.SLOP_REEL_IMG || {}).length,
       miniPos: (() => { const o = { x: n2(M.fx * 100), y: n2(M.fy * 100), big: M.big, shown: isMini(), chip: !!(M.box && M.box.classList.contains('rl-chip')), dragging: !!(M.drag && M.drag.on), box: null }; try { const h = $('stageInner'); if (M.box && h) { const a = M.box.getBoundingClientRect(), b = h.getBoundingClientRect(); o.box = { left: Math.round(a.left - b.left), top: Math.round(a.top - b.top), w: Math.round(a.width), h: Math.round(a.height), stageW: Math.round(b.width), stageH: Math.round(b.height) }; } } catch (e) { /* 量不出来就不给 */ } return o; })(),
       marks: { on: MK.on, hover: V.hover, pin: V.pin, list: V.ep ? defects(V.ep).map(d => d.n + ' ' + d.lab + '：' + d.txt) : [], dots: V.el && V.open ? Array.from(V.el.querySelectorAll('.rl-mk')).map(m => ({ n: +m.dataset.df, left: m.style.left, top: m.style.top, hot: m.classList.contains('rl-hot'), dim: m.classList.contains('rl-dim') })) : [] } }),
-    posterSVG, script: SCRIPT, lines: () => Object.keys(SCRIPT).reduce((n, k) => n + SCRIPT[k].d.length, 0),
+    posterSVG, script: SCRIPT, lines: () => Object.keys(SCRIPT).reduce((n, k) => n + SCRIPT[k].d.length + (SCRIPT[k].d2 ? SCRIPT[k].d2.length : 0), 0),
   };
   /* 存档（见 mods.js）：存片库里这一单拍的成片（每条的牌、质量、配乐、评论；post 只记编号，读回来接到 Core.S.posts 里的同一个对象上）。
      调试造的假成片不存；正开着的成片查看器、配乐面板、小预览都不存（读回来是关着的）。小预览的位置、“标出缺陷”开关本来就单独记着，不归这里管。 */
@@ -19877,7 +20252,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const cutPct = i => { const k = bal('rumorKeep', [0.7, 0.78, 0.85, 0.9]); return Math.round((1 - k[clamp(i, 0, k.length - 1)]) * 100); };
     const regCutPct = () => Math.round((1 - bal('regCut', 0.8)) * 100);
     const gate = () => { try { return Core.dramaLock ? (Core.dramaLock() || '') : ''; } catch (e) { return ''; } };   // 第 1 单的抽卡台还差什么条件；能开了是 ''
-    const easeNow = () => { const te = bal('taskEase', [1]), s = S() || {}; return te[clamp(s.taskIdx || 0, 0, te.length - 1)] || 1; };
+    const easeNow = () => { try { return Core.ease ? Core.ease() : 1; } catch (e) { return 1; } };   // 这一单的整体效果倍率（按接的第几单算）
     // 现在发一条内容，指标大约涨多少：和规则里 addHeat 同一套算法（高位打折、每单打折、投流、读者信不信）
     /* ---------- 产线 / 平台 / 多级升级：全部现读 Core（lineInfo、upInfo、PLAT、PLATS、BAL、lv），读不到就给一个不会报错的空壳 ---------- */
     const LNS = ['tw', 'blog', 'drama'];
