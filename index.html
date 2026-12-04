@@ -9590,9 +9590,13 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   let ac = null, master = null, sfxBus = null, musicIn = null, musicVol = null, beatBus = null, analyser = null;
   let on = true, vol = 1, index = 100, bpm = 118, step = 0, nextT = 0, timer = null, stutter = 0, mood = 0, driver = null;
   const subs = [];
+  let waking = false;   // 播放器补放的时候自己也会调 init：这时不再叫 'wake'，免得绕圈
+  function wake() { if (waking || !ac) return; waking = true; try { tell('wake', ac); } finally { waking = false; } }
   function tell(type, v) { for (const fn of subs) { try { fn(type, v); } catch (e) { console.error(e); } } }
   function init() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    /* 已经建好了（播放器可能在页面一打开、还没人点过的时候就建了，那时浏览器让它挂起、歌也放不出来）：
+       每次有人点页面都恢复一下，并且叫一声 'wake'，让播放器把该放却没放起来的歌补放 */
+    if (ac) { if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.then) p.then(wake, () => {}); } catch (e) { /* 恢复不了：等下一次点 */ } } wake(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { ac = new AC(); } catch (e) { ac = null; return; }
     master = ac.createGain(); master.gain.value = on ? 0.5 : 0;
@@ -9682,7 +9686,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       take(d) { driver = d || {}; if (timer) { clearInterval(timer); timer = null; } },
       release() { driver = null; nextT = 0; if (ac && !timer) timer = setInterval(schedule, 40); },
       get driver() { return driver; }, get ownTimer() { return !!timer; },
-      listen(fn) { subs.push(fn); },   // fn(type, value)：'init' | 'on'
+      listen(fn) { subs.push(fn); },   // fn(type, value)：'init' | 'wake'（已建好、又有人点了页面） | 'on'
     },
   };
 })();
@@ -12251,7 +12255,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       if (!d.win) { reset(idx, curCarry); if (iouWas) S().iou = 2; } else if (d.next) reset(d.nextIdx, Core.carry()); else reset(0, null);
       $('ovIntro').hidden = false; $('ovIntro').scrollTop = 0;
     });
-    document.addEventListener('pointerdown', () => Au.init(), { once: true });
+    /* 浏览器要用户点过页面才让出声。手机上按下（pointerdown）还不算数、抬起和 touchend 才算，所以几种都听；
+       不是只听一次：第一次点的时候歌可能还在下载，下次点再补 */
+    for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) document.addEventListener(ev, () => Au.init(), { capture: true, passive: true });
     document.addEventListener('keydown', e => {
       const t = e.target; if (t && (t.tagName === 'INPUT' && t.type === 'text')) return;
       if (!$('ovSet').hidden) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (e.key === 'Enter' && !e.repeat && performance.now() - setOpenAt > 700) { if ($('setGo').disabled) $('setSkip').click(); else closeReceipt(); } } return; }
@@ -13770,7 +13776,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       P.shuffle = !!prefs.shuffle;
       api.setVol(isFinite(prefs.vol) ? prefs.vol : P.vol);
       // 浏览器要等用户点过页面才让出声：那时候如果该放的是导入的音乐，补一次播放
-      AuM.listen((type) => { uiDirty = true; if (type === 'on' && audioEl && !audioSrc) audioEl.muted = !Au.on; if (type === 'init') { if (audioEl) ensureAudioEl(); const tr = curTrack(); if (tr && tr.local && P.playing && !P.wait && (!audioEl || audioEl.paused)) playLocal(tr); } });
+      AuM.listen((type) => { uiDirty = true; if (type === 'on' && audioEl && !audioSrc) audioEl.muted = !Au.on; if (type === 'init' || type === 'wake') { if (audioEl) ensureAudioEl(); const tr = curTrack(); if (tr && tr.local && P.playing && !P.wait && (!audioEl || audioEl.paused)) playLocal(tr); } });
       AuM.take({ stutter });               // 从这里起，背景音乐归播放器排，audio.js 自己的节拍停掉
       P.timer = setInterval(tick, 50);     // 全模块唯一的调度定时器
       document.addEventListener('visibilitychange', tick);   // 一切到后台就立刻多排一段，不等下一跳
@@ -20717,8 +20723,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       { id: 'shop', hold: true, dim: true, last: true, target: ['#btnShop'], face: 'smirk', text: () => (didPost() ? '牌子上的数也涨了。' : '') + '以后钱多了，点这里雇人替您发。' },
     ];
     const STEPS_ALL = STEPS.slice(), TEXT_ALL = STEPS.map(st => st.text);
-    const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, ctBio: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
-    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
+    const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
+    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', ctBio: '乙方就是您。在这儿写个昵称或者工作室简介，开工以后顶上的“欢迎”就写这句。不写的话就叫“未填写昵称”。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
         spin: '拉一下右边的杆，换一条标题。', pub: '满意了，就按红色的“发布”。',
         feed: () => (didPost() ? '发出去啦！' : '') + (doc.body.classList.contains('dock') ? '发的东西、评论和通知，都在右边这台手机里。' : '发的东西、评论和通知，都在“平台”里看。'), shop: () => '钱多了，点这里雇人替您发。' };
     function modeSteps() { const lite = !!window.SlopLite; STEPS.length = 0; STEPS_ALL.forEach((st, i) => { st.text = lite && TX[st.id] ? TX[st.id] : TEXT_ALL[i]; if (!(lite && DROP[st.id])) STEPS.push(st); }); }
@@ -21497,7 +21503,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
 /* 附加模块：顶上 TOKEN 牌子正下方的一行“欢迎，XXX”（动漫字体）。
    名字从哪来（第一次盖章那一刻定下来，之后再解锁口令、改落款都不变；存进存档，重置进度后重新定）：
      解锁过专属 BGM 的 → 口令里的称呼（gift.js 解开时放进 window.SlopGiftName，并在 window 上派发 'slopgift:name'）；
-     没有的话 → 合同上“乙方落款”写的那句（Core.S.studio，太长截成 14 个字）；两个都没有就不显示。
+     没有的话 → 合同上“乙方落款”写的那句（Core.S.studio，太长截成 14 个字）；两个都没有就写“未填写昵称”（这个不定下来：之后解锁口令还能换成口令里的称呼）。
    什么时候显示：盖章开工以后，而且是沉浸式界面（body.lite：TOKEN 底下是空的舞台）。工作台界面那里是通知条，不显示。
    只读不写游戏状态。 */
 (function () {
@@ -21521,7 +21527,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       const nm = doc.createElement('b'); el.append('欢迎，', nm); ($('game') || doc.body).appendChild(el);
       let shown = '', fixed = '';   /* fixed：开局（第一次盖章）那一刻定下来的称呼，之后不变，跟存档走 */
 
-      const name = () => { if (!fixed && Core.S && Core.S.started) fixed = live(); return fixed; };   // 老存档里没有这一份：读回来时现取一次
+      const NONE = '未填写昵称';
+      const name = () => { const on = !!(Core.S && Core.S.started); if (!fixed && on) fixed = live(); return fixed || (on ? NONE : ''); };   // 老存档里没有这一份：读回来时现取一次
       const live = () => {
         const g = String(window.SlopGiftName || '').trim(); if (g) return g;
         const s = String((Core.S && Core.S.studio) || '').trim(); return s.length > 14 ? s.slice(0, 14) + '…' : s;
