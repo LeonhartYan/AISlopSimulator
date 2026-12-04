@@ -21260,7 +21260,14 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     '.xk-btn{border:2.5px solid var(--ink,#1a1420);border-radius:9px;background:var(--yellow,#ffd23a);color:var(--ink,#1a1420);font:400 14px/1.25 var(--f-d,sans-serif);padding:3px 10px;box-shadow:0 3px 0 var(--ink,#1a1420);white-space:nowrap}',
     '.xk-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink,#1a1420)}',
     '.xk-btn.xk-ghost{background:#fff;color:var(--muted,#6a6074)}',
-    '.xk-btn.xk-skip{background:#fff}',   // 2026-12-04 用户要求：引导里“跳过”用白底，黄底只留给“下一步 / 开工！”
+    // 写昵称那步空着点“下一步”弹出来的小窗（askNick）
+    '.xk-ask{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(26,20,32,.45)}',
+    '.xk-ask-c{width:min(340px,calc(100vw - 32px));box-sizing:border-box;background:var(--paper,#fff6e6);border:3px solid var(--ink,#1a1420);border-radius:16px;box-shadow:0 6px 0 var(--ink,#1a1420);padding:16px;display:flex;flex-direction:column;gap:12px;animation:xk-pop .18s ease-out}',
+    '.xk-ask-h{font:400 20px/1.25 var(--f-d,sans-serif);color:var(--ink,#1a1420)}',
+    '.xk-ask-in{width:100%;box-sizing:border-box;border:3px solid var(--ink,#1a1420);border-radius:12px;background:#fff;color:var(--ink,#1a1420);font-size:17px;padding:8px 12px;outline:none}',
+    '.xk-ask-b{display:flex;gap:8px;justify-content:flex-end}',
+    '.xk-ask .xk-btn{font-size:16px;padding:5px 14px}',
+    '.xk-ask .xk-btn:disabled{opacity:.45;cursor:default}',
     '.xk-tail{position:absolute;width:14px;height:14px;background:#fff;border:3px solid var(--ink,#1a1420);border-right:0;border-bottom:0}',
     '.xk-bub[data-side=top] .xk-tail{top:-10px;left:var(--xk-t,30px);transform:rotate(45deg)}',
     '.xk-bub[data-side=bottom] .xk-tail{bottom:-10px;left:var(--xk-t,30px);transform:rotate(225deg)}',
@@ -21722,18 +21729,39 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const TEACH_SAY = { whatNow: 1 };
     const isTeach = c => !!c && (c.kind === 'guide' || (c.kind === 'say' && !!TEACH_SAY[c.id]));   // 情境讲解（tip）2026-12-04 起不算教程：不暂停、不锁、不压暗，5 秒自己收
     const actStep = p => !!p && !!(p.wait || p.noNext);
-    // 主线气泡上往下走的那个按钮写什么：这一步要玩家动手、但不做也能往下走（拉杆、发布、写简介），写“跳过”；只是看一句话的写“下一步”。skip 是函数时每次现算（简介写了字就变回“下一步”）
-    const nextText = p => p.last ? '开工！' : (p.skip ? !!safe(p.skip) : !!p.wait) ? '跳过' : '下一步';   // 要玩家亲手做一件事才往下走的步骤（拉杆、发布、盖章）：不暂停，点别处不算“下一句”
+    // 主线气泡上往下走的那个按钮写什么：最后一步“开工！”，其余一律“下一步”（2026-12-04 用户：选单、写昵称、拉杆、发布做完都点“下一步”，不再有“跳过”）
+    const nextText = p => p.last ? '开工！' : '下一步';   // 要玩家亲手做一件事的步骤（拉杆、发布、盖章）：不暂停，点别处不算“下一句”
     /* 玩家的“下一句”。src：'screen' 点了屏幕上别的地方（只在教程锁着时才会走到这里）/ 'bubble' 点了气泡 / 'button' 气泡上的按钮 / 'space' 空格。
        字还在往外出：这一下只是把这一句显示完。出完了：下一句；没有下一句就关掉。
-       要玩家动手的步骤靠做那个动作前进，点别处、点气泡、按空格只晃一下气泡（按钮“跳过”仍然可以跳过去）；讲到乙方落款那一步（allow）点别处也只晃一下，免得写简介时点偏了就翻页。
+       要玩家动手的步骤靠做那个动作前进，点别处、点气泡、按空格只晃一下气泡（按钮“下一步”仍然可以往下走）；讲到乙方落款那一步（allow）点别处也只晃一下，免得写简介时点偏了就翻页。
        返回：'typed' 显示完这一句 / 'next' 下一句 / 'closed' 关掉了 / 'wait' 等玩家动手，只晃了一下 / 'none' 没有气泡。 */
     function advance(src) {
       const c = cur; if (!c || bub.hidden) return 'none';
       if (typing) { finishTyping(); return 'typed'; }
       const p = pageOf(c);
+      if (c.kind === 'guide' && nickAsk) return 'wait';   // 问昵称的小窗开着：先答它
       if (c.kind === 'guide' && src !== 'button' && (actStep(p) || (p.allow && src === 'screen'))) { guideNudge(); return 'wait'; }
+      if (c.kind === 'guide' && p.id === 'ctBio' && src !== 'screen' && !(($('studio') || {}).value || '').trim()) { askNick(); return 'wait'; }   // 昵称空着就往下走：先问一句
       nextPage(true); return cur === c ? 'next' : 'closed';
+    }
+    /* 2026-12-04 用户要求：写昵称那步空着点“下一步”，弹窗问“真的不填一个昵称吗？”，窗里也有填写框。
+       “填好了”把字填进合同的落款框再往下讲；“不填了”直接往下讲；点窗外或按 Esc 关掉窗，留在这一步。整个窗标了 data-xk-pass，教程锁不拦。 */
+    let nickAsk = null;
+    function closeNick(go) {
+      if (!nickAsk) return; nickAsk.remove(); nickAsk = null;
+      if (go && cur && cur.kind === 'guide' && pageOf(cur) && pageOf(cur).id === 'ctBio') nextPage(true);
+    }
+    function askNick() {
+      if (nickAsk) return;
+      const ov = mk('div', 'xk-ask'), card = mk('div', 'xk-ask-c'), inp = mk('input', 'xk-ask-in'), row = mk('div', 'xk-ask-b');
+      ov.setAttribute('data-xk-pass', ''); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = '昵称'; inp.autocomplete = 'off'; inp.setAttribute('enterkeyhint', 'done');
+      const fill = () => { const v = inp.value.trim(), st = $('studio'); if (!v) { inp.focus(); return; } if (st) { st.value = v; st.dispatchEvent(new Event('input', { bubbles: true })); } closeNick(true); };
+      const ok = btn('', '填好了', fill), no = btn('xk-ghost', '不填了', () => closeNick(true));
+      ok.disabled = true; inp.addEventListener('input', () => { ok.disabled = !inp.value.trim(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fill(); } else if (e.key === 'Escape') { e.preventDefault(); closeNick(false); } });
+      ov.addEventListener('click', e => { if (e.target === ov) closeNick(false); });
+      row.append(no, ok); card.append(mk('b', 'xk-ask-h', '真的不填一个昵称吗？'), inp, row); ov.append(card); doc.body.append(ov); nickAsk = ov;
+      setTimeout(() => { if (nickAsk === ov) inp.focus(); }, 30);
     }
     bub.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) return; advance('bubble'); });   // 点气泡本身（按钮各有各的处理）
 
@@ -21759,7 +21787,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       const multi = c.pages.length > 1, cnt = stepCount(c), lastPage = cnt[0] >= cnt[1];
       const how = '';   // “已暂停 · 点任意处继续”这类脚注 2026-12-04 去掉了：压暗和按钮已经说明了
       if (c.kind === 'guide') {
-        if (!p.noNext) { const t = nextText(p), b = btn('xk-nx', t, () => advance('button')); b.classList.toggle('xk-skip', t === '跳过'); btns.append(b); }
+        if (!p.noNext) btns.append(btn('xk-nx', nextText(p), () => advance('button')));
         btns.append(btn('xk-ghost', '跳过引导', () => finishGuide(true)));
         note.textContent = cnt[0] + '/' + cnt[1] + (p.note ? ' · ' + p.note : '');
       } else if (isTeach(c) || c.kind === 'tip') {   // 情境讲解、“现在该干嘛？”：一定有一个能关掉它的按钮。情境讲解会自己收，脚注写一声
@@ -22419,8 +22447,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       { id: 'hp', hold: true, dim: true, target: '#pHp', cond: uiSee('#pHp'), face: 'guilty', text: '这是您在平台上的号。健康分掉光会被封号，别发太猛。' },
       { id: 'reg', hold: true, dim: true, target: '#pReg', cond: uiSee('#pReg'), face: 'speechless', text: '这是监管关注。事情闹得越大它越高，太高了会来找您。' },
       { id: 'note', hold: true, dim: true, target: T_NOTE, cond: uiSee(T_NOTE), face: 'normal', text: '新消息都出在这一条。点一下能看全部通知。' },
-      { id: 'spin', dim: true, enter: toSlot, target: ['#btnSpin'], wait: type => type === 'spin', delay: 900, auto: () => (S().nMan || 0) > gMan, face: 'think', text: '点“拉杆”，花 1 Token 换一条标题。\n直接拉机器上的杆也一样，哪个顺手用哪个。' },
-      { id: 'pub', dim: true, enter: toSlot, target: ['#btnPub'], wait: (type, d) => type === 'post' && d && d.manual && d.post && d.post.type === 'tw', delay: 1300, auto: () => (S().nMan || 0) > gMan && S().t - (S().lastManT || 0) > 2, face: 'happy', text: '星星越多越好。满意了就点“发布”，2 Token。' },
+      { id: 'spin', dim: true, enter: toSlot, target: ['#btnSpin'], wait: type => type === 'spin', face: 'think', text: '点“拉杆”，花 1 Token 换一条标题。\n直接拉机器上的杆也一样，哪个顺手用哪个。' },
+      { id: 'pub', dim: true, enter: toSlot, target: ['#btnPub'], wait: (type, d) => type === 'post' && d && d.manual && d.post && d.post.type === 'tw', cond: () => !didPost(), face: 'happy', text: '星星越多越好。满意了就点“发布”，2 Token。' },
       { id: 'feed', hold: true, dim: true, target: T_FEED, cond: uiSee(T_FEED), face: 'happy', text: () => (didPost() ? '发出去啦！' : '') + '发的东西和底下的评论，都在' + (window.SlopNav && window.SlopNav.narrow ? '底下' : '右边') + '“平台”这一页看。' },
       { id: 'plat', hold: true, dim: true, target: T_PLAT, cond: uiSee(T_PLAT), face: 'think', text: '这是发到哪个平台。亮着的是现在发的，想换就点旁边那个。' },
       { id: 'stations', hold: true, dim: true, target: T_ST, cond: uiSee(T_ST), face: 'think', text: '这一排是工位，现在用的是图文机。另外两台晚点解锁。' },
@@ -22673,11 +22701,12 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     function onEvent(type, d) {
       d = d || {}; const s = S(); if (!s || OFF || GATE) return;
       // 主线里“等您动手”的步骤
-      if (guideShowing()) { const p = pageOf(cur); if (p && p.wait && safe(() => p.wait(type, d))) { const c = cur, i = c.i; later(p.delay || 500, () => { if (cur === c && c.i === i) nextPage(false); }); } }
+      // 2026-12-04 用户：拉杆、发布做完以后也要玩家点“下一步”才往下走，不自己翻页。只有没有按钮的盖章那步（noNext）做完自己往下
+      if (guideShowing()) { const p = pageOf(cur); if (p && p.noNext && p.wait && safe(() => p.wait(type, d))) { const c = cur, i = c.i; later(p.delay || 500, () => { if (cur === c && c.i === i) nextPage(false); }); } }
       switch (type) {
         case 'reset':
           const gp = guideShowing() && cur && cur.pages === STEPS ? STEPS[cur.i] : null, back = gp && gp.ov ? STEPS.indexOf(gp) : -1;   // 主线讲合同时换了单：停在原来那一步（选单那步换完还是点“下一步”往下走），不从头再自我介绍
-          gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (s.fresh) saidBuy = {};
+          closeNick(false); gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (s.fresh) saidBuy = {};
           /* 新开局第一次：主线引导。其余情况（续上一单，或在合同墙上直接挑了某一单开局）：这一单借了小克名字之类的话先说，没有再讲合同。
              原来新开局一律不说，从合同墙直接挑“小克理论”时小克一声不吭（用户 2026-12-04：“只是多喝水”那句加回去） */
           later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.fresh && !store.seen('main')) { startGuide(back >= 0 ? back : helloFrom()); return; }
@@ -22859,7 +22888,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (guideShowing() && !pageOf(cur).ov && anyOverlay()) { susp = cur; cur = null; stopTimers(); typing = false; bub.hidden = true; spot.hidden = true; pet.classList.remove('xk-talk'); }
       if (susp && !cur && !queue.some(q => q.kind === 'tip') && (pageOf(susp).ov || !anyOverlay())) { if (s.done || s.failed || (!s.started && !pageOf(susp).ov)) { susp = null; } else { cur = susp; susp = null; render(); } }
       if (guideShowing()) { const p = pageOf(cur); if (p.auto && safe(p.auto)) nextPage(false); }
-      if (guideShowing()) { const b = btns.querySelector('.xk-nx'), t = nextText(pageOf(cur)); if (b && b.textContent !== t) { b.textContent = t; b.classList.toggle('xk-skip', t === '跳过'); } }   // 写了简介：“跳过”变回“下一步”
       // 多页讲解的目标整个没了（抽屉关了、小票关了）：这一条就讲到这儿
       if (cur && cur.kind === 'tip' && cur.pages.length > 1 && !typing) { const id = cur.id; if ((id === 'shop' && !vis($('shop'))) || (id === 'ops' && !vis($('ops'))) || ((id === 'settle1' || id === 'final') && !vis($('ovSet')))) closeBubble(); }
       if (!guideShowing()) { if (vis($('shop'))) fireTip('shop', null, 250); if (vis($('ops'))) fireTip('ops', null, 250); }
