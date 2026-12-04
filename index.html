@@ -17188,7 +17188,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   }
   const cover = name => { const h = hash(name); return 'linear-gradient(135deg,hsl(' + h % 360 + ' 85% 58%),hsl(' + (h >> 9) % 360 + ' 85% 42%))'; };
 
-  /* opt：mini 舞台上的小预览（只播一遍，快一点）；freeze 停在第几句（截图 / 总览用）；onEnd 播完一遍的回调 */
+  /* opt：mini 舞台上的小预览（只播一遍，快一点）；bare 平台 mockup 里放的（不要 App 外壳和缺陷编号，外壳由 mockup 自己画）；freeze 停在第几句（截图 / 总览用）；onEnd 播完一遍的回调 */
   function mkPlayer(ep, opt) {
     opt = opt || {};
     const P = { ep, el: el('div'), i: -1, timer: 0, dead: false };
@@ -17197,10 +17197,10 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const sp = opt.mini ? 0.62 : 1, seq = [{ k: 'intro', ms: 1500 * sp }].concat(lines.map((l, i) => ({ k: 'line', i, ms: clamp(900 + l[1].length * 150, 1700, 3800) * sp }))); if (!opt.mini) seq.push({ k: 'hook', ms: 3000 });
     const total = seq.reduce((n, x) => n + x.ms, 0); let Q = {}, G = { geo: FB, sh: SHIFT };
     // 缺陷的小编号：小预览里没有；“标出缺陷”关着的时候一个都不放（外面那层空壳留着，好让它和剧照的慢推镜头对齐）
-    const mk = () => MK.on && !opt.mini ? marksHTML(ep, G.geo, G.sh, lg) : '';
+    const mk = () => MK.on && !opt.mini && !opt.bare ? marksHTML(ep, G.geo, G.sh, lg) : '';
     function render() {
       const real = !!realImg(ep), src = imgOf(ep), geo = real ? sc : FB, bad = badEp(ep);
-      P.el.className = 'rl-ph rl-p-' + (lg ? 'languo' : 'douni') + (bad ? ' rl-bad' : '') + (opt.mini ? ' rl-mini' : '') + (still() || opt.freeze != null ? ' rl-still' : '');
+      P.el.className = 'rl-ph rl-p-' + (lg ? 'languo' : 'douni') + (bad ? ' rl-bad' : '') + (opt.mini ? ' rl-mini' : '') + (opt.bare ? ' rl-bare' : '') + (still() || opt.freeze != null ? ' rl-still' : '');
       // 标题压不到主演的脸：标题越高、脸越靠上，剧照就再往下让一点
       const th = titleHTML(ep, opt.mini ? 'mini' : 'full'), nl = (th.match(/rl-ln/g) || []).length / 4 - 1;
       const sh = real && !opt.mini ? clamp((nl >= 3 ? 29.5 : 25.5) + (lg ? 3 : 0) - (geo.f[1] - geo.f[2] * 0.85), SHIFT, 27) : SHIFT;
@@ -17709,6 +17709,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 .rl-cmi{margin:.5em 1.200em 1em;background:#f1eee8;border-radius:2em;padding:.5em 1em;color:#8a8494;font-size:1.150em}
 /* 小预览（舞台上）：只留标题和字幕 */
 .rl-mini .rl-ui,.rl-mini .rl-hook{display:none}
+.rl-bare .rl-ui,.rl-bare .rl-cm{display:none}
+.rl-ph.rl-bare{border-radius:0}
 .rl-mini .rl-sub{left:3%;right:3%;bottom:9%;font-size:3.300em;line-height:1.2}
 .rl-mini .rl-sub b{display:none}
 .rl-mini .rl-pic{top:14%}
@@ -17939,6 +17941,12 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     else if (r === 'mini') { try { window.__slop.accept(); window.__slop.go('gacha'); } catch (e) { /* 没有测试钩子 */ } showMini(make({ trope: num('trope') || 0, plat: q.get('plat'), open: false })); if (q.get('chip') === '1') toChip(); }
     else if (r === 'ep') { if (q.get('fb') === '1') forceFb = true; const tp = q.get('trope'); make({ trope: tp != null && isNaN(+tp) ? tp : +tp || 0, set: num('set'), plat: q.get('plat'), fingers: num('fingers'), extra: q.get('extra') == null ? undefined : isNaN(+q.get('extra')) ? q.get('extra') : +q.get('extra'), face: q.get('face') || undefined, lead: q.get('lead') || undefined, defect: q.get('defect') || undefined, patch: q.get('patch') == null ? undefined : isNaN(+q.get('patch')) ? q.get('patch') : +q.get('patch') || true, q: num('q'), task: num('task'), ep: num('n'), freeze: num('freeze'), bgm: q.get('bgm') || undefined }); if (q.get('cm') === '1' && V.player) V.player.comments(true); }
   }
+  /* 给平台 mockup（mods/feed.js）用：在它自己的界面里直接放成片。
+     find(n, plat) 找第 n 集在这个平台的那一条；player(ep) 造一个不带 App 外壳的播放器（{ el, start, destroy }），循环播，不暂停游戏 */
+  MOD.api = {
+    find: (n, plat) => LIB.filter(x => !x.debug && x.n === n && x.plat === plat).pop() || null,
+    player: ep => mkPlayer(ep, { bare: true }),
+  };
   MOD.debug = {
     make: o => make(o).id, sheet, titles, testImg,
     picker: id => { openPick(id != null ? LIB.find(e => e.id === id) || null : null); return true; },
@@ -19286,6 +19294,31 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     try { const reel = window.SlopMods.get('reel'), lib = reel && reel.debug && reel.debug.lib ? reel.debug.lib() : [], hit = lib.filter(x => !x.debug && x.n === e.ep && x.plat === e.plat).pop(); if (hit) { reel.debug.open(hit.id); return true; } } catch (err) { console.error('[feed]', err); }
     toast('这一集的成片还没准备好。'); return false;
   }
+  /* ---------- 成片直接在 mockup 里放 ----------
+     逗你短视频停在哪一屏、蓝果短剧播放器里选的哪一集，是自己发的就把那一集的成片（mods/reel.js 的 api.player，不带 App 外壳）铺在剧照上面循环播。
+     一次只放一个；划走、切平台、页面看不见就拆掉。蓝果每来一集整页会重画，同一集的播放器搬到新的框里接着放，不从头来。
+     别人家的剧没有成片，照旧是剧照加播放键。点画面 = 打开成片查看器（配乐、缺陷都在那里） */
+  const PLAY = { host: null, w: null, p: null, key: null };
+  function reelApi() { const m = window.SlopMods.get('reel'); return m && m.api && m.api.player ? m.api : null; }
+  function stopPlay() { if (PLAY.p) PLAY.p.destroy(); if (PLAY.w) PLAY.w.remove(); if (PLAY.host) PLAY.host.classList.remove('fd-playing'); PLAY.host = PLAY.w = PLAY.p = PLAY.key = null; }
+  function playHost() {
+    if (!app || !visible() || (view !== 'douni' && view !== 'languo')) return null;
+    if (view === 'languo') return app.querySelector('.fd-lg-pl[data-k]');
+    const r = app.getBoundingClientRect(), mid = r.top + r.height / 2;   // 逗你：正对着屏幕中线的那一条
+    for (const n of app.querySelectorAll('.fd-dn-it[data-k]')) { const b = n.getBoundingClientRect(); if (b.top <= mid && b.bottom > mid) return n; }
+    return null;
+  }
+  function syncPlay() {
+    try {
+      const host = playHost(), key = host ? host.dataset.k : null, e = key ? findEntry(view, key) : null, api = reelApi();
+      const ep = api && e && e.mine && !(e.post && e.post.fake) ? api.find(e.ep, e.plat) : null;
+      if (!ep) { if (PLAY.p) stopPlay(); return; }
+      if (PLAY.key === key && PLAY.host === host) return;
+      if (PLAY.key === key && PLAY.p) { if (PLAY.host) PLAY.host.classList.remove('fd-playing'); PLAY.host = host; }   // 同一集换了个框（整页重画）：搬过去接着放
+      else { stopPlay(); PLAY.p = api.player(ep); PLAY.key = key; PLAY.host = host; PLAY.w = doc.createElement('div'); PLAY.w.className = 'fd-rl'; PLAY.w.dataset.a = 'play'; PLAY.w.title = '打开成片'; PLAY.w.appendChild(PLAY.p.el); PLAY.p.start(); }
+      const bg = host.querySelector('.fd-dn-bg,.fd-lg-bg'); host.insertBefore(PLAY.w, bg ? bg.nextSibling : host.firstChild); host.classList.add('fd-playing');
+    } catch (err) { console.error('[feed]', err); stopPlay(); }
+  }
   const dramaCap = e => esc(e.sub) + (e.patch ? '（' + esc(e.patch) + '）' : '') + ' <i>#短剧 #' + esc(Core.task.item) + (e.trope ? ' #' + esc(e.trope) : '') + '</i>';
   const dmHTML = e => e.cms.filter(c => c.k === 'dm').slice(0, 3).map(c => '<span>' + esc(c.t) + '</span>').join('');
 
@@ -19630,6 +19663,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     '.fd-lg-pl{position:relative;aspect-ratio:1/1;max-height:52vh;width:100%;overflow:hidden;background:#111;color:#fff}.fd-lg-bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 18%}.fd-lg-pl::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(0,0,0,.7));pointer-events:none}',
     '.fd-lg-pl .fd-dn-dm{top:36px;right:10px}.fd-lg-ep{position:absolute;left:9px;top:9px;z-index:1;font-size:11.5px;font-weight:700;background:var(--pc);color:#00222c;border-radius:4px;padding:0 7px}.fd-lg-pl p{position:absolute;left:10px;right:10px;bottom:12px;z-index:1;font-size:12.5px;text-shadow:0 1px 2px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fd-lg-pl p i{color:#cfe9ff}',
     '.fd-lg-bar{position:absolute;left:0;bottom:0;z-index:1;height:3px;width:38%;background:var(--pc)}.fd-lg-pl .fd-dn-play{z-index:2}',
+    /* 成片铺在剧照上面：竖屏 9:16 按框的大小整个放进去，两边空出来的地方是糊掉的剧照；正在放的时候，片名、播放键、底下那行简介让给成片自己的标题和字幕 */
+    '.fd-rl{position:absolute;inset:0;z-index:0;display:grid;place-items:center;container-type:size;cursor:pointer}.fd-rl .rl-ph{width:min(100cqw,56.25cqh);height:auto}',
+    '.fd-playing>.fd-dn-bg,.fd-playing>.fd-lg-bg{filter:blur(12px) brightness(.5);transform:scale(1.12)}.fd-playing>.fd-dn-ttl,.fd-playing>.fd-dn-play,.fd-playing>p,.fd-playing>.fd-lg-bar{display:none}.fd-playing>.fd-dn-sh{background:linear-gradient(transparent 70%,rgba(0,0,0,.6));pointer-events:none}',
     '.fd-lg-0{display:grid;place-items:center;text-align:center;aspect-ratio:16/10;background:linear-gradient(160deg,#10303c,#06141a)}.fd-lg-0 b{font-size:19px;color:#ffe45c}.fd-lg-0 p{font-size:12.5px;color:#cfe3ea;margin-top:8px;padding:0 20px}',
     '.fd-lg-info{padding:10px 12px 4px}.fd-lg-info h3{font-size:16px;display:flex;align-items:center;gap:6px}.fd-lg-info p{font-size:11.5px;color:#888;margin-top:2px}.fd-lg-info p b{font-weight:400;color:#ff5a2a}.fd-lg-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.fd-lg-tags span{font-size:10.5px;color:var(--pd);background:#e8f8fd;border-radius:3px;padding:0 6px}',
     '.fd-lg-eps{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}.fd-lg-eps::-webkit-scrollbar{display:none}.fd-stage .fd-lg-eps button{flex:none;position:relative;width:38px;height:38px;border-radius:7px;background:#f3f4f6;font-size:14px;font-weight:600;cursor:pointer}.fd-stage .fd-lg-eps button.on{background:var(--pc);color:#00222c}.fd-stage .fd-lg-eps button.lock{color:#bbb}.fd-lg-eps .lock svg{position:absolute;right:2px;top:2px;font-size:11px;color:#ff8a3d}',
@@ -19652,6 +19688,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     pane.innerHTML = '<div class="fd-bar" role="group" aria-label="看哪个平台"></div><div class="fd-stage"></div>'; barEl = pane.querySelector('.fd-bar'); stage = pane.querySelector('.fd-stage');
     resetStore(); station = ($('game') && $('game').dataset.station) || 'slot'; view = followPlat() || 'dalv';
     pane.addEventListener('click', onClick); pane.addEventListener('error', onImgError, true);
+    setInterval(syncPlay, 400);   // 成片放哪一条：划到哪、重画没、看不看得见，都在这里跟上（只量几个框，不画东西）
     Core.on('*', (type, d) => {
       try {
         if (type === 'post') onPost(d);
