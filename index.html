@@ -1475,6 +1475,63 @@ img,svg,canvas{-webkit-user-drag:none}
 .bubble-t .tw-w.hotw{color:#c4122a;border-color:#f08a96;background-color:#fff0ee}
 .bubble-t .tw-w.hotw[aria-pressed="true"]{color:#8f0d1f}
 
+/* ---------- 接单页（2026-12-04 重排）：订单卡带配图，合同只留任务名、甲方、要求、目标、难度、初始 Token ---------- */
+.ct-off{display:none!important}
+#ovIntro .od-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:2px 0 4px}
+#ovIntro .od{position:relative;display:block;padding:0;margin:0;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--ink);cursor:pointer;font:inherit;text-align:left;box-shadow:0 3px 0 var(--ink);transition:transform .14s,filter .14s,box-shadow .14s;filter:saturate(.55) brightness(.82)}
+#ovIntro .od:hover,#ovIntro .od:focus-visible{filter:none;transform:translateY(-2px);outline:none}
+#ovIntro .od.now{filter:none;cursor:default;transform:translateY(-3px);box-shadow:0 0 0 3px var(--yellow),0 6px 0 3px var(--ink)}
+#ovIntro .od-pic{display:block;aspect-ratio:4/3;background:#2b2433 center 30%/cover no-repeat}
+#ovIntro .od-emo{display:grid;place-items:center;height:100%;font-size:40px}
+#ovIntro .od::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,32,0) 42%,rgba(26,20,32,.88) 100%);pointer-events:none}
+#ovIntro .od-n{position:absolute;left:7px;top:7px;z-index:2;width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--f-d);font-size:16px;line-height:1;color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:50%}
+#ovIntro .od.now .od-n{background:var(--yellow)}
+#ovIntro .od-t{position:absolute;left:9px;right:9px;bottom:7px;z-index:2;color:#fff;font-family:var(--f-d);font-weight:400;font-size:15px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#ovIntro .od-ok{position:absolute;right:7px;top:7px;z-index:2;width:24px;height:24px;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;background:var(--green);border:2px solid var(--ink);border-radius:50%}
+#ovIntro .od.done:not(.now){filter:grayscale(1) brightness(.75)}
+
+.contract{padding:16px 20px 12px;border-radius:14px}
+.contract .ct-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:12px}
+.contract .ct-lead{margin:0;min-width:0}
+.contract .ct-lead b{display:block;font-family:var(--f-d);font-weight:400;font-size:32px;line-height:1.1}
+.ct-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ct-diff{display:inline-flex;align-items:center;gap:8px}
+.ct-diff em{font-style:normal;font-family:var(--f-d);font-size:19px;line-height:1;letter-spacing:.12em;color:var(--yellow);background:var(--ink);padding:5px 6px 5px 9px;border-radius:7px;transform:rotate(-4deg);box-shadow:2px 2px 0 var(--orange)}
+.ct-stars{display:inline-flex;gap:3px}
+.ct-star{display:block;width:26px;height:26px}
+.ct-star svg{display:block;width:100%;height:100%;fill:#efe7d6;stroke:#b9ad98;stroke-width:1.4;stroke-linejoin:round}
+.ct-star.on svg{fill:var(--yellow);stroke:var(--ink);stroke-width:1.8;filter:drop-shadow(0 2px 0 var(--ink))}
+.ct-star.on:nth-child(2) svg{fill:#ffb21e} .ct-star.on:nth-child(3) svg{fill:var(--orange)} .ct-star.on:nth-child(4) svg{fill:var(--red)}
+.ct-tok{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:999px;background:var(--ink);color:var(--yellow)}
+.ct-tok i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,var(--yellow) 45%,#d99a00);border:2px solid #fff6c9}
+.ct-tok b{font-family:var(--f-n);font-size:19px;line-height:1}
+.ct-tok small{font-size:12px;opacity:.85}
+.contract .ct-terms{border-top:2px solid var(--ink)}
+.contract .ct-terms>div{grid-template-columns:3.4em minmax(0,1fr);align-items:baseline;gap:10px;padding:9px 0}
+.contract .ct-terms>div:first-child{border-top:0}
+.contract .ct-terms dt{font-family:var(--f-d);font-size:17px;color:var(--muted)}
+.contract .ct-terms dd{font-size:16.5px;line-height:1.45}
+.ct-m{margin-right:12px}
+.ct-range{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
+.ct-range .num{font-family:var(--f-n);font-size:20px} .ct-range i{font-style:normal;color:var(--muted)}
+.ct-range .ct-200{color:var(--red);font-size:26px}
+#ovIntro .biowrap{flex-direction:row;align-items:center;gap:12px;border:3px solid var(--ink);border-radius:14px;background:var(--white);padding:6px 8px 6px 16px}
+#ovIntro .ct-yi{flex:none;font-family:var(--f-d);font-size:17px;color:var(--muted)}
+#ovIntro .biowrap #studio{flex:1 1 auto;min-width:0;border:0;background:transparent;box-shadow:none;outline:none;font-size:17px;padding:6px 4px}
+#startSub:empty{display:none}
+@media (max-width:640px){
+  #ovIntro .od-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #ovIntro .od-pic{aspect-ratio:16/10}
+  .contract{padding:12px 14px 8px}
+  .contract .ct-lead b{font-size:25px}
+  .ct-star{width:22px;height:22px} .ct-diff em{font-size:17px}
+  .contract .ct-terms dd{font-size:15px}
+  .ct-m{display:block;margin:0 0 2px}
+}
+@media (min-width:900px){ .contract{display:block} .contract .ct-lead b{font-size:36px} #ovIntro .od-t{font-size:17px} }
+/* 图文机面板（2026-12-04）：星级和买量按钮只留在机器上（星级屏 + 买量键），界面上不再重复 */
+#twStars,#btnBuy{display:none!important}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -2158,6 +2215,85 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 36px);-webkit-mask-image:line
 /* 手机横屏：账号牌只留平台图标、名字和警示灯，粉丝数和被限流几次点开看 */
 body.lite.land .plate.acct .pk em#vStrike{display:none}
 
+/* ---------- 第三轮（对照第三批截图） ---------- */
+@media (max-width:760px){
+  /* 图文机：星级前面那句状态（已发出 / 没人看…大爆款 / 和刚发过的一样）单独占一行小字，不再被挤成“和·” */
+  body.lite:not(.land) #cSlot .bubble-s{flex-wrap:wrap;row-gap:1px;align-items:center}
+  body.lite:not(.land) #cSlot #twNote{order:-1;flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip;font-size:12.5px;line-height:1.3;color:var(--muted)}
+  body.lite:not(.land) #cSlot .bubble.dup #twNote,body.lite:not(.land) #cSlot .dup #twNote{color:var(--red);font-weight:700}
+  /* 三台机器的“发到哪个平台”都占满一行、两个一样宽，平台名太长就省略（比如 LifeInvader SEARCH） */
+  body.lite:not(.land) .ctl .platpick.duo{flex:1 1 100%;display:flex;justify-content:center;gap:8px;min-width:0}
+  body.lite:not(.land) .ctl .platpick.duo .pp{flex:1 1 0;max-width:230px;min-width:0;min-height:44px;box-sizing:border-box}
+  body.lite:not(.land) .ctl .platpick.duo .pp b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  /* 洗稿机：查重率、可读性一行两个（数字不被挤掉） */
+  body.lite:not(.land) #cWasher .meter{flex:1 1 40%;min-width:0;padding:3px 7px;gap:5px}
+  body.lite:not(.land) #cWasher .meter>span{flex:none;font-size:13px}
+  body.lite:not(.land) #cWasher .meter b{flex:none;min-width:3.2ch;text-align:right;font-size:13px}
+  body.lite:not(.land) #cWasher .meter .mbar{flex:1 1 auto;min-width:24px}
+  body.lite:not(.land) #cWasher .dialbox .optk{font-size:13px}
+  /* 菜单抽屉：× 贴在右上角，不再单独占一行；第一行（播放器或“声音”）右边给它让位 */
+  body.lite:not(.land) .tools{padding-top:12px}
+  body.lite:not(.land) .tools .tools-x{position:absolute;right:10px;top:12px;margin:0}
+  body.lite:not(.land) .tools>:first-child{margin-right:54px}
+}
+/* 手机横屏的平台 / 招聘 / 运营页：右边那一列这时没有操作条，主菜单竖着贴右边，页面往右铺开 */
+body.lite.land .game:not([data-view="work"]) .mainnav{width:66px;flex-direction:column;gap:5px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.lite.land .game:not([data-view="work"]) .mn{flex:none;width:66px;height:42px}
+body.lite.land .side,body.lite.land.rumor-on .side,body.lite.land .game[data-view="plat"] .side{right:calc(82px + env(safe-area-inset-right,0px))}
+/* 手机横屏的平台页：平台界面不再只有 430 宽一条（feed.js 的 .fd-stage 上限）。
+   图文社区（大绿书）、公众号、两种搜索页铺满；图文社区的两栏瀑布流改成三栏网格（话题卡固定第一格；新帖照旧插在最前）。竖屏视频那两种（逗你、蓝果）是 9:16 的，保持手机宽度居中 */
+body.lite.land #pnPlat .fd-stage:is(.fd-s-dalv,.fd-s-dajia,.fd-s-cat,.fd-s-li){max-width:none}
+body.lite.land #pnPlat .fd-s-dalv .fd-wf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+body.lite.land #pnPlat .fd-s-dalv .fd-wf-c{display:contents}
+body.lite.land #pnPlat .fd-s-dalv .fd-tp{order:-1}
+
+/* ---------- 第五轮（审美评审第 9 节剩下的几条） ---------- */
+/* 平台页的标题栏，原来有四层：动态 / 小程序页签、平台切换条、平台 App 自己的顶栏、频道条。
+   手机上不画平台 App 自己的顶栏和频道条，因为平台的名字和图标在切换条选中的那块牌子上已经有了。
+   大绿书的“关注 / 发现 / 附近”和频道条、大家号的“订阅消息”都只是装饰；搜索页的搜索框和分类本来就在内容里，跟着内容一起滚走；
+   逗你的顶栏是叠在视频上的，不占高度，不动；网页文章顶上的返回键要用，不动。
+   竖屏剩两层：页签、切换条。横屏这两层并成一行：切换条在左，页签在右。蓝果短剧的剧名条在横屏也收掉 */
+@media (max-width:760px){
+  body.lite #pnPlat .fd-stage :is(.fd-dl-h,.fd-dl-ch,.fd-dj-h){display:none}
+  body.lite #pnPlat .fd-bar{min-height:48px;padding:3px 8px;margin-bottom:6px}
+  body.lite #pnPlat .fd-ch,body.lite #pnPlat .fd-ch.on{min-height:40px}
+  body.lite #pnPlat .stabs{margin-bottom:5px}
+}
+body.lite.land #pnPlat .fd-stage :is(.fd-dl-h,.fd-dl-ch,.fd-dj-h,.fd-lg-h){display:none}
+body.lite.land #pnPlat{grid-template-columns:minmax(0,1fr) auto}
+body.lite.land #pnPlat>.spane{grid-column:1/-1}
+body.lite.land #pnPlat>#vFd:not([hidden]){display:contents}
+body.lite.land #pnPlat>#vFd>.fd-bar{grid-row:1;grid-column:1;min-height:46px;padding:2px 8px;margin-bottom:6px}
+body.lite.land #pnPlat>#vFd>.fd-stage{grid-row:2;grid-column:1/-1;margin-left:auto;margin-right:auto}
+body.lite.land #pnPlat .fd-ch,body.lite.land #pnPlat .fd-ch.on{min-height:38px}
+body.lite.land #pnPlat>.stabs{grid-row:1;grid-column:2;margin:0 0 6px 6px}
+body.lite.land #pnPlat>.stabs button{padding:2px 12px;font-size:15px;white-space:nowrap}
+/* 看小程序的时候没有切换条，页签铺满这一行 */
+body.lite.land #pnPlat:has(>#vFd[hidden])>.stabs{grid-column:1/-1;margin-left:0}
+
+/* iPad 和手机横屏：底下那一条的小字调大（原来 10.5～11px）。
+   评审第 3.1 节的字号阶梯：中文最小 12px，次要说明在 iPad 上 14px。
+   iPad 这段按宽度判断，不要求触屏：模拟器、外接键盘的 iPad 不一定报 pointer:coarse。761～1366 宽的桌面窗口也会用上，字大一点没坏处 */
+@media (min-width:761px) and (max-width:1366px){
+  body.lite .ctl .big small{font-size:13px}
+  body.lite #cSlot .tog b{font-size:15px} body.lite #cSlot .tog small{font-size:13px}
+  body.lite #cSlot #emoBox .optk,body.lite #cSlot #emoBox .seg-b{font-size:14px}
+  body.lite #cSlot .seg-b{min-height:36px;padding-left:9px;padding-right:9px}
+  body.lite .ctl .lockp{font-size:12px}
+  body.lite .ctl .platpick .pp{font-size:14px}
+  body.lite .ctl .platpick :is(.pp-m,.pp-f,.pp-st,.pp-hot),body.lite .ctl .platpick .pp-t i,body.lite .ctl .platpick .pp.pp-alt{font-size:12.5px}
+  body.lite .ctl .bubble-s,body.lite .ctl #twNote,body.lite .ctl .tw-buy{font-size:14px}
+  body.lite .ctl .meter{font-size:14px}
+  body.lite .ctl .tw-tip{font-size:12.5px}
+}
+body.lite.land .ctl .big small{font-size:12px}
+body.lite.land #cSlot .tog small{font-size:12px}
+body.lite.land #cSlot #emoBox .optk,body.lite.land #cSlot #emoBox .seg-b{font-size:12.5px}
+body.lite.land .ctl .lockp{font-size:12px}
+body.lite.land .ctl .platpick :is(.pp-m,.pp-f,.pp-st,.pp-hot),body.lite.land .ctl .platpick .pp-t i,body.lite.land .ctl .platpick .pp.pp-alt{font-size:12px}
+body.lite.land .ctl .meter{font-size:13px}
+body.lite.land .ctl .tw-tip{font-size:12px}
+
 </style>
 
 <script>window.SLOP_GIFT_BASE='gift/';</script>
@@ -2279,7 +2415,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
               <div class="meter"><span>可读性</span><div class="mbar green"><i id="bRead"></i></div><b id="mRead">100%</b></div>
               <button class="big b-pub" id="btnWash"><b>开洗</b><small>3 Token<span class="kh"> · 空格</span></small></button>
             </div>
-            <div class="crow"><button class="hold auto-t" id="autoSite" hidden></button><span class="muted note1" id="blogNote">强度太低算抄袭，太高读不通。</span></div>
+            <div class="crow"><button class="hold auto-t" id="autoSite" hidden></button><span class="muted note1" id="blogNote"></span></div>
           </div>
         </div>
 
@@ -2293,7 +2429,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
             <div class="fan" id="dCards" role="listbox" aria-label="这一手牌" hidden></div>
             <div class="fanbar" id="dFanBar" hidden><button type="button" class="fan-arw" id="fanPrev" aria-label="上一张">‹</button><button type="button" class="big b-pub fan-pick" id="dPick"><b>选这张</b><small id="dPickS"></small></button><button type="button" class="fan-arw" id="fanNext" aria-label="下一张">›</button></div>
             <div class="crow" id="dPatch" hidden></div>
-            <div class="crow"><button class="big b-spin" id="btnPull"><b>抽手</b><small>十连 · 100 Token · 空格</small></button><button class="hold auto-t" id="autoGacha" hidden></button><button type="button" class="hold plan-b" id="btnPlan" title="越贵的档 SSR 越多"><b></b><small></small></button><span class="muted note1" id="dNote">先抽手。</span></div>
+            <div class="crow"><button class="big b-spin" id="btnPull"><b>抽手</b><small>十连 · 100 Token · 空格</small></button><button class="hold auto-t" id="autoGacha" hidden></button><button type="button" class="hold plan-b" id="btnPlan" title="越贵的档 SSR 越多"><b></b><small></small></button><span class="muted note1" id="dNote"></span></div>
           </div>
         </div>
 
@@ -2402,19 +2538,26 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   <form class="title deal" id="introForm" novalidate>
     <div class="title-logo"><span class="lg-a">AI</span><span class="lg-b">SLOP</span><span class="lg-c">模拟器</span></div>
     <p class="title-tag">批量生产 · 污染全网 · 一分钱不留</p>
-    <div class="ladder" id="ladder" aria-label="一共几单，现在是第几单"></div>
+    <div class="od-row" id="ladder" aria-label="选一单"></div>
     <div class="ct-slot" id="contractSlot">
       <div class="contract" id="contract">
         <span class="signed" id="signed" hidden>合同生效</span>
-        <div class="ct-top"><span class="ct-kind">内容代运营合同</span><span class="ct-no" id="contractNo">第 1 单 / 共 4 单</span></div>
-        <div class="contract-h" id="contractH">第 1 单 · 甲方：果商</div>
-        <p class="ct-lead"><b id="contractT">让橙子的价格翻倍。</b><span id="contractB"></span></p>
+        <div class="ct-top ct-off"><span class="ct-kind">内容代运营合同</span><span class="ct-no" id="contractNo">第 1 单 / 共 4 单</span></div>
+        <div class="contract-h ct-off" id="contractH">第 1 单 · 甲方：果商</div>
+        <div class="ct-hero">
+          <p class="ct-lead"><b id="contractT">让橙子的价格翻倍</b><span id="contractB" class="ct-off"></span></p>
+          <div class="ct-meta">
+            <span class="ct-diff"><em>难度</em><span class="ct-stars" id="ctStars"></span></span>
+            <span class="ct-tok"><i aria-hidden="true"></i><b id="ctTok">500</b><small>Token</small></span>
+          </div>
+        </div>
         <dl class="ct-terms">
+          <div><dt>甲方</dt><dd id="ctClient"></dd></div>
+          <div><dt>要求</dt><dd id="contractD"></dd></div>
           <div><dt>目标</dt><dd id="ctGoal"></dd></div>
-          <div><dt>时间</dt><dd id="ctTime"></dd></div>
-          <div><dt>报酬</dt><dd id="ctPay"></dd></div>
-          <div><dt>甲方要求</dt><dd id="contractD"></dd></div>
-          <div><dt>乙方</dt><dd id="ctStudio"></dd></div>
+          <div class="ct-off"><dt>时间</dt><dd id="ctTime"></dd></div>
+          <div class="ct-off"><dt>报酬</dt><dd id="ctPay"></dd></div>
+          <div class="ct-off"><dt>乙方</dt><dd id="ctStudio"></dd></div>
         </dl>
         <div class="ct-sec ct-feat"><h4>这一单的特点</h4><ul id="ctFeat"></ul></div>
         <div class="ct-sec ct-carry" id="ctCarryBox" hidden>
@@ -2425,14 +2568,14 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       </div>
     </div>
     <div class="biowrap" id="bioWrap">
-      <label class="bio-l" for="studio">乙方落款：给你的工作室写一句简介。之后的所有内容都不用你写了。</label>
+      <label class="ct-yi" for="studio">乙方</label>
       <input type="text" id="studio" maxlength="40" placeholder="昵称（可选）" autocomplete="off" enterkeyhint="done">
     </div>
     <p class="muted small" id="introFoot">有声音 · 全部内容提前写好，不接任何模型。</p>
     <button type="button" class="reset-link" id="introReset" data-xk-pass hidden>重置进度，回到第 1 单</button>
     <div class="signbar" id="signBar">
       <p class="sign-tip" id="signTip">还没开始计时。</p>
-      <button class="big b-pub start" type="button" id="btnSign"><b id="btnSignB">盖章接单</b><small id="startSub">盖了就开始计时</small></button>
+      <button class="big b-pub start" type="button" id="btnSign"><b id="btnSignB">盖章接单</b><small id="startSub" hidden></small></button>
     </div>
   </form>
 </div>
@@ -2457,7 +2600,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     <div class="rc-rows" id="led"></div>
     <div class="rc-zero" id="rcZero"><span>已全部自动充值。你的余额：</span><b>¥0</b><small id="rcHandled"></small><div class="rc-stamp" id="rcStamp" hidden>余额 ¥0</div></div>
     <div class="rc-eta" id="rcEta"></div>
-    <div class="rc-other"><div class="rc-oh">本账期其他变化</div><div id="other"></div></div>
+    <div class="rc-other"><div class="rc-oh">其他</div><div id="other"></div></div>
     <div class="rc-btns"><button class="dbtn" id="setSkip">快进</button><button class="big b-pub" id="setGo" disabled><b>继续</b><small class="kh">回车</small></button></div>
   </div>
 </div>
@@ -6709,7 +6852,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     let buyInfo = { cost: 3, full: false, can: true };
     function drawBuy(c, w, h) {
       const on = buyInfo.can && !buyInfo.full; c.fillStyle = on ? '#ffd23a' : '#cfc6b0'; c.fillRect(0, 0, w, h);
-      c.save(); c.translate(w * 0.12, h * 0.18); T.drawText(c, w * 0.76, h * 0.64, buyInfo.full ? '五星\n了' : '买量\n' + buyInfo.cost + 'T', { color: on ? C.ink : '#7a7466', size: 64, bg: on ? '#ffd23a' : '#cfc6b0', pad: 2 }); c.restore();
+      c.save(); c.translate(w * 0.12, h * 0.18); T.drawText(c, w * 0.76, h * 0.64, buyInfo.full ? '五星\n了' : '买量', { color: on ? C.ink : '#7a7466', size: buyInfo.full ? 64 : 84, bg: on ? '#ffd23a' : '#cfc6b0', pad: 2 }); c.restore();
     }
     const buyTex = T.canvasTexture(256, 256, drawBuy);
     const buyGeo = lathe([[0.058, 0], [0.058, 0.018], [0.054, 0.028], [0.04, 0.034], [0, 0.036]], 24);
@@ -10841,8 +10984,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function rateUsed() { const lim = S.t - 60; while (S.rateLog.length && S.rateLog[0][0] < lim) S.rateLog.shift(); let s = 0; for (const r of S.rateLog) s += r[1]; return s; }
   // 生成类开销受每分钟限速约束；买升级不受
   function spend(n, gen, quiet) {
-    if (S.token < n) { if (!quiet) { toast('Token 不够。等结算，或去“运营”提前结算。', 'bad'); emit('broke'); } return false; }
-    if (gen) { if (rateUsed() + n > S.rateCap) { if (!quiet) { toast('服务器繁忙，请稍后再试。（到每分钟限速了' + (S.up.ultra ? '' : '，升级套餐能提高') + '）', 'bad'); emit('busy'); } return false; } S.rateLog.push([S.t, n]); }
+    if (S.token < n) { if (!quiet) { toast('Token 不够。', 'bad'); emit('broke'); } return false; }
+    if (gen) { if (rateUsed() + n > S.rateCap) { if (!quiet) { toast('服务器繁忙，请稍后再试。', 'bad'); emit('busy'); } return false; } S.rateLog.push([S.t, n]); }
     S.token -= n; S.spent += n; emit('spend', { n }); return true;
   }
   // acc(线)：这条线现在发的那个平台上的号。twMode：图文线现在按哪套规矩，1 大绿书（管得严）/ 0 大绿书自己当甲方的那一单（不管）/ 2 大家号（管得松）
@@ -10904,7 +11047,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const weak = flags.includes('限流') || flags.includes('重复');
     if (manual) { if (!weak) { S.combo = S.t - S.comboT < 6 ? S.combo + 1 : 1; S.comboT = S.t; } S.lastManT = S.t; if (type === 'tw') S.lastTwT = S.t; }
     if (once('firstPost')) log('发出第一条内容：' + p.short);
-    if (manual && S.nMan === 8 && !S.up.intern && S.fresh) { emit('unlockHint', { id: 'intern' }); toast('手酸了吧。去“招聘采购”招个实习生替你发。', 'good'); }
+    if (manual && S.nMan === 8 && !S.up.intern && S.fresh) { emit('unlockHint', { id: 'intern' }); toast('手酸了吧。招个实习生替你发。', 'good'); }
     if (S.posts.length === 50 && once('p50')) news('npc', '工作室', '你的第 50 条内容发出去了。没有一条是你写的。');
     emit('post', { post: p, manual, combo: manual && !weak ? S.combo : 0, plat: p.plat });
     return p;
@@ -11622,7 +11765,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     },
     setPlat(k, id) {
       const P = PLATS[id]; if (!P || P.line !== k) return false; const from = S.platOf[k]; if (from === id) return false;
-      if (!S.acct[id].joined) { toast('还没入驻' + P.name + '（入驻费 ' + P.join + ' Token）。', 'info'); return false; }
+      if (!S.acct[id].joined) { toast('还没入驻' + P.name + '。', 'info'); return false; }
       S.platOf[k] = id; if (k === 'blog' && S.un.blog) { newLine(); emit('blogS'); }
       toast(MACH[k] + '改发' + P.name + '。', 'info'); log(LINE_NAME[k] + '改发' + P.name); emit('platChange', { line: k, plat: id, from }); return true;
     },
@@ -12120,10 +12263,10 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const s = S(), bi = Core.twBuyInfo(), st = bi.star, dup = Core.twDup(s.reel);
     { const R = T().reels; for (let i = 0; i < 3; i++) $('h' + i).firstElementChild.textContent = R[i][s.reel[i]].t; $('twTitle').classList.remove('rolling'); }
     // 星：本来的是橙色，买量买来的是粉色。旁边的按钮再买一颗
-    $('twStars').innerHTML = '★'.repeat(bi.base) + (st > bi.base ? '<i>' + '★'.repeat(st - bi.base) + '</i>' : '') + '☆'.repeat(5 - st); $('twStars').title = bi.n ? '其中 ' + (st - bi.base) + ' 颗是买量买的' : '';
+    $('twStars').innerHTML = '★'.repeat(bi.base) + (st > bi.base ? '<i>' + '★'.repeat(st - bi.base) + '</i>' : '') + '☆'.repeat(5 - st); 
     { const b = $('btnBuy'); b.disabled = bi.full || justPub || dup; b.textContent = bi.full ? (bi.n ? '买到五星了' : '已经五星') : '买量 +1★ · ' + bi.cost + ' Token'; }          // 刚发过、或者和上一条一样的标题：先换词再买
     const dupSay = Core.mods.platform ? '和刚发过的一样，没人看' : '和刚发过的一样，机器人也看腻了';
-    $('twNote').textContent = justPub ? '已发出' : dup ? dupSay : ['没人看', '一般', '还行', '能爆', '大爆款'][st - 1];
+    $('twNote').textContent = justPub ? '' : dup ? dupSay : ['没人看', '一般', '还行', '能爆', '大爆款'][st - 1];
     $('twTitle').parentNode.classList.toggle('dup', dup && !justPub);
     for (let i = 0; i < 3; i++) $('h' + i).setAttribute('aria-pressed', s.hold[i]);
     // 煽动词（买“爆款词库”换上来的）：标题旁边提示违规风险；机器下框的星级屏、买量键跟着刷新
@@ -12189,7 +12332,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     $('spinS').value = v; $('spinV').textContent = v; $('mDup').textContent = m.dup + '%'; $('mRead').textContent = m.read + '%'; $('bDup').style.width = m.dup + '%'; $('bRead').style.width = m.read + '%';
     // 洗之前先给这一篇过审线的大概范围（线在范围里的哪儿不知道），并说清现在的强度是稳过、看运气还是必挂
     const h = s.blog.hint || [45, 55], B2 = Core.BAL;
-    $('blogNote').textContent = (blogLast ? blogLast + ' ' : '') + '查重率低于 ' + h[0] + '%–' + h[1] + '% 才能过。' + (m.dup <= h[0] ? '现在稳过。' : m.dup > h[1] ? '现在过不了，把强度往上拧。' : '现在看运气。');
+    $('blogNote').textContent = '过审线 ' + h[0] + '%–' + h[1] + '% · ' + (m.dup <= h[0] ? '稳过' : m.dup > h[1] ? '过不了' : '看运气');
   }
   let blogLast = '';   // 上一篇洗出来的结果，写在说明的最前面
   function doWash() {
@@ -12293,7 +12436,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const s = S(); if (!s.un.drama) return; const D = s.D;
     $('dTitle').textContent = T().drama + '第 ' + (s.nPost.drama + 1) + ' 集';
     const k = Math.min(D.step, 2), onTable = D.cards.length > 0 && !D.needPatch, canPick = onTable && cardsReady;
-    $('dShot').textContent = D.needPatch ? '女主的脸和上一集对不上' : '第 ' + (k + 1) + '/3 格 · ' + (canPick ? '挑' : '抽') + STEP[k] + ' · 这一格已抽 ' + D.pulls + ' 次';
+    $('dShot').textContent = D.needPatch ? '女主的脸和上一集对不上' : '第 ' + (k + 1) + '/3 格';
     // 桌上有牌：牌这一排是主角，按钮退到次要；没牌：按钮是主角
     // 标题只说要干什么；怎么操作写在旁边的小字里
     const ask = $('dAsk'); ask.hidden = !onTable; $('dAskT').textContent = canPick ? '挑一张' + STEP[k] : '发牌中'; $('dAskT').classList.toggle('wait', !canPick); $('dAskTip').textContent = '';
@@ -12316,18 +12459,18 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const s = S(), D = s.D, k = Math.min(D.step, 2), name = STEP[k], again = D.cards.length > 0, verb = (again ? '重新抽' : '抽') + name, nth = D.pulls + 1, tok = Math.floor(s.token);
     const orPick = again ? '不想等就挑一张。' : '';
     if (D.needPatch) return { kind: 'patch', dis: true, b: '先圆脸', s: '选个说法', note: '' };
-    if (s.t < s.haltUntil) { const n = Math.ceil(s.haltUntil - s.t); return { kind: 'halt', dis: true, b: '停工中', s: n + ' 秒后复工', note: '负责人被约谈，全场停工，还有 ' + n + ' 秒。' }; }
+    if (s.t < s.haltUntil) { const n = Math.ceil(s.haltUntil - s.t); return { kind: 'halt', dis: true, b: '停工中', s: n + ' 秒后复工', note: '' }; }
     if (dealing) return { kind: 'deal', dis: true, b: '发牌中', s: '十张翻完再挑', note: '' };
     if (D.wait > 0) { const n = Math.ceil(D.wait); return { kind: 'wait', again, dis: true, b: '审批中 ' + n + ' 秒', s: '已报备', note: orPick }; }
     // 价钱和次数都问规则：每格首抽 FIRST，桌上有牌之后“重新抽”每次 AGAIN，最多 MAXA 次，第 MAXA 次保底；用完要报备
     const FIRST = Core.BAL.pullFirst, AGAIN = Core.BAL.pullAgain, MAXA = Core.BAL.pullAgainMax, cost = Core.pullCost(), nA = D.pulls;   // nA：下一次是第几次重新抽
     const PT = Core.pityAt(), lg = s.platOf.drama === 'languo', costT = cost ? cost + ' Token' : '免费';
-    if (D.pulls >= 1 + MAXA && !D.approved && !lg) return { kind: 'report', again, dis: false, b: '向领导报备', s: '重抽次数用完 · 等 6 秒', note: '重抽次数用完了。挑一张，或者报备后接着抽。' };
-    if (s.token < cost) return { kind: 'broke', again, dis: true, b: verb, s: 'Token 不够 · 差 ' + (cost - tok), note: again ? 'Token 不够重抽。挑一张，或者等结算。' : 'Token 不够抽卡。等结算，或去“运营”提前结算。' };
+    if (D.pulls >= 1 + MAXA && !D.approved && !lg) return { kind: 'report', again, dis: false, b: '向领导报备', s: '重抽次数用完 · 等 6 秒', note: '' };
+    if (s.token < cost) return { kind: 'broke', again, dis: true, b: verb, s: 'Token 不够 · 差 ' + (cost - tok), note: '' };
     const rw = rateWait(cost);
-    if (rw > 0) return { kind: 'rate', again, dis: true, b: verb, s: '限速中 · 约 ' + rw + ' 秒', note: '烧得太快了。' + orPick };
+    if (rw > 0) return { kind: 'rate', again, dis: true, b: verb, s: '限速中 · 约 ' + rw + ' 秒', note: orPick };
     if (!again) return { kind: 'go', dis: false, b: verb, s: '十连 · ' + FIRST + ' Token' + (noKeys() ? '' : ' · 空格'),
-      note: ['先抽手。五根手指的最好。', '再抽情节。越狗血越好。', '最后抽人脸。要和上一集是同一个人。'][k] };
+      note: ['五根手指的最好。', '越狗血越好。', '要和上一集是同一个人。'][k] };
     const pity = nA === PT, cnt = lg ? '第 ' + nA + ' 次' + (pity ? ' · 保底' : '') : nA <= MAXA ? '第 ' + nA + '/' + MAXA + ' 次' + (pity ? ' · 保底' : '') : '第 ' + nA + ' 次 · 已报备';
     return { kind: 'go', again, dis: false, b: verb, s: cnt + ' · ' + costT,
       note: pity ? '下一次必出' + PITY[k] + '。' : '' };
@@ -12423,7 +12566,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       box.style.setProperty('--pc', P.color); box.append(el('span', 'pp-cap', '发到'));
       // 正在发的那个：亮着，点了没反应（它已经是当前的了）
       const cur = el('button', 'pp on' + (ppFlip === k ? ' flip' : '')); cur.type = 'button'; cur.dataset.plat = P.id; cur.style.setProperty('--pc', P.color); cur.setAttribute('aria-pressed', 'true'); cur.title = P.name + '：' + P.slogan;
-      cur.append(pico(P), el('b', '', P.name), el('em', 'pp-st', '正在发'));
+      cur.append(pico(P), el('b', '', P.name));
       // 同类的另一个：点一下换过去（没入驻就先入驻，Token 不够就抖一下）
       const alt = el('button', 'pp pp-alt' + (a2.joined ? '' : ' out') + (poor ? ' poor' : '')); alt.type = 'button'; alt.dataset.plat = A2.id; alt.style.setProperty('--pc', A2.color); alt.setAttribute('aria-pressed', 'false');
       alt.title = '换到' + A2.name + '：' + A2.slogan; alt.setAttribute('aria-label', '换到' + A2.name + (a2.joined ? '' : '，入驻 ' + A2.join + ' Token'));
@@ -12443,8 +12586,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   }
 
   /* ---------- 招聘采购：产线人事 / 机器 / Token 套餐 / 账号与风控 / 终局 ---------- */
-  const MACH_GROUPS = [['tw', '标题更狠、更不容易被抓重复'], ['blog', '更容易过查重、博客流量更久'], ['drama', '抽卡更容易出好牌']];
-  const SECS = [['line', '产线人事', '招人 → 炼成 Skill → 工作流 → 内部 RSI'], ['mach', '机器改装', ''], ['plan', 'Token 套餐', '每分钟能烧多少'], ['acct', '账号与风控', '平台、辟谣、监管'], ['end', '终局', '全厂级的，买了回不去']];
+  const MACH_GROUPS = [['tw', ''], ['blog', ''], ['drama', '']];
+  const SECS = [['line', '产线人事', ''], ['mach', '机器改装', ''], ['plan', 'Token 套餐', ''], ['acct', '账号与风控', ''], ['end', '终局', '全厂级的，买了回不去']];
   // 商店的“结构”：升了档、换了人、买了东西、条件变了才变。数字（产出几条、够不够钱）不在里面，那些每帧原地改
   function shopSigOf(s) {
     return [s.taskIdx, s.un.blog, s.un.drama, s.rsi.on, s.rsi.version, s.up.course, ruleTab, s.li.shift, s.li.next,
@@ -12497,7 +12640,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const s = S(), L = s.lines[k], I = Core.lineInfo(k), P = I.plat, B = Core.BAL, d = el('div', 'up lrow t' + L.tier); d.dataset.line = k; d.style.setProperty('--pc', P.color);
     const head = el('div', 'lr-h'); head.append(pico(P, 'sm'), el('b', '', I.name), el('span', 'lr-p', (() => { const A2 = Core.PLATS[Core.PLAT_ALT[P.id]]; return s.acct[A2.id] && s.acct[A2.id].joined ? '随机发' + P.name + ' / ' + A2.name : '发' + P.name; })()), el('span', 'lr-now', L.tier === 4 ? '满级 · ' + I.label : L.tier ? I.label : '还没人'));
     const lad = el('ol', 'ladder'); [['实习生'], [I.skillName], ['工作流'], ['RSI']].forEach((t, i) => lad.append(el('li', L.tier > i + 1 ? 'done' : L.tier === i + 1 ? 'cur' : '', t[0])));
-    const stat = el('div', 'lr-s'); live(s2 => { const L2 = s2.lines[k], I2 = Core.lineInfo(k); const t = !L2.tier ? '招一个实习生，它就自己发。' : '每分钟约 ' + I2.perMin + ' 条 · 每条 ' + I2.cost + ' Token' + (L2.tier === 1 ? ' · 工资每分钟 ' + L2.wage : '') + (L2.off ? ' · 已叫停' : IDLE[L2.idle] ? ' · ' + IDLE[L2.idle] : ''); if (stat.textContent !== t) stat.textContent = t; });
+    const stat = el('div', 'lr-s'); live(s2 => { const L2 = s2.lines[k], I2 = Core.lineInfo(k); const t = !L2.tier ? '' : '每分钟约 ' + I2.perMin + ' 条 · 每条 ' + I2.cost + ' Token' + (L2.tier === 1 ? ' · 工资每分钟 ' + L2.wage : '') + (L2.off ? ' · 已叫停' : IDLE[L2.idle] ? ' · ' + IDLE[L2.idle] : ''); if (stat.textContent !== t) stat.textContent = t; });
     d.append(head, lad, stat);
     if (L.tier === 1) { const staff = el('div', 'staff');
       L.staff.forEach((st, i) => { const c = el('span', 'chip-st'), m = el('i', '', ''); live(() => { const t = '已产出 ' + st.made + ' 条'; if (m.textContent !== t) m.textContent = t; });
@@ -12512,9 +12655,9 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       live(() => { const I2 = Core.lineInfo(k), n = I2.next, t = (I2.hire.why ? '招人：' + I2.hire.why + '。' : '') + (n.why ? '炼 Skill 还差：' + n.why + '。' : '可以炼了：人全裁掉，不用再发工资，发得更快。'); if (note.textContent !== t) note.textContent = t; });
     } else if (L.tier === 2) {
       const fb = sbtn('flow-' + k, '升级成工作流', I.next.cost, () => Core.A.workflow(k)); gate(fb, I.next.cost, () => ''); act.append(fb);
-      note.textContent = '工作流：三个智能体互相夸。发得更多、效果更好，每条更费 Token。';
-    } else if (L.tier === 3) { live(() => { const w = Core.lineInfo(k).next.why, t = '下一步：内部 RSI，在“终局”里买。' + (w ? '还差：' + w + '。' : ''); if (note.textContent !== t) note.textContent = t; }); }
-    else note.textContent = '满级。归 RSI 管，每个账期自己变强一点。';
+      note.textContent = '三个智能体互相夸。';
+    } else if (L.tier === 3) { live(() => { const w = Core.lineInfo(k).next.why, t = '下一步：内部 RSI。' + (w ? '还差：' + w + '。' : ''); if (note.textContent !== t) note.textContent = t; }); }
+    else note.textContent = '满级。归 RSI 管。';
     // 一键多发
     const alt = Core.PLATS[Core.PLAT_ALT[P.id]];
     if (I.multi.on) act.append(el('span', 'lr-tag', '一键多发：同时发' + alt.name));
@@ -12549,7 +12692,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       if (id === 'line') for (const k of LINE_KEYS) sec.append(lineRow(k, live));
       else if (id === 'mach') {   // 机器改装按机器分组：图文机 / 洗稿机 / 抽卡台，各自一个小标题
         for (const [k, sub] of MACH_GROUPS) { const ups = Core.UPS.filter(u => u.sec === 'mach' && (u.mach || 'tw') === k); if (!ups.length) continue; const locked = k !== 'tw' && !s.un[k];
-          const g = el('div', 'mach-g' + (locked ? ' locked' : '')); g.dataset.mach = k; const gh = el('h4', 'mach-h'); gh.append(el('b', '', MACH_NAME[k]), el('span', '', locked ? '还没解锁 · ' + sub : sub)); g.append(gh); for (const u of ups) g.append(upRow(u, live)); sec.append(g); } }
+          const g = el('div', 'mach-g' + (locked ? ' locked' : '')); g.dataset.mach = k; const gh = el('h4', 'mach-h'); gh.append(el('b', '', MACH_NAME[k]), el('span', '', locked ? '还没解锁' : sub)); g.append(gh); for (const u of ups) g.append(upRow(u, live)); sec.append(g); } }
       else { if (id === 'acct') sec.append(joinRow(live)); for (const u of Core.UPS) if (u.sec === id) sec.append(upRow(u, live)); }
       box.append(sec); }
     drawRules(); $('shop').scrollTop = top; navSync();
@@ -12577,8 +12720,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   // 小票最后一句。提前结算的小票不估进度（d.eta 为 null）；没涨的时候把账算给玩家看：这次进了多少，一集短剧最少要多少
   function etaText(d) {
     if (d.mode === 'final' || d.eta == null) return '';
-    if (d.eta > 0) return '这个账期涨了 ' + (+d.dIdx).toFixed(1) + ' 点。还剩 ' + d.left + ' 个账期。';
-    return '这个账期' + (d.dIdx < -0.5 ? '掉了 ' + (-d.dIdx).toFixed(1) + ' 点' : '没涨') + '。还剩 ' + d.left + ' 个账期。';
+    if (d.eta > 0) return '这个账期涨了 ' + (+d.dIdx).toFixed(1) + ' 点。';
+    return '这个账期' + (d.dIdx < -0.5 ? '掉了 ' + (-d.dIdx).toFixed(1) + ' 点' : '没涨') + '。';
   }
   function openReceipt(d) {
     closeContract(); $('setTitle').textContent = d.title; const led = $('led'); led.textContent = ''; const els = [];
@@ -12595,7 +12738,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function miniReceipt(d) {
     const box = $('mini'); box.textContent = ''; const c = el('div', 'mini-rc'); c.append(el('h4', '', d.title));
     const row = (k, v, cls) => { const r = el('div', cls || ''); r.append(el('span', '', k), el('b', '', v)); c.append(r); };
-    row('流量', Core.fmt(d.views) + ' 次'); for (const r of d.rows) if (/^(甲方进度款|甲方追加预算|扣：罚款|扣：提前|扣：实习生工资|实习生工资|扣：补发欠薪)/.test(r.k) && !/¥0$/.test(r.v)) row(r.k, r.v + (/^甲方追加/.test(r.k) ? '（已到账）' : ''));
+    row('流量', Core.fmt(d.views) + ' 次'); for (const r of d.rows) if (/^(甲方进度款|甲方追加预算|扣：罚款|扣：提前|扣：实习生工资|实习生工资|扣：补发欠薪)/.test(r.k) && !/¥0$/.test(r.v)) row(r.k, r.v);
     row('到手', '+' + d.tok + ' Token', 'tot'); c.append(el('div', 'z', '余额 ¥0'), el('div', 'eta', etaText(d))); box.append(c);
     Au.sfx('cash'); J.pulse($('pTok')); clearTimeout(miniT); miniT = setTimeout(() => { c.classList.add('out'); setTimeout(() => c.remove(), 320); }, 4800);
     Core.A.closeSet();
@@ -12671,8 +12814,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function acctPop() {
     const s = S(), lk = LINE_ST[station] || 'tw', AP = Core.PLAT[lk], aa = s.acct[AP.id], isTw = lk === 'tw', d = el('div', 'lpop-rows'), hp = Math.max(0, Math.round(aa.hp));
     const row = (k, v) => { const r = el('div', 'lpop-row'); r.append(el('span', '', k), el('b', '', v)); d.append(r); };
-    row('平台', AP.name); row(AP.acct, hp + ' 分，' + (hp >= 70 ? '健康' : hp >= 40 ? '一般，别发太猛' : '危险，再出事就要' + AP.ban));
-    if (isTw && Core.twMode()) row('警示', Core.activeStrikes() + ' 次，满 3 次封号'); if (isTw) { row('粉丝', Core.fmt(aa.fans)); row('被限流', (s.limited || 0) + ' 次（发了重复的标题）'); }
+    row(AP.acct, hp + ' 分，' + (hp >= 70 ? '健康' : hp >= 40 ? '一般，别发太猛' : '危险，再出事就要' + AP.ban));
+    if (isTw && Core.twMode()) row('警示', Core.activeStrikes() + ' 次，满 3 次封号'); if (isTw) { row('粉丝', Core.fmt(aa.fans)); row('被限流', (s.limited || 0) + ' 次'); }
     row('被' + AP.ban, (aa.bans || 0) + ' 次'); if (s.t < aa.cool) row('眼下', (isTw ? '新号养号中' : AP.ban + '中') + '，还有 ' + Math.ceil(aa.cool - s.t) + ' 秒');
     row('平台脾气', AP.mood); popOpen(AP.name + ' · 账号情况', d, { cls: 'sm' });
   }
@@ -12760,7 +12903,10 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     if (!box) { box = el('div', 'hot'); box.id = 'hot'; box.setAttribute('aria-hidden', 'true'); for (const k in HOT) for (const h of HOT[k]) { const d = el('i'); d.id = h[0]; d.hidden = true; box.append(d); } $('stageInner').append(box); }
     const on = (view === 'work' || !LITE) && Stage.ok && typeof Stage.partRect === 'function';
     for (const k in HOT) for (const h of HOT[k]) { const e = $(h[0]), r = on && k === station ? Stage.partRect(h[1]) : null; let rd = false; try { rd = !!(r && HOT_RDY[h[0]] && HOT_RDY[h[0]]()); } catch (x) { /* 还没解锁的工位 */ } e.classList.toggle('rdy', rd);
-      if (h[0] === 'hsPull') call('gacha', 'setReady', false); { const gp = HOT_GLOW[h[0]]; if (gp && Stage.setGlow) Stage.setGlow(k, gp, rd); } if (!r) { if (!e.hidden) e.hidden = true; continue; }
+      if (h[0] === 'hsPull') call('gacha', 'setReady', false); { const gp = HOT_GLOW[h[0]]; if (gp && Stage.setGlow) Stage.setGlow(k, gp, rd); }
+      // 发布键亮的时候，机身上的买量键也一起亮（买得起、星没满时）
+      if (h[0] === 'hsPub' && Stage.setGlow) { let bq = false; try { const bi = Core.twBuyInfo(); bq = rd && !bi.full && S().token >= bi.cost; } catch (x) { /* 还没开局 */ } Stage.setGlow('slot', 'buy', bq); }
+      if (!r) { if (!e.hidden) e.hidden = true; continue; }
       e.hidden = false; e.style.left = r.x.toFixed(0) + 'px'; e.style.top = r.y.toFixed(0) + 'px'; e.style.width = r.w.toFixed(0) + 'px'; e.style.height = r.h.toFixed(0) + 'px'; }
   }
 
@@ -12802,15 +12948,18 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function fillContract(view) {
     const t = T(), s = S(), M = Core.mods, idx = s.taskIdx, n = Core.tasks.length, yuan = Core.yuan, small = text => el('small', '', text);
     $('contractNo').textContent = '第 ' + nth() + ' 单 / 共 ' + n + ' 单 · 难度 ' + stars(nth()); $('contractH').textContent = '第 ' + nth() + ' 单 · 甲方：' + t.client;
-    $('contractT').textContent = t.title + '。'; const lead = String(t.brief).split('预付')[0].trim(); $('contractB').textContent = lead && lead !== t.title + '。' ? lead : '';
-    kids($('ctGoal'), [el('b', '', t.metricLong), ' 从 100 推到 ', el('b', 'num', '200')]);
+    $('contractT').textContent = t.title; $('contractB').textContent = '';
+    $('ctClient').textContent = t.client; $('ctTok').textContent = String(prepay);
+    { const k = Math.max(1, Math.min(n, nth())), box = $('ctStars'); box.textContent = ''; box.setAttribute('aria-label', '难度 ' + k + ' / ' + n);
+      for (let i = 0; i < n; i++) { const sp = el('span', 'ct-star' + (i < k ? ' on' : '')); sp.innerHTML = STAR_SVG; box.append(sp); } }
+    { const rg = el('span', 'ct-range'); rg.append(el('b', 'num', '100'), el('i', '', '→'), el('b', 'num ct-200', '200')); kids($('ctGoal'), [el('b', 'ct-m', t.metricLong), rg]); }
     kids($('ctTime'), [el('b', 'num', M.deadline + ' 个账期'), '，一个 ' + Math.round(60 * TICK_MS / 200) + ' 秒']);
     const pay = el('ul', 'ct-pay'), row = (k, v, note) => { const li = el('li'); li.append(el('span', 'k', k), el('b', 'num', v), el('span', 'n', note)); pay.append(li); };
     row('预付', prepay + ' Token', view ? '已到账' : '盖章到账');
     row('进度款', yuan(M.pay), '每涨 10 点付一次');
     row('尾款', yuan(M.final), '到 200 付');
     kids($('ctPay'), [pay, small('挣的钱自动换成 Token，你一分不留。')]);
-    $('contractD').textContent = '“' + t.demand + '”'; $('ctStudio').textContent = studioText();
+    $('contractD').textContent = t.demand; $('ctStudio').textContent = studioText();
     { const fl = featList(idx); $('ctFeat').parentNode.hidden = !fl.length; kids($('ctFeat'), fl.map(([tag, text, cls]) => { const li = el('li', cls ? 'f-' + cls : ''); li.append(el('b', 'tg', tag), text); return li; })); }
     const box = $('ctCarryBox'); box.hidden = !curCarry;
     if (curCarry) { const c = carryLists(curCarry); kids($('ctCarry'), c.keep.map(x => el('li', '', x))); kids($('ctDrop'), c.drop.map(x => el('li', '', x))); }
@@ -12828,17 +12977,24 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       cell('进度款', got + ' / 10 次', '已到账 ' + Core.yuan(got * M.pay))]);
   }
   // 合同页上那排订单：每一单都提前亮出甲方、名字和一句话（合同正文“预付”前面那句；和标题一样就用甲方的要求），后面的只是还没解锁
+  // 订单卡的配图：用这一单图文配图里最能说明任务的那张（noteimg.js）；没有就用小程序图标
+  const COVER = { orange: 4, county: 1, peel: 0, xk: 0 };
+  function coverOf(x) { const I = window.SLOP_NOTE_IMG && window.SLOP_NOTE_IMG[x.id]; return I && I.length ? I[Math.min(I.length - 1, COVER[x.id] || 0)] : ''; }
+  const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.4 3.6 1.5-7.1L1.7 9.2l7.2-.8z"/></svg>';
   function ladDesc(x) { const lead = String(x.brief || '').split('预付')[0].trim(), first = (lead.match(/^[^。]*。/) || [lead])[0]; return '甲方：' + x.client + ' · ' + (first && first !== x.title + '。' ? first : x.demand || ''); }
   function drawIntro() {
     const s = S(), M = Core.mods, idx = s.taskIdx, n = Core.tasks.length;
     closeContract(); $('contractSlot').append($('contract')); fillContract(false);
     const lad = $('ladder'); lad.textContent = ''; const doneT = s.doneT || [];   // 四单开局任选：点哪一单就换成哪一单的合同（带着同一份家底）
-    Core.tasks.forEach((x, i) => { const dn = doneT.indexOf(x.id) >= 0, d = el('span', (i === idx ? 'now' : 'pick') + (dn ? ' done' : ''));
-      d.append(el('i', '', String(i + 1)), el('b', '', x.title), el('small', '', ladDesc(x)), el('em', '', i === idx ? '这一单' : dn ? '已交付' : '换这一单'));
-      if (i !== idx) { d.setAttribute('role', 'button'); d.tabIndex = 0; const go2 = () => pickTask(i); d.addEventListener('click', go2); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go2(); } }); }
+    // 四张订单卡：配图 + 第几单 + 任务名，点一下就换成那一单（甲方、要求都在下面的合同里）
+    Core.tasks.forEach((x, i) => { const dn = doneT.indexOf(x.id) >= 0, d = el('button', 'od' + (i === idx ? ' now' : '') + (dn ? ' done' : '')); d.type = 'button';
+      const pic = el('span', 'od-pic'), src = coverOf(x); if (src) pic.style.backgroundImage = 'url("' + src + '")'; else pic.append(el('span', 'od-emo', (x.mini && x.mini.icon) || '📄'));
+      d.append(pic, el('i', 'od-n', String(i + 1)), el('b', 'od-t', x.title)); if (dn) d.append(el('span', 'od-ok', '✓'));
+      d.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); d.title = '甲方：' + x.client;
+      if (i !== idx) d.addEventListener('click', () => pickTask(i));
       lad.append(d); }); lad.hidden = n < 2;
     $('introForm').classList.toggle('later', !s.fresh); $('introForm').classList.remove('is-signed'); $('bioWrap').hidden = !s.fresh;
-    $('btnSign').disabled = false; $('btnSignB').textContent = '盖章接单'; $('startSub').textContent = '盖了就开始计时';
+    $('btnSign').disabled = false; $('btnSignB').textContent = '盖章接单'; $('startSub').textContent = '';
     $('signTip').classList.remove('ok'); $('signTip').textContent = '还没开始计时。';
     $('btnContractN').textContent = '第 ' + nth() + ' 单'; $('ovIntro').scrollTop = 0;
   }
@@ -12852,12 +13008,12 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const begin = () => {
       signing = false; clearTimeout(signT); $('ovIntro').hidden = true; $('signed').hidden = true; $('introForm').classList.remove('is-signed');
       Core.start(name); Au.sfx('up'); J.pulse($('pPer')); J.pulse($('pTok'));
-      J.slam('开工', { size: 'xl', color: 'var(--yellow)', stutter: true, sub: '合同生效 · 开始计时 · 第 1/' + M.deadline + ' 账期', hold: 1400 });
+      J.slam('开工', { size: 'xl', color: 'var(--yellow)', stutter: true, hold: 1400 });
       if (!LITE) J.toast('开始计时。左上角能回看合同。', 'good');
     };
     Au.init(); if (!delay) { begin(); return true; }
     signing = true; $('signed').classList.remove('still'); $('signed').hidden = false; $('introForm').classList.add('is-signed'); Au.sfx('stamp');
-    $('btnSign').disabled = true; $('btnSignB').textContent = '已盖章'; $('startSub').textContent = '合同生效 · 开始计时';
+    $('btnSign').disabled = true; $('btnSignB').textContent = '已盖章'; $('startSub').textContent = '';
     $('signTip').classList.add('ok'); $('signTip').textContent = '合同生效，开始计时。';
     signT = setTimeout(begin, delay); return true;
   }
@@ -12875,7 +13031,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     $('endTag').textContent = '第 ' + nth() + ' 单 / 共 ' + nAll + ' 单 · 甲方：' + t.client;
     $('endSeal').textContent = kind === 'final' ? nAll + ' 单全部交付' : win ? '已交付' : '甲方撤单';
     $('endTitle').textContent = win ? t.endWin : t.endLose;
-    $('endSub').textContent = win ? '第 ' + nth() + ' 单完成，用了 ' + s.period + ' 个账期。甲方很满意。' : '甲方撤单。最高到过 ' + s.peak.toFixed(0) + '，差 ' + Math.ceil(d.gap || 0) + ' 点。';
+    $('endSub').textContent = win ? '用了 ' + s.period + ' 个账期。甲方很满意。' : '最高到过 ' + s.peak.toFixed(0) + '，差 ' + Math.ceil(d.gap || 0) + ' 点。';
     const kv = $('endKv'); kv.textContent = '';
     [['发布内容', s.posts.length + ' 条'], ['其中你亲手发的', s.nMan + ' 条'], ['烧掉 Token', Core.fmt(s.spent)], ['累计经手', Core.yuan((s.handledAll || 0) + s.handled)], ['留下', '¥0'], ['全网活人感', (100 - s.pollution * 100).toFixed(3) + '%']].forEach(([k, v]) => { const dd = el('div', k === '留下' ? 'zero' : '', k); dd.append(el('b', '', v)); kv.append(dd); });
     const tl = $('endTl'); tl.textContent = ''; for (const [at, text] of s.log) { const li = el('li'); li.append(el('time', '', at), text); tl.append(li); }
@@ -12945,7 +13101,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       dealing = true; cardsReady = false; drawDrama(); for (let i = 0; i < 10; i++) setTimeout(() => Au.sfx('flip'), 420 + i * 85);
       call('gacha', 'setStep', d.step); if (d.pity) call('gacha', 'showSeal', '保底');
       let fin = false; const ready = () => { if (fin) return; fin = true; dealing = false; cardsReady = S().D.cards.length > 0; drawDrama();
-        if (d.step !== 1 && d.cards.some(c => c.rar === 'SSR')) { J.slam(d.step === 0 ? 'SSR！五根手指' : 'SSR！一张正常的脸', { size: 'md', y: 13, color: 'var(--yellow)', stutter: true, sub: d.step === 0 ? '稀有度最高：一只正常的手' : '稀有度最高：五官都在该在的地方' }); Au.sfx('ssr'); J.speed(700); Stage.punch(1); }
+        if (d.step !== 1 && d.cards.some(c => c.rar === 'SSR')) { J.slam(d.step === 0 ? 'SSR！五根手指' : 'SSR！一张正常的脸', { size: 'md', y: 13, color: 'var(--yellow)', stutter: true }); Au.sfx('ssr'); J.speed(700); Stage.punch(1); }
         else if (d.step === 0 && !d.cards.some(c => c.fingers === 5)) { J.slam('十连全崩', { size: 'md', y: 13, color: 'var(--pink)', sub: '照样能发，只是涨得少' }); Au.sfx('fail'); }
         else if (d.step === 2 && !d.cards.some(c => !c.defect)) { J.slam('没有一张是人脸', { size: 'md', y: 13, color: 'var(--pink)', sub: '照样能发，只是涨得少' }); Au.sfx('fail'); }
         else if (d.step === 1 && d.cards.some(c => c.s >= 3 && !c.stale)) { J.slam('够狗血', { size: 'md', color: 'var(--yellow)', y: 13 }); Au.sfx('up'); } };
@@ -12954,7 +13110,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     });
     on('pick', d => { call('gacha', 'pick', d.i, {}); Au.sfx('pop'); const n = S().D.picks.filter(Boolean).length; setTimeout(() => { call('gacha', 'setPicked', S().D.picks.filter(Boolean).map(cardView)); call('gacha', 'setStep', Math.min(S().D.step, 2)); }, 900); drawDrama();
       const at = xy('gacha', -1.1, 1.3, 0.2), c = d.card, good = c.kind === 'plot' ? !c.stale && c.s >= 2 : c.kind === 'face' ? !c.defect : c.fingers === 5; J.floater(STEP[d.step - 1] + '定了 ' + Math.max(n, d.step) + '/3', at.x, at.y, good ? 'good' : 'bad'); });
-    on('needPatch', () => { patchChoices = SH.PATCHES.slice().sort(() => Math.random() - 0.5).slice(0, 4); drawDrama(); J.slam('脸对不上', { size: 'md', color: 'var(--pink)', sub: '和上一集不是同一个人，选一个说法圆过去', y: 13 }); Au.sfx('fail'); });
+    on('needPatch', () => { patchChoices = SH.PATCHES.slice().sort(() => Math.random() - 0.5).slice(0, 4); drawDrama(); J.slam('脸对不上', { size: 'md', color: 'var(--pink)', y: 13 }); Au.sfx('fail'); });
     on('report', () => { call('gacha', 'showSeal', '已报备'); Au.sfx('stamp'); J.shake(5); drawDrama(); });
     on('approved', () => { Au.sfx('up'); drawDrama(); J.pulse($('btnPull')); });
     on('episode', d => {
@@ -12996,10 +13152,10 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     on('platBan', d => { if (d.line === 'tw') return; const P = Core.PLATS[d.plat]; J.stamp(P.ban, { color: 'var(--red)', hold: 1800 }); J.slam(P.name, { size: 'md', color: 'var(--white)', y: 70, sub: d.reason, hold: 1500 }); Au.sfx('stamp'); J.shake(12); });
     on('algo', d => { J.slam(d.phase === 'announce' ? '算法更新预告' : '算法更新', { size: 'md', color: '#ff8a8e', y: 30, sub: 'LifeInvader SEARCH ' + (d.phase === 'announce' ? '第 ' + d.at + ' 账期起' : '现在') + '查抄袭的标准变了', hold: 1400 }); Au.sfx('alarm'); if (S().un.blog) drawBlog(); });
     on('unlock', d => { Au.sfx('cash'); showUnlocked(); if (d.key === 'blog') drawBlog(); if (d.key === 'drama') drawDrama(); if (d.key === 'mk') { drawChart(); drawMarks(); } drawUps();
-      setTimeout(() => J.slam({ mk: '行情', blog: '洗稿机', drama: '抽卡台' }[d.key] + ' 解锁', { size: 'md', color: 'var(--cyan)', y: 30, sub: d.key === 'mk' ? '右边“行情”能看走势了' : '' }), d.free ? 1900 : 0); });
+      setTimeout(() => J.slam({ mk: '行情', blog: '洗稿机', drama: '抽卡台' }[d.key] + ' 解锁', { size: 'md', color: 'var(--cyan)', y: 30 }), d.free ? 1900 : 0); });
     on('unlockHint', () => { drawUps(); $('shopDot').hidden = false; });
     on('ad', () => { const s = S(), v = Math.round(s.ad * 100); if (+$('ad').value !== v) { $('ad').value = v; syncOpts(); }          // RSI 也会自己改投流比例
-      $('adV').textContent = v + '%'; $('adNote').textContent = '下个账期曝光 ×' + Core.boostOf(s.ad).toFixed(2) + '（本账期 ×' + s.boost.toFixed(2) + '）'; });
+      $('adV').textContent = v + '%'; $('adNote').textContent = '下个账期曝光 ×' + Core.boostOf(s.ad).toFixed(2); });
     on('mark', () => drawMarks());
     on('sample', () => { drawChart(); if (!$('vWk').hidden) drawWorks(); });
     on('settle', d => { if (LITE) { liteSettle(d); return; } if (d.mode === 'final') finalT = setTimeout(() => openReceipt(d), 3200); else if (d.mode === 'fee' || S().period > 1) miniReceipt(d); else openReceipt(d); });
@@ -13039,7 +13195,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     for (let i = 0; i < fl; i++) fq.children[i].className = i < fc ? (twm && fc >= fl - 2 ? 'hot' : 'on') : '';
     // 小灯旁边把数写出来：20 秒内发了几篇 / 线是几篇（shell.html 里没有这个元素，这里补一个）
     let ft = $('freqTxt'); if (!ft) { ft = document.createElement('span'); ft.id = 'freqTxt'; ft.style.cssText = 'display:block;margin-top:2px;font-size:11px;line-height:1.2;white-space:nowrap;opacity:.85'; fq.insertAdjacentElement('afterend', ft); }
-    ft.hidden = !isTw; const ftText = twm ? '20 秒内 ' + fc + '/' + fl + ' 篇' + (fc >= fl ? ' · 再发就超频' : fc >= fl - 2 ? ' · 快到线了' : '') : '20 秒内 ' + fc + ' 篇 · 超过 ' + Core.BAL.satN + ' 篇打折'; if (ft.textContent !== ftText) ft.textContent = ftText;
+    ft.hidden = !isTw; const ftText = twm ? '20 秒内 ' + fc + '/' + fl + ' 篇' + (fc >= fl ? ' · 再发就超频' : '') : '20 秒内 ' + fc + ' 篇 · 超过 ' + Core.BAL.satN + ' 篇打折'; if (ft.textContent !== ftText) ft.textContent = ftText;
     $('vReg').textContent = Math.round(s.reg); $('bReg').style.width = s.reg + '%'; $('pReg').classList.toggle('warn', s.reg >= 40);
     J.count($('vIdx'), s.index, v => v.toFixed(1)); $('bIdx').style.width = clamp(s.index - 100, 0, 100) + '%';
     idxSmooth += (s.index - idxSmooth) * 0.05; $('vArrow').classList.toggle('down', s.index < idxSmooth - 0.15); $('price').classList.toggle('hot', s.index >= 150 && !Core.paused);
@@ -13363,7 +13519,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     spinning = washing = dealing = cardsReady = false; streetKey = ''; idxSmooth = 100; tickerList = []; justPub = false; zhouTier = -1; speed = 1; $('btnSpeed').textContent = '速度 ×1';
     for (const id of ['cmFeed', 'nwFeed', 'fx', 'danmaku', 'extra', 'mini', 'toasts']) $(id).textContent = '';
     showUnlocked(); $('metricName').textContent = t.metric; $('emo').value = s.emoji; $('emoV').textContent = s.emoji; $('declare').checked = false; $('ad').value = Math.round(s.ad * 100); $('adV').textContent = Math.round(s.ad * 100) + '%'; syncOpts(); platKey = ''; acctKey = ''; shopSig = ''; ruleTab = ''; lockKey = null; $('combo').hidden = true;
-    $('ticker').textContent = '第 ' + nth() + ' 单：' + t.title + '。'; setUnread(0); noteBar('第 ' + nth() + ' 单', t.title + '。', 'client', false); view = narrowQ.matches ? 'work' : 'plat'; panel = 'plat'; navSyncUI(); subTab('fFd'); blogLast = ''; $('blogNote').textContent = '强度太低算抄袭，太高读不通。';
+    $('ticker').textContent = '第 ' + nth() + ' 单：' + t.title + '。'; setUnread(0); noteBar('第 ' + nth() + ' 单', t.title + '。', 'client', false); view = narrowQ.matches ? 'work' : 'plat'; panel = 'plat'; navSyncUI(); subTab('fFd'); blogLast = ''; $('blogNote').textContent = '';
     slotItems(); call('slot', 'setReels', s.reel, true); for (let i = 0; i < 3; i++) call('slot', 'setHeld', i, false);
     call('gacha', 'clear'); call('gacha', 'setPicked', []); call('gacha', 'setStep', 0); call('washer', 'dialDrag', s.blog.s); streetLabels();
     J.sun(100); drawIntro(); drawTw(); drawUps(); drawWorks(); drawMarks(); if (s.un.blog) drawBlog(); if (s.un.drama) drawDrama(); updateStreet(true); go('slot', true); hud();
@@ -14406,7 +14562,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   }
   function importNote(n) {
     const dup = addFiles.last ? addFiles.last.dup : 0;
-    say(n ? '导入了 ' + n + ' 首' + (dup ? '，另有 ' + dup + ' 首已经在列表里' : '') + (DB.fail || !DB.db ? '。这个浏览器不让保存，刷新后要重新导入。' : '，已存在这个浏览器里。') : (dup ? '这 ' + dup + ' 首已经在列表里了。' : '没有能播的音频文件。'), 5000);
+    say(n ? '导入了 ' + n + ' 首' + (dup ? '，另有 ' + dup + ' 首已经在列表里' : '') + (DB.fail || !DB.db ? '。这个浏览器不让保存，刷新后要重新导入。' : '。') : (dup ? '这 ' + dup + ' 首已经在列表里了。' : '没有能播的音频文件。'), 5000);
     if (n && P.scope === 'built') api.setScope('all');
   }
 
@@ -14419,7 +14575,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
 
     const box = document.createElement('div'); box.className = 'mu-box'; box.id = 'muBox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '音乐播放器');
     box.innerHTML =
-      '<div class="mu-head"><span class="mu-brand">正在播放</span><i class="mu-led" title="有声音在出"></i><button type="button" class="mu-x">关闭</button></div>' +
+      '<div class="mu-head"><span class="mu-brand">正在播放</span><i class="mu-led"></i><button type="button" class="mu-x">关闭</button></div>' +
       '<div class="mu-now"><button type="button" class="mu-cover" title="换封面" aria-label="换封面"></button><div class="mu-meta"><div class="mu-title"></div><div class="mu-by"></div><canvas class="mu-viz" aria-hidden="true"></canvas></div></div>' +
       '<div class="mu-lyric mu-nol" aria-hidden="true"><span></span></div>' +
       '<div class="mu-prog"><span class="mu-t1"></span><div class="mu-bar"><i></i></div><span class="mu-t2"></span></div>' +
@@ -14527,7 +14683,6 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       const rd = U.rd; if (!rd) return; U.rd = null; rd.li.classList.remove('mu-drag'); if (!rd.moved) return;
       const vis = Array.from(U.list.children).map(li => P.list.find(t => t.id === li.dataset.id)).filter(Boolean); let k = 0;
       relist(() => { P.list = P.list.map(t => (inScope(t) && k < vis.length ? vis[k++] : t)); });
-      say('顺序已保存。');
     };
     U.list.addEventListener('pointerup', rdEnd); U.list.addEventListener('pointercancel', rdEnd);
     // 口令框：交给专属曲目模块去验
@@ -14542,7 +14697,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     q('.mu-add').addEventListener('click', e => { const b = e.target.closest('.mu-addbtn'); if (b) (b.dataset.a === 'dir' ? U.f2 : U.f1).click(); });
     for (const f of [U.f1, U.f2]) f.addEventListener('change', () => { const n = addFiles(f.files || []); f.value = ''; importNote(n); });
     U.cover.addEventListener('click', () => U.f3.click());
-    U.f3.addEventListener('change', () => { const f = U.f3.files && U.f3.files[0]; U.f3.value = ''; if (f && /^image\//.test(f.type)) { setCoverImg(curTrack(), f); say('封面换好了。'); } });
+    U.f3.addEventListener('change', () => { const f = U.f3.files && U.f3.files[0]; U.f3.value = ''; if (f && /^image\//.test(f.type)) { setCoverImg(curTrack(), f); } });
     box.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) { e.preventDefault(); box.classList.add('mu-over'); } });
     box.addEventListener('dragleave', e => { if (!box.contains(e.relatedTarget)) box.classList.remove('mu-over'); });
     box.addEventListener('drop', e => { if (!e.dataTransfer) return; e.preventDefault(); box.classList.remove('mu-over'); dropFiles(e.dataTransfer).then(fs => importNote(addFiles(fs))); });
@@ -14572,7 +14727,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       if (tr.local && !tr.remote && !tr.gift) { const x = document.createElement('button'); x.type = 'button'; x.className = 'mu-rm'; x.textContent = '✕'; x.title = '删掉'; x.setAttribute('aria-label', '删掉 ' + tr.title); li.append(x); }
       ol.append(li);
     });
-    if (!shown) { const p = document.createElement('li'); p.className = 'mu-empty'; p.textContent = P.scope === 'mine' ? '还没有导入的音乐。点下面的“导入音乐”，或者把文件拖进来。' : P.scope === 'gift' ? '专属曲目正在取回来…' : '这里是空的。'; ol.append(p); }
+    if (!shown) { const p = document.createElement('li'); p.className = 'mu-empty'; p.textContent = P.scope === 'mine' ? '还没有导入的音乐。' : P.scope === 'gift' ? '专属曲目正在取回来…' : '这里是空的。'; ol.append(p); }
     U.count.textContent = '播放列表 · ' + shown + ' 首';
     const hasGift = P.list.some(t => t.gift);
     for (const b of U.box.querySelectorAll('.mu-sc')) { b.setAttribute('aria-pressed', b.dataset.s === P.scope); if (b.dataset.s === 'gift') b.hidden = !hasGift; }
@@ -14594,7 +14749,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     U.led.classList.toggle('mu-on', !!audible);
     const ic = P.playing ? 'pause' : 'play'; if (U.play._ic !== ic) { U.play._ic = ic; U.play.innerHTML = ICON[ic]; }
     const follow = P.mode === 'follow', rep = follow ? 'list' : P.mode;
-    U.shuf.setAttribute('aria-pressed', P.shuffle && !follow); U.shuf.title = '随机播放：' + (P.shuffle && !follow ? '开' : '关') + '（不改变列表顺序）';
+    U.shuf.setAttribute('aria-pressed', P.shuffle && !follow); U.shuf.title = '随机播放：' + (P.shuffle && !follow ? '开' : '关');
     U.rep.setAttribute('aria-pressed', !follow && rep !== 'list'); U.rep.title = follow ? '现在跟着行情。点一下改成按列表放' : MODES.find(x => x[0] === rep)[1] + '：' + MODE_TIP[rep];
     let one = U.rep.querySelector('.mu-one'); if (!follow && rep === 'one') { if (!one) { one = document.createElement('span'); one.className = 'mu-one'; one.textContent = '1'; U.rep.append(one); } } else if (one) one.remove();
     U.follow.setAttribute('aria-pressed', follow);
@@ -14604,7 +14759,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     let hint = '', warn = false;
     if (!ac) { hint = '点一下页面才有声音。'; warn = true; }
     else if (ac.state !== 'running') { hint = '声音被浏览器挂起了，点一下页面就恢复。'; warn = true; }
-    else if (!Au.on) { hint = '顶栏的“声音”关着，音乐也跟着静音。'; warn = true; }
+    else if (!Au.on) { hint = '声音关着。'; warn = true; }
     else if (U.note && performance.now() < U.noteUntil) hint = U.note;
     else if (follow) hint = '跟着行情：指标 ' + gameIndex().toFixed(0) + (FOLLOW.length > 1 ? ' → 第 ' + (P.band + 1) + ' / ' + FOLLOW.length + ' 档' : '') + (P.pending != null ? '，下个小节换歌' : '') + ' · ' + Math.round(bpmNow(tr)) + ' BPM';
     else hint = MODES.find(x => x[0] === P.mode)[1] + (P.shuffle ? ' · 随机' : '') + (tr.local ? '' : ' · ' + Math.round(bpmNow(tr)) + ' BPM · ' + (tr.key || ''));
@@ -15652,11 +15807,11 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       // 没人的机位：[一句短的（压在画面上）, 是不是还没解锁工位]
       function hintOf(id, s, L) {
         const un = s.un || {};
-        if (id === 'blog' && !un.blog) return ['机位空着：先解锁洗稿机，再招人', true];
-        if (id === 'drama' && !un.drama) return ['机位空着：先解锁抽卡台，再招人', true];
-        if (typeof Core.lineInfo === 'function') { try { const h = Core.lineInfo(id).hire || {}; return [h.why ? '机位空着：' + h.why : '机位空着：去“招聘”招第一个实习生' + (h.cost != null ? '（' + h.cost + ' Token）' : ''), false]; } catch (e) { /* 用下面的 */ } }
+        if (id === 'blog' && !un.blog) return ['机位空着', true];
+        if (id === 'drama' && !un.drama) return ['机位空着', true];
+        if (typeof Core.lineInfo === 'function') { try { const h = Core.lineInfo(id).hire || {}; return [h.why ? '机位空着：' + h.why : '机位空着', false]; } catch (e) { /* 用下面的 */ } }
         if (id === 'tw' && !hasNew() && s.fresh && s.nMan < 8) return ['机位空着：先亲手发满 8 条图文（现在 ' + s.nMan + ' 条）', false];
-        return ['机位空着：去“招聘”给这条线招第一个人', false];
+        return ['机位空着', false];
       }
       // 这条线当前平台上的账号。新接口按平台记：S.acct[platId]；之前按线记：S.acct[line]。两种都认
       function acctRaw(id, s) { const A = s.acct, pid = platIdOf(id); if (A && typeof A === 'object') return (A[pid] && typeof A[pid] === 'object' ? A[pid] : A[id]) || null; return (s.plat && s.plat[id]) || null; }
@@ -15725,13 +15880,13 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       const dock = el('div', 'ln-dock'); dock.id = 'lnDock'; dock.dataset.state = 'none'; dock.setAttribute('aria-label', '产线监控');
       const grip = el('div', 'ln-grip');
       const tease = el('div', 'ln-tease'), teaseT = el('span'), hireB = el('button', 'ln-hire', '去招聘'); hireB.type = 'button';
-      teaseT.append(el('i', '', '● 无信号'), '产线监控：还没有人替你干活'); tease.append(teaseT, hireB);
+      teaseT.append(el('i', '', '● 无信号')); tease.append(teaseT, hireB);
       const top = el('div', 'ln-top');
       const tRsi = el('span', 'ln-rsi'), tLamps = el('span', 'ln-lamps'), tTc = el('span', 'ln-tc', 'T+00:00'), foldB = el('button', 'ln-fold'); foldB.type = 'button'; foldB.setAttribute('aria-label', '收起或展开产线监控'); foldB.append(el('i', '', '▼')); tRsi.hidden = true;
       top.append(el('span', 'ln-rec', '● REC'), el('b', 'ln-title', '车间监控墙'), tRsi, tLamps, tTc, foldB);
       const body = el('div', 'ln-body'), ov = el('div', 'ln-ov'), cards = el('div', 'ln-cards');
       const OV = {}; ov.append(el('span', 'ln-ovk', '每分钟'));
-      for (const [k, label, tip] of [['out', '产出', '三条线每分钟一共发多少条'], ['wage', '工资', '每分钟发出去的工资（Token）'], ['burn', '消耗', '每分钟生成内容烧掉的 Token'], ['made', '自动', '这一单里不是你亲手发的条数'], ['man', '人工', '人工参与度：最近发出去的内容里，你亲手发的占多少']]) {
+      for (const [k, label, tip] of [['out', '产出', ''], ['wage', '工资', ''], ['burn', '消耗', ''], ['made', '自动', ''], ['man', '人工', '人工参与度']]) {
         const c = el('div', 'ln-ovc' + (k === 'made' ? ' ln-sep' : '')), b = el('b'); c.title = tip; c.append(el('span', '', label), b); ov.append(c); OV[k] = { c, b };
       }
       body.append(ov, cards); dock.append(grip, tease, top, body); side.append(dock);
@@ -15744,7 +15899,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
         const M = META[id], card = el('section', 'ln-card'); card.dataset.line = id; card.dataset.mode = 'void'; card.dataset.tier = '0';
         const ch = el('header', 'ln-ch'), name = el('button', 'ln-name', M.name), badge = el('i', 'ln-ico'), badge2 = el('i', 'ln-ico ln-ico2'), pname = el('span', 'ln-pname'), acct = el('i', 'ln-acct'), sw = el('button', 'ln-sw');
         const meter = (label, cls) => { const e = el('span', 'ln-mt' + (cls ? ' ' + cls : '')); e.append(el('em', '', label), el('i'), el('i'), el('i')); e.hidden = true; return e; }, mS = meter('监管'), mP = meter('收益', 'ln-pay');
-        name.type = 'button'; name.title = '跳到这条线的工位'; sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', M.name + '：叫停或复工'); sw.append(el('i')); acct.hidden = true;
+        name.type = 'button'; sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', M.name + '：叫停或复工'); sw.append(el('i')); acct.hidden = true;
         badge2.hidden = true; ch.append(el('span', 'ln-cam', M.cam), name, badge, badge2, pname, mS, mP, acct, sw);
         const screen = el('div', 'ln-screen'), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ln-svg'); svg.setAttribute('viewBox', '0 2 240 60'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('aria-hidden', 'true');
         const nosig = el('div', 'ln-nosig'), hint = el('span'); nosig.append(el('b', '', '无信号'), hint);
@@ -15960,7 +16115,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
         Object.keys(a.plats).slice(0, 2).reverse().forEach(pid => { const P = platById(pid, line); if (P) rt.prepend(icoEl(P)); });
         const badN = kinds.reduce((s, k) => s + (a.st[k].c === 'bad' ? a.st[k].n : 0), 0);
         const s = el('span', 'ln-st ln-s-' + (badN > a.n / 2 ? 'bad' : 'mix'), '合并'), d = el('span', 'ln-d' + (a.d > 0 ? ' ln-up' : a.d < 0 ? ' ln-dn' : ''), a.hasD ? sg(a.d) : '—');
-        b.title = '产出太快，合并显示：' + a.n + ' 条'; b.textContent = ''; b.append(rv, rt, rm, s, d); r.st = { t: '×' + a.n, c: 'mix' };
+        b.textContent = ''; b.append(rv, rt, rm, s, d); r.st = { t: '×' + a.n, c: 'mix' };
       }
       function aggAdd(a, it, line) { const st = stampOf(it, line); a.n++; a.views += num(it.views, 0); if (it.dIndex != null) { a.d += it.dIndex; a.hasD = true; } a.cost += num(it.cost, 0); a.who[it.who] = (a.who[it.who] || 0) + 1; a.plats[it.plat] = (a.plats[it.plat] || 0) + 1;
         for (const x of it.also || []) { a.views += num(x.views, 0); if (x.dIndex != null) a.d += x.dIndex; a.cost += num(x.cost, 0); a.plats[x.plat] = (a.plats[x.plat] || 0) + 1; } (a.st[st.t] = a.st[st.t] || { n: 0, c: st.c }).n++; a.titles.unshift(it.title); if (a.titles.length > 6) a.titles.pop(); a.at = it.at; }
@@ -16007,7 +16162,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
           kv('谁发的', it.who + (it.tier != null ? '（' + (TIER_NAME[it.tier] || '') + '档）' : '')); kv('结果', r.st.t + (it.flags.length ? '（' + it.flags.join('、') + '）' : ''));
           kv('预计流量', fmtN(it.views) + ' 次'); kv('指标', it.dIndex == null ? '没报' : sg(it.dIndex) + ' 点'); kv('花掉', it.cost == null ? '没报' : r1(it.cost) + ' Token'); kv('时间', it.at || '—');
           (it.also || []).forEach(x => { const Q = platById(x.plat, line) || P; kv('同时发到 ' + Q.name, stampOf(x, line).t + ' · ' + fmtN(x.views) + ' 次 · ' + (x.dIndex == null ? '—' : sg(x.dIndex) + ' 点') + (x.cost == null ? '' : ' · ' + r1(x.cost) + ' Token')); }); }
-        else if (r.kind === 'many') { const a = r.agg; dt.append(el('p', '', '产出太快，这 ' + a.n + ' 条合并显示。最近几条：')); a.titles.forEach(t => dt.append(el('p', '', '· ' + t)));
+        else if (r.kind === 'many') { const a = r.agg; dt.append(el('p', '', '最近几条：')); a.titles.forEach(t => dt.append(el('p', '', '· ' + t)));
           if (Ps.length > 1) kv('发到', Ps.map(q => q.name + ' ×' + a.plats[q.id]).join('、')); kv('谁发的', Object.keys(a.who).map(k => k + ' ×' + a.who[k]).join('、')); kv('结果', Object.keys(a.st).map(k => k + ' ' + a.st[k].n).join('、'));
           kv('预计流量合计', fmtN(a.views) + ' 次'); kv('指标合计', a.hasD ? sg(a.d) + ' 点' : '没报'); kv('一共花掉', r1(a.cost) + ' Token'); kv('最后一条的时间', a.at || '—'); }
         else { dt.textContent = r.text; if (r.names) kv('被优化的人', r.names.join('、')); if (r.skill) kv('整理成', r.skill); kv('时间', r.at || '—'); }
@@ -16070,7 +16225,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
         } else {
           c.card.title = '';
           txt(c.hudt, tierText(L) + (st === 'off' ? ' · 已叫停' : st === 'idle' ? ' · ' + idleText(L, false) : ''));
-          txt(c.hudn, r1(L.perMin) + '/分 · 薪 ' + r1(L.wage) + ' · 耗 ' + r1(L.burn)); c.hudn.title = '每分钟产出 / 每分钟工资 / 每分钟内容消耗（Token）';
+          txt(c.hudn, r1(L.perMin) + '/分 · 薪 ' + r1(L.wage) + ' · 耗 ' + r1(L.burn)); 
           c.cur.classList.toggle('ln-idle', st !== 'work');
           if (st !== 'work') { txt(c.curk, '停着'); txt(c.curt, idleText(L, true)); txt(c.curw, ''); c.curt.title = idleText(L, true); }
           else if (L.cur) { txt(c.curk, L.cur.slack ? '摸鱼' : '在做'); txt(c.curt, L.cur.title); txt(c.curw, L.cur.who); c.curt.title = L.cur.title; }
@@ -16928,7 +17083,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const out = [], h = ep.hand;
     if (ep.face.k) out.push({ k: 'face', lab: '脸', txt: ep.face.t });
     if (h.n !== 5 || h.x) out.push({ k: 'hand', lab: '手', txt: h.n !== 5 ? (CNUM[h.n] || h.n) + '根手指' + (h.x ? '，' + h.x : '') : h.x });
-    if (ep.patch) out.push({ k: 'patch', lab: '补丁', txt: '和上一集不是同一张脸，片头的说法是“' + ep.patch + '”' });
+    if (ep.patch) out.push({ k: 'patch', lab: '补丁', txt: '片头说法：“' + ep.patch + '”' });
     out.forEach((d, i) => { d.n = i + 1; }); return out;
   }
   // 圆点放哪：脸的毛病放在脸的外上角，手的毛病放在手上，补丁放在脸另一侧的下方。
@@ -16958,10 +17113,10 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   const handThumb = (ep, ok) => { const k = geoOf(ep).k; return '<span class="rl-dfth' + (ok ? ' rl-ok' : '') + '" title="手部特写">' + crop(k[0], k[1], 9, 'rl-dfbg', 'left:0;top:0;width:100%') + handSVG(ep.hand, ep.seed) + '</span>'; };
   function defectsHTML(ep) {
     const list = defects(ep);
-    const h = '<section class="rl-dfs' + (MK.on ? '' : ' rl-mkoff') + '" aria-label="缺陷"><div class="rl-dfh"><b>缺陷</b><span>' + (list.length ? '挑出 ' + list.length + ' 处' : '') + '</span><label class="rl-sw" title="在画面上用小圆点标出下面这几处"><input type="checkbox" data-rl="marks"' + (MK.on ? ' checked' : '') + '>标出缺陷</label></div>';
-    if (!list.length) return h + '<p class="rl-dfok">' + handThumb(ep, true) + '<span><b>没挑出毛病</b>五根手指，全网罕见；脸没崩，也没换人。</span></p></section>';
+    const h = '<section class="rl-dfs' + (MK.on ? '' : ' rl-mkoff') + '" aria-label="缺陷"><div class="rl-dfh"><b>缺陷</b><span>' + (list.length ? '挑出 ' + list.length + ' 处' : '') + '</span><label class="rl-sw"><input type="checkbox" data-rl="marks"' + (MK.on ? ' checked' : '') + '>标出缺陷</label></div>';
+    if (!list.length) return h + '<p class="rl-dfok">' + handThumb(ep, true) + '<span><b>没挑出毛病</b></span></p></section>';
     return h + '<ol class="rl-dfl">' + list.map(d => '<li class="rl-df" data-df="' + d.n + '" tabindex="0" role="button" aria-pressed="false"><i class="rl-dfn">' + d.n + '</i><span class="rl-dft"><em>' + d.lab + '</em>' + esc(d.txt) + '</span>' +
-      (d.k === 'hand' ? handThumb(ep, false) : d.k === 'patch' ? '<span class="rl-dfsw" title="上一集的脸 → 这一集的脸">' + head(ep.lead, null) + '<u>→</u>' + head(ep.face.id, ep.face.k) + '</span>' : '') + '</li>').join('') + '</ol></section>';
+      (d.k === 'hand' ? handThumb(ep, false) : d.k === 'patch' ? '<span class="rl-dfsw">' + head(ep.lead, null) + '<u>→</u>' + head(ep.face.id, ep.face.k) + '</span>' : '') + '</li>').join('') + '</ol></section>';
   }
   function glitchFx(ep) {
     const r = rng(ep.seed + 5); let s = '<img data-s class="rl-gh" alt="">';
@@ -17088,7 +17243,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   const real = () => LIB;   // 片库里的全部（含调试造的）
   function ensureView() {
     if (V.el) return;
-    V.el = el('div', 'ov rl-ov', '<div class="rl-view" role="dialog" aria-label="短剧成片"><div class="rl-vph"></div><aside class="rl-info"></aside></div>'); V.el.id = 'rlView'; V.el.hidden = true; doc.body.appendChild(V.el);
+    V.el = el('div', 'ov rl-ov', '<div class="rl-view" role="dialog" aria-label="短剧成片"><button type="button" class="rl-back" data-rl="x">‹ 回去干活</button><div class="rl-vph"></div><aside class="rl-info"></aside></div>'); V.el.id = 'rlView'; V.el.hidden = true; doc.body.appendChild(V.el);
     V.el.addEventListener('click', e => {
       if (e.target === V.el) { closeView(); return; }
       const d = e.target.closest && e.target.closest('[data-df]'); if (d) { pinDefect(+d.dataset.df); return; }   // 画面上的圆点和清单里的一条都一样：点一下高亮，再点一下取消
@@ -17113,7 +17268,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     if (V.player) V.player.marks(); else applyHot();
   }
   function openView(ep, opt) {
-    if (!ep) { toast('片库还是空的：先在抽卡台拼出一集。', 'info'); return; }
+    if (!ep) { toast('片库还是空的。', 'info'); return; }
     ensureView(); hideMini(true); V.opt = opt || null;
     if (!V.open) { V.open = true; V.el.hidden = false; hold(); }
     showEp(ep);
@@ -17131,25 +17286,24 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     V.open = false; V.el.hidden = true; if (V.player) { V.player.destroy(); V.player = null; } V.ep = null; V.opt = null;
     syncAudio(); unhold(); drawEntry();
   }
-  function bgmChip() { const t = nowTrack(); return cvHTML(t) + '<span><b>' + (t ? esc(t.title) : '没有音乐') + '</b><small>' + (t ? esc(byOf(t)) + ' · 播放器正在放' : '播放器里还没有歌') + '</small></span>'; }
+  function bgmChip() { const t = nowTrack(); return cvHTML(t) + '<span><b>' + (t ? esc(t.title) : '没有音乐') + '</b>' + (t ? '<small>' + esc(byOf(t)) + '</small>' : '') + '</span>'; }
   function drawInfo() {
     const ep = V.ep, box = V.el.querySelector('.rl-info'); if (!ep) return; const plat = platOf(ep.plat), i = LIB.indexOf(ep), sLab = ['', '冷门', '常见', '最狗血'][ep.s] || '';
     const handOk = ep.hand.n === 5 && !ep.hand.x, faceOk = !ep.face.k && !ep.patch, v = views(ep), tg = (ep.post && ep.post.target) || v;
     const scroll = box.querySelector('.rl-lib') ? box.querySelector('.rl-ib').scrollTop : 0;
-    box.innerHTML = '<div class="rl-ih"><b>成片</b><span>' + esc(ep.drama) + ' 第 ' + ep.n + ' 集</span><button type="button" class="rl-x" data-rl="x">关闭 <kbd>Esc</kbd></button></div><div class="rl-ib">' +
-      '<div class="rl-plat" style="--pc:' + esc(plat.color) + '">' + platIco(plat.id) + '<b>' + esc(plat.name) + '</b><span>' + (ep.mirror ? '一键多发的那一份' : ep.manual ? '你亲手拼的' : '产线自动拍的') + (ep.post && ep.post.at ? ' · ' + esc(ep.post.at) : '') + '</span></div>' +
-      '<ul class="rl-cards"><li class="' + (handOk ? 'rl-g' : 'rl-b') + '"><em>手</em><b>' + (ep.hand.n === 5 ? '五根手指' : ep.hand.n + ' 根手指') + '</b><span>' + (ep.hand.x ? esc(ep.hand.x) : handOk ? '没毛病' : '数量不对') + '</span></li>' +
-      '<li class="' + (ep.s >= 3 ? 'rl-g' : '') + '"><em>情节</em><b>' + esc(ep.trope) + '</b><span>' + sLab + ' · ' + esc(ep.sub) + '</span></li>' +
-      '<li class="' + (faceOk ? 'rl-g' : 'rl-b') + '">' + head(ep.face.id, ep.face.k, 'rl-hs') + '<em>人脸</em><b>脸 ' + esc(ep.face.id) + '</b><span>' + (ep.face.k ? esc(ep.face.t) : '五官正常') + (ep.patch ? '，和上一集对不上' : '') + '</span></li></ul>' +
-      (ep.guess ? '<p class="rl-note">产线拍的，没人看过牌。上面是成片里看得出来的。</p>' : '') +
-      defectsHTML(ep) +
-      '<dl class="rl-stats"><div><dt>质量</dt><dd><b>' + ep.q.toFixed(1) + '</b> / 4.1 · ' + Q_NAME(ep.q) + '</dd></div><div><dt>流量</dt><dd><b>' + Core.fmt(v) + '</b> 次' + (tg > v + 1 ? '（还在涨，预计 ' + Core.fmt(tg) + '）' : '') + '</dd></div>' +
+    box.innerHTML = '<div class="rl-ih"><b>成片</b><span></span><button type="button" class="rl-x" data-rl="x">关闭 <kbd>Esc</kbd></button></div><div class="rl-ib">' +
+      '<div class="rl-plat" style="--pc:' + esc(plat.color) + '">' + platIco(plat.id) + '<b>' + esc(plat.name) + '</b></div>' +
+      '<ul class="rl-cards"><li class="' + (handOk ? 'rl-g' : 'rl-b') + '"><em>手</em><b>' + (ep.hand.n === 5 ? '五根手指' : ep.hand.n + ' 根手指') + '</b><span>' + (ep.hand.x ? esc(ep.hand.x) : '') + '</span></li>' +
+      '<li class="' + (ep.s >= 3 ? 'rl-g' : '') + '"><em>情节</em><b>' + esc(ep.trope) + '</b><span>' + sLab + '</span></li>' +
+      '<li class="' + (faceOk ? 'rl-g' : 'rl-b') + '">' + head(ep.face.id, ep.face.k, 'rl-hs') + '<em>人脸</em><b>脸 ' + esc(ep.face.id) + '</b><span>' + (ep.face.k ? esc(ep.face.t) : '') + (ep.patch ? (ep.face.k ? '，' : '') + '和上一集对不上' : '') + '</span></li></ul>' +
+      
+      '<dl class="rl-stats"><div><dt>质量</dt><dd><b>' + ep.q.toFixed(1) + '</b> / 4.1 · ' + Q_NAME(ep.q) + '</dd></div><div><dt>流量</dt><dd><b>' + Core.fmt(v) + '</b> 次</dd></div>' +
       (ep.post && ep.post.flags && ep.post.flags.length ? '<div><dt>标记</dt><dd>' + ep.post.flags.map(f => f === '补标' ? '平台补了“疑似 AI 生成”，流量减半' : f === '崩' ? '画面崩了' : esc(f)).join('；') + '</dd></div>' : '') + '</dl>' +
       '<div class="rl-bgmrow"><div class="rl-bgmc">' + bgmChip() + '</div><button type="button" class="rl-btn" data-rl="bgm">换 BGM</button></div>' + (musicApi() ? '' : '<p class="rl-note">音乐播放器没加载，这里先没有声音。</p>') +
       '<div class="rl-navrow"><button type="button" class="rl-btn" data-rl="prev"' + (i <= 0 ? ' disabled' : '') + '>‹ 上一集</button><span>' + (i + 1) + ' / ' + LIB.length + '</span><button type="button" class="rl-btn" data-rl="next"' + (i >= LIB.length - 1 ? ' disabled' : '') + '>下一集 ›</button></div>' +
-      '<div class="rl-libh">片库 · 本单拍了 ' + LIB.length + ' 条</div><div class="rl-lib"></div></div>';
+      '<div class="rl-lib"></div></div>';
     const lib = box.querySelector('.rl-lib'), show = LIB.slice(-60);
-    if (LIB.length > show.length) lib.appendChild(el('p', 'rl-note', '更早的 ' + (LIB.length - show.length) + ' 条收起来了，只留最近 60 条。'));
+    
     for (const e of show) lib.appendChild(thumb(e, e === ep));
     // 手部特写用的是剧照里的那一块：真图坏了就整集换成兜底海报，再画一遍
     for (const im of box.querySelectorAll('.rl-dfs img[data-s]')) { im.addEventListener('error', () => { if (ep.noimg || V.ep !== ep) return; ep.noimg = true; if (V.player) V.player.refresh(); drawInfo(); }, { once: true }); im.src = imgOf(ep); }
@@ -17190,14 +17344,14 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function importFiles(files) {
     const api = musicApi(); if (!api) { K.note = '音乐播放器没加载，导入不了。'; if (K.open) drawPick(); return 0; }
     let n = 0; try { n = api.addFiles(files); } catch (e) { console.error('[reel]', e); }
-    K.note = n ? '导入了 ' + n + ' 首，存在这个浏览器里，右上角的音乐播放器里也有。' : '没有新的音频文件（已经导入过的不会重复加）。'; if (K.open) drawPick(); return n;
+    K.note = n ? '导入了 ' + n + ' 首。' : '没有新的音频文件。'; if (K.open) drawPick(); return n;
   }
   // 选这首当配乐：播放器切过去、从头放。close：点的是“使用”，顺手关面板
   function useBgm(id, close) {
     const api = musicApi(), t = bgmTrack(id);
     if (!api || !t || !api.playId(id)) { K.note = '这首放不了。'; if (K.open) drawPick(); return false; }
     if (K.ep) K.ep.bgm = id; else if (V.open && V.ep) V.ep.bgm = id;
-    if (close) { toast('配乐换成《' + t.title + '》，播放器也切到这首了。', 'good'); closePick(); }
+    if (close) { toast('配乐换成《' + t.title + '》。', 'good'); closePick(); }
     return true;   // 界面由播放器的“换歌了”通知来刷新（onMusic）
   }
   function openPick(ep) {
@@ -17216,11 +17370,11 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const show = K.q ? mine.filter(t => (t.title + ' ' + (t.by || '')).toLowerCase().indexOf(K.q) >= 0) : mine;
     let h = K.note ? '<p class="rl-impn">' + esc(K.note) + '</p>' : '';
     if (!musicApi()) h += '<p class="rl-empty">音乐播放器没加载，这里先选不了。</p>';
-    else if (!mine.length) h += '<div class="rl-imp"><p>还没有导入的音乐。</p><button type="button" class="rl-use" data-rl="import">＋ 导入音乐</button><p>一次可以选很多个，也可以点上面的“导入文件夹”。音乐存在这个浏览器里，不上传。</p></div>';
+    else if (!mine.length) h += '<div class="rl-imp"><p>还没有导入的音乐。</p><button type="button" class="rl-use" data-rl="import">＋ 导入音乐</button></div>';
     else if (!show.length) h += '<p class="rl-empty">没有搜到。</p>';
     for (const t of show) {
       const on = cur && cur.id === t.id, d = trackDur(t);
-      h += '<div class="rl-tr' + (on ? ' rl-playing' : '') + (t.bad ? ' rl-bad' : '') + '" data-rl="play" data-v="' + esc(t.id) + '" title="点一下：播放器切到这首，从头放">' + cvHTML(t) +
+      h += '<div class="rl-tr' + (on ? ' rl-playing' : '') + (t.bad ? ' rl-bad' : '') + '" data-rl="play" data-v="' + esc(t.id) + '">' + cvHTML(t) +
         '<div class="rl-trt"><b>' + esc(t.title) + '</b><small>' + esc(t.by || '导入的音乐') + (d ? ' · ' + d : '') + (t.bad ? ' · 放不了' : '') + '</small></div>' +
         '<button type="button" class="rl-use" data-rl="use" data-v="' + esc(t.id) + '"' + (t.bad ? ' disabled' : '') + '>使用</button></div>';
     }
@@ -17230,7 +17384,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     if (!K.open) return; const q = s => K.el.querySelector(s), api = musicApi(), t = nowTrack(), m = window.SlopMods.get('music');
     let playing = false; try { playing = !!(m && m.debug && m.debug.state().playing); } catch (e) { playing = false; }
     const cv = q('.rl-now .rl-cv'), key = t ? t.id + (t.img || '') : ''; if (cv.dataset.k !== key) { cv.dataset.k = key; cv.outerHTML = cvHTML(t); q('.rl-now .rl-cv').dataset.k = key; }
-    q('.rl-now').classList.toggle('rl-idle', !t); q('.rl-nowt b').textContent = t ? '正在放：' + t.title : '播放器里还没有歌';
+    q('.rl-now').classList.toggle('rl-idle', !t); q('.rl-nowt b').textContent = t ? t.title : '播放器里还没有歌';
     let pr = null; try { pr = t && api ? api.progress() : null; } catch (e) { pr = null; }
     q('.rl-nowbar i').style.width = pr && pr.d ? clamp(pr.t / pr.d * 100, 0, 100) + '%' : '0'; q('.rl-nowd').textContent = pr && pr.d ? fmtT(pr.t) + ' / ' + fmtT(pr.d) : '';
     const tg = q('[data-rl=toggle]'); tg.disabled = !t; tg.textContent = playing ? '暂停' : '播放';
@@ -17258,7 +17412,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function toChip() {
     if (!M.box || !M.ep) return; if (M.drag && M.drag.on) { M.later = true; return; }   // 正拖着：等松手再收
     M.drag = null; M.later = false; if (M.player) { M.player.destroy(); M.player = null; } clearTimeout(M.t);
-    M.box.className = 'rl-chip'; M.box.innerHTML = '<i>▶</i><span>第 ' + M.ep.n + ' 集成片</span>'; M.box.title = '看这一集的成片（会暂停计时）'; M.box.setAttribute('aria-label', '第 ' + M.ep.n + ' 集成片，点开看');
+    M.box.className = 'rl-chip'; M.box.innerHTML = '<i>▶</i><span>第 ' + M.ep.n + ' 集成片</span>'; M.box.title = '会暂停计时'; M.box.setAttribute('aria-label', '第 ' + M.ep.n + ' 集成片');
   }
   // 小预览 / 小图标共用同一个元素，事件只绑一次：点开、键盘、拖动、切大小
   function bindMini(b, host) {
@@ -17300,8 +17454,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   }
   function showMini(ep) {
     const host = $('stageInner'); if (!host || V.open) return; hideMini(false); M.ep = ep;
-    const b = M.box = el('div', 'rl-mini-w' + (still() ? ' rl-still' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.title = '点开看成片（会暂停计时）。按住可以拖到别处'; b.setAttribute('aria-label', '第 ' + ep.n + ' 集成片，点开看');
-    M.player = mkPlayer(ep, { mini: true, onEnd: toChip }); b.appendChild(M.player.el); b.appendChild(el('span', 'rl-minit', '成片 · 点开看'));
+    const b = M.box = el('div', 'rl-mini-w' + (still() ? ' rl-still' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.title = '会暂停计时'; b.setAttribute('aria-label', '第 ' + ep.n + ' 集成片');
+    M.player = mkPlayer(ep, { mini: true, onEnd: toChip }); b.appendChild(M.player.el); b.appendChild(el('span', 'rl-minit', '成片'));
     const z = el('button', 'rl-msz'); z.type = 'button'; b.appendChild(z);
     bindMini(b, host); placeMini();
     host.appendChild(b); M.player.start(); M.t = setTimeout(toChip, 16000);
@@ -17311,14 +17465,14 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     try {
       const body = $('dramaBody'), pull = $('btnPull');
       if (body && (!E.wrap || !E.wrap.isConnected)) {
-        E.wrap = el('span', 'rl-entry'); E.bgm = el('button', 'rl-ebgm'); E.bgm.type = 'button'; E.bgm.title = '选配乐：从导入的音乐里挑一首，播放器会直接切过去'; E.lib = el('button', 'rl-elib'); E.lib.type = 'button'; E.lib.title = '本单拍过的所有集数';
+        E.wrap = el('span', 'rl-entry'); E.bgm = el('button', 'rl-ebgm'); E.bgm.type = 'button'; E.bgm.title = '选配乐'; E.lib = el('button', 'rl-elib'); E.lib.type = 'button';
         E.bgm.addEventListener('click', () => openPick(null)); E.lib.addEventListener('click', () => openView(LIB[LIB.length - 1]));
         E.wrap.append(E.bgm, E.lib); const row = pull && pull.parentNode && body.contains(pull) ? pull.parentNode : body; row.appendChild(E.wrap);
       }
       if (E.bgm) { const t = nowTrack(), key = t ? t.id : ''; if (E.bgm.dataset.k !== key) { E.bgm.dataset.k = key; E.bgm.innerHTML = '<i class="rl-ed' + (t ? ' rl-spin' : '') + '" style="--cv:' + (t ? cover(t.title) : '#b9b2a4') + '"></i><span><small>配乐</small><b>' + (t ? esc(t.title) : '选配乐') + '</b></span>'; } E.lib.innerHTML = '片库 <b>' + LIB.length + '</b>'; E.lib.disabled = !LIB.length; }
       const wk = $('vWk');
       if (wk && (!E.wk || !E.wk.isConnected)) { E.wk = el('button', 'rl-wk'); E.wk.type = 'button'; E.wk.addEventListener('click', () => openView(LIB[LIB.length - 1])); wk.insertBefore(E.wk, wk.firstChild); }
-      if (E.wk) { E.wk.hidden = !LIB.length; E.wk.textContent = '▶ 短剧片库：本单 ' + LIB.length + ' 条成片，点开看'; }
+      if (E.wk) { E.wk.hidden = !LIB.length; E.wk.textContent = '▶ 短剧片库'; }
     } catch (e) { console.error('[reel]', e); }
   }
 
@@ -17554,6 +17708,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
 .rl-info{width:330px;flex:none;background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--pink);display:flex;flex-direction:column;min-height:0;overflow:hidden;font-size:13px}
 .rl-ih,.rl-muh{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--yellow);padding:6px 10px 6px 14px;flex:none}
 .rl-ih b{font-family:var(--f-d);font-size:20px} .rl-ih span{flex:1;min-width:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 手机竖屏的“‹ 回去干活”：视频上面一行，往下滚也贴在顶上。宽屏用信息栏右上角的“关闭 Esc”，这个不显示 */
+.rl-back{display:none}
 .rl-x{border:2px solid var(--yellow);border-radius:8px;background:none;color:var(--yellow);font-size:12px;padding:1px 8px;cursor:pointer;white-space:nowrap} .rl-x kbd{font-family:var(--f-n);font-size:10px;opacity:.8}
 .rl-ib{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 14px;display:flex;flex-direction:column;gap:9px}
 .rl-plat{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:10px;background:var(--white);padding:4px 8px;box-shadow:3px 3px 0 var(--pc)}
@@ -17642,6 +17798,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   .rl-ov{padding:8px;place-items:start center}
   .rl-view{flex-direction:column;height:auto;width:100%;gap:10px;align-items:center}
   .rl-vph{height:auto;width:min(100%,calc((100vh - 130px) * 9 / 16));width:min(100%,calc((100dvh - 130px) * 9 / 16));border-radius:18px;box-shadow:5px 5px 0 var(--yellow)}
+  .rl-back{display:flex;align-items:center;align-self:flex-start;position:sticky;top:0;z-index:3;min-height:44px;padding:0 16px 2px;border:3px solid var(--ink);border-radius:12px;background:var(--yellow);color:var(--ink);font-family:var(--f-d);font-size:17px;line-height:1.2;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+  .rl-back:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .rl-info{width:100%;overflow:visible} .rl-ib{overflow:visible}
   .rl-mu{height:calc(100vh - 16px);height:calc(100dvh - 16px)}
   .rl-entry{margin-left:0}
@@ -18969,10 +19127,10 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   function cmRow(c, fresh) {
     return '<div class="fd-cm' + (c.k === 'bot' ? ' bot' : '') + (fresh ? ' fd-in' : '') + '">' + av(c.u, c.k === 'bot' ? 'bot' : '') + '<div class="fd-cm-b"><div class="fd-cm-u">' + esc(c.u) + (c.k === 'bot' ? '<small>注册 2 天</small>' : c.k === 'dm' ? '<small>弹幕</small>' : '') + '</div><div class="fd-cm-t">' + esc(c.t) + '</div><div class="fd-cm-m">' + esc(c.at) + '　回复</div></div><span class="fd-cm-l">' + IC.heart + '<b>' + (c.lk || '') + '</b></span></div>';
   }
-  const cmList = e => '<div class="fd-cms" data-k="' + e.key + '">' + (e.cms.length ? e.cms.map(c => cmRow(c)).join('') : '<p class="fd-cm0">' + (e.mine ? '还没有人评论。发出去的东西要等一会儿才有人理。' : '暂无评论。') + '</p>') + '</div>';
+  const cmList = e => '<div class="fd-cms" data-k="' + e.key + '">' + (e.cms.length ? e.cms.map(c => cmRow(c)).join('') : '<p class="fd-cm0">' + (e.mine ? '还没有人评论。' : '暂无评论。') + '</p>') + '</div>';
   function noteHTML() {
     const st = store[view], L = st.last;
-    return '<button type="button" class="fd-note" data-a="note"' + (L ? ' data-k="' + L.e.key + '"' : '') + '>' + (L ? av(L.c.u, L.c.k === 'bot' ? 'bot' : '') + '<span><b>' + esc(L.c.u) + '</b> ' + (L.c.k === 'dm' ? '发了弹幕' : '评论了') + esc(L.e.mine ? L.e.post.short : '') + '：' + esc(L.c.t) + '</span>' : '<span class="fd-note0">' + IC.cm + ' 新评论会出现在这里，点一下去看</span>') + '</button>';
+    return '<button type="button" class="fd-note" data-a="note"' + (L ? ' data-k="' + L.e.key + '"' : '') + '>' + (L ? av(L.c.u, L.c.k === 'bot' ? 'bot' : '') + '<span><b>' + esc(L.c.u) + '</b> ' + (L.c.k === 'dm' ? '发了弹幕' : '评论了') + esc(L.e.mine ? L.e.post.short : '') + '：' + esc(L.c.t) + '</span>' : '<span class="fd-note0">' + IC.cm + '</span>') + '</button>';
   }
 
   /* ====================================================================== 皮肤 */
@@ -19064,7 +19222,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
         return '<header class="fd-dh fd-wb-h"><button type="button" data-a="back" aria-label="返回">' + IC.back + '</button><span class="fd-wb-url">' + IC.lock + esc(s.url) + '/a/' + (e.mine ? e.post.id : e.seed % 1000) + '.html</span></header>' +
           '<div class="fd-wb"><div class="fd-wb-top"><b>' + esc(s.name) + '</b><small>首页 › ' + esc(T.item) + ' › 正文</small></div><h2>' + esc(e.title) + '</h2>' +
           '<div class="fd-meta">' + esc(e.at) + (e.mine ? ' · 来源：网络整理 · 责任编辑：AI' : ' · 作者：' + esc(e.by)) + '</div>' + (e.mine ? '<div class="fd-wb-ad">广告位招租</div>' : '') +
-          '<p class="fd-wb-t">' + (e.mine ? washHTML(e) : esc(e.text)) + '</p>' + (e.mine ? '<p class="fd-wb-src">本文内容整理自网络（' + esc(e.by) + '），如有侵权请联系删除。<br>划线的词是洗稿机换过的。</p><div class="fd-wb-ad">广告位招租</div>' : '') +
+          '<p class="fd-wb-t">' + (e.mine ? washHTML(e) : esc(e.text)) + '</p>' + (e.mine ? '<p class="fd-wb-src">本文内容整理自网络（' + esc(e.by) + '），如有侵权请联系删除。</p><div class="fd-wb-ad">广告位招租</div>' : '') +
           '</div><div class="fd-wb-cm"><h5>网友评论（' + fdv(e, 'cm') + '）</h5>' + cmList(e) + '</div>';
       },
     };
@@ -19099,7 +19257,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
   }
   SKIN.douni = {
     head() { return '<header class="fd-dn-h"><span>同城</span><span>关注</span><b>推荐</b><i class="fd-ib">' + IC.search + '</i></header>'; },
-    list() { const st = store.douni; return (st.mine.length ? '' : '<section class="fd-dn-it fd-dn-0"><div><b>' + esc(Core.task.drama) + '</b><p>还没上新。<br>抽卡台拼出第一集，就在这里播。</p><small>往下划，先看看别人家拍的 ↓</small></div></section>') + entriesOf('douni').map(e => dnItem(e)).join(''); },
+    list() { const st = store.douni; return (st.mine.length ? '' : '<section class="fd-dn-it fd-dn-0"><div><b>暂无作品</b><small>往下滑，看大家在看什么 ↓</small></div></section>') + entriesOf('douni').map(e => dnItem(e)).join(''); },
     // 正停在最上面那条：新的一集顶上来；已经往下划了：留在原来那条，不打断
     insert(e) { const top = app.scrollTop, zero = app.querySelector('.fd-dn-0'), up = top < 10 || !!zero; if (zero) zero.remove(); app.insertBefore(frag(dnItem(e, up)), app.firstChild); app.scrollTop = up ? 0 : top + app.clientHeight; return true; },
     nav() { return '<nav class="fd-nav fd-dn-nav"><b>首页</b><span>朋友</span><i>＋</i><span>消息</span><span>我</span></nav>'; },
@@ -19116,7 +19274,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       const tropes = []; for (const e of mine) if (e.trope && tropes.indexOf(e.trope) < 0 && tropes.length < 3) tropes.push(e.trope);
       const player = cur
         ? '<div class="fd-lg-pl" data-k="' + cur.key + '">' + stillHTML(cur, 'fd-lg-bg') + '<div class="fd-dn-dm" data-dm="' + cur.key + '">' + dmHTML(cur) + '</div><button type="button" class="fd-dn-play" data-a="play" aria-label="看这一集的成片">' + IC.play + '</button><span class="fd-lg-ep">第 ' + cur.ep + ' 集' + (has(cur, '崩') ? ' · 画面崩了' : '') + '</span><p>' + dramaCap(cur) + '</p><i class="fd-lg-bar"></i></div>'
-        : '<div class="fd-lg-pl fd-lg-0"><div><b>' + esc(T.drama) + '</b><p>还没上新。抽卡台拼出第一集，就在这里播。</p></div></div>';
+        : '<div class="fd-lg-pl fd-lg-0"><div><b>暂无作品</b></div></div>';
       return player + '<div class="fd-lg-info"><h3>' + esc(T.drama) + mineTag({ mine: mine.length > 0 }) + '</h3><p>' + (maxEp ? '更新至 ' + maxEp + ' 集' : '待更新') + ' · 热度 <b data-fdv="lg:heat">' + wan(lgHeat()) + '</b></p><div class="fd-lg-tags">' + tropes.concat(['AI 辅助制作', '免费看']).map(x => '<span>' + esc(x) + '</span>').join('') + '</div></div>' +
         '<div class="fd-lg-eps">' + eps.map(e => '<button type="button" data-a="ep" data-k="' + e.key + '"' + (cur && e.key === cur.key ? ' class="on"' : '') + '>' + e.ep + '</button>').join('') + [1, 2, 3].map(i => '<button type="button" class="lock" data-a="ad">' + (maxEp + i) + IC.lock + '</button>').join('') + '</div>' +
         '<button type="button" class="fd-lg-ad" data-a="ad">' + IC.play + '<span>看 30 秒广告，解锁第 ' + (maxEp + 1) + ' 集</span></button>' +
@@ -19129,19 +19287,20 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
 
   /* ====================================================================== 画 */
   const frag = html => { const t = doc.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
-  const visible = () => !!(pane && !pane.hidden && pane.getClientRects().length);
+  // 横屏时 #vFd 是 display:contents（自己没有框），所以也看里面的平台界面有没有框
+  const visible = () => !!(pane && !pane.hidden && (pane.getClientRects().length || (stage && stage.getClientRects().length)));
   function shown(id) { const S = Core.S, P = PL(id); return S.acct[id].joined && (P.line === 'tw' || S.un[P.line]); }
   function followPlat() { const line = { slot: 'tw', washer: 'blog', gacha: 'drama' }[station]; return line ? Core.S.platOf[line] : null; }
   const barIds = () => Object.keys(Core.PLATS).filter(id => (shown(id) && !closed.has(id)) || id === view);
   function closeView() { const ids = barIds(), i = ids.indexOf(view); if (ids.length < 2 || i < 0) return; const to = ids[i - 1] || ids[i + 1]; closed.add(view); setView(to, true); }   /* 关掉当前这个：先去左边那个，没有就右边那个 */
   function drawBar() {
     if (!barEl) return; const ids = barIds(), fp = followPlat(); barEl.classList.toggle('many', ids.length > 2);
-    barEl.innerHTML = '<button type="button" class="fd-x" data-a="closePlat"' + (ids.length < 2 ? ' disabled title="只剩这一个平台，关不掉"' : ' title="关掉这个平台的页面"') + ' aria-label="关掉当前平台">×</button>' + ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
+    barEl.innerHTML = '<button type="button" class="fd-x" data-a="closePlat"' + (ids.length < 2 ? ' disabled' : '') + ' aria-label="关掉当前平台">×</button>' + ids.map(id => { const P = PL(id); return '<button type="button" class="fd-ch' + (id === view ? ' on' : '') + '" data-a="plat" data-p="' + id + '" title="' + esc(P.name) + '" aria-pressed="' + (id === view) + '" style="--pc:' + P.color + '">' + ico(id, 'fd-ci') + '<b>' + esc(P.name) + '</b></button>'; }).join('') +
       '<button type="button" class="fd-bell' + (unreadN ? ' has' : '') + '" data-a="inbox" title="消息" aria-label="消息' + (unreadN ? '，' + unreadN + ' 条没看' : '') + '">' + BELL + (unreadN ? '<i>' + (unreadN > 99 ? '99+' : unreadN) + '</i>' : '') + '</button>';
-    { let bk = pane.querySelector(':scope > .fd-bk-out'); if (!bk) { bk = doc.createElement('button'); bk.type = 'button'; bk.className = 'fd-bk fd-bk-out'; bk.dataset.a = 'follow'; bk.title = '回到当前工位发的平台'; bk.textContent = '看正在发的'; pane.insertBefore(bk, pane.firstChild); }
+    { let bk = pane.querySelector(':scope > .fd-bk-out'); if (!bk) { bk = doc.createElement('button'); bk.type = 'button'; bk.className = 'fd-bk fd-bk-out'; bk.dataset.a = 'follow'; bk.textContent = '看正在发的'; pane.insertBefore(bk, pane.firstChild); }
       bk.hidden = !(pinned && fp && fp !== view); }
     { let xo = pane.querySelector(':scope > .fd-x-out'); if (!xo) { xo = doc.createElement('button'); xo.type = 'button'; xo.className = 'fd-x-out'; xo.dataset.a = 'closePlat'; xo.setAttribute('aria-label', '关掉当前平台'); xo.textContent = '×'; pane.insertBefore(xo, pane.firstChild); }
-      xo.disabled = ids.length < 2; xo.title = ids.length < 2 ? '只剩这一个平台，关不掉' : '关掉这个平台的页面'; }   /* 框外左上那个 ×（电脑上）；手机上用标签栏里那个 */
+      xo.disabled = ids.length < 2; }   /* 框外左上那个 ×（电脑上）；手机上用标签栏里那个 */
     { const on = barEl.querySelector('.fd-ch.on'); if (on && barEl.scrollWidth > barEl.clientWidth + 2) { const l = on.offsetLeft - barEl.offsetLeft; if (l < barEl.scrollLeft + 4 || l + on.offsetWidth > barEl.scrollLeft + barEl.clientWidth - 56) barEl.scrollLeft = Math.max(0, l - 10); } }
   }
   /* ---------- 通知：游戏里的通知（Core 的 news）在这台“手机”里看 ----------
@@ -19419,7 +19578,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     '.fd-dn-side button,.fd-dn-side span{display:flex;flex-direction:column;align-items:center;line-height:1;cursor:pointer;color:#fff}.fd-dn-side svg{fill:currentColor;stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.fd-dn-side b{font-size:10.5px;font-weight:500;margin-top:2px}.fd-dn-side button.on{color:#ff3b5c}',
     '.fd-dn-cap{position:absolute;left:10px;right:60px;bottom:12px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-shadow:0 1px 2px rgba(0,0,0,.6)}.fd-dn-cap>b{font-size:14.5px;display:flex;align-items:center;gap:7px;max-width:100%}.fd-dn-cap p{font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.fd-dn-cap p i{color:#cfe9ff}',
     '.fd-dn-cap small{font-size:10.5px;opacity:.85}.fd-dn-cap small b{font-weight:400}.fd-dn-cap em{font-size:10px;background:rgba(0,0,0,.5);border-radius:3px;padding:0 5px;text-shadow:none}.fd-dn-cap em.bad{background:#e8382b}.fd-dn-cap .fd-fo{color:#fff;border-color:#fff;font-size:10px;padding:0 7px;font-weight:500}',
-    '.fd-dn-0{display:grid;place-items:center;text-align:center;background:linear-gradient(160deg,#10242c,#000)}.fd-dn-0 b{font-size:20px;color:#ffe45c}.fd-dn-0 p{font-size:13px;margin:10px 0 16px;color:#ddd}.fd-dn-0 small{color:#8fb9c6;font-size:11.5px}',
+    '.fd-dn-0{display:grid;place-items:center;text-align:center;background:linear-gradient(160deg,#10242c,#000)}.fd-dn-0 b{font-size:20px;color:#ffe45c}.fd-dn-0 p{font-size:13px;margin:10px 0 16px;color:#ddd}.fd-dn-0 b{display:block}.fd-dn-0 small{display:block;margin-top:14px;color:#8fb9c6;font-size:13px}',
     '.fd-dn-nav{background:#000;color:rgba(255,255,255,.6);font-size:13px;border-top:1px solid #1c1c22}.fd-dn-nav b{color:#fff}.fd-dn-nav i{display:grid;place-items:center;width:34px;height:23px;border-radius:7px;background:#fff;color:#000;font-size:17px;font-weight:700;box-shadow:-3px 0 0 var(--pc),3px 0 0 #ff3b5c}',
     '.fd-s-douni .fd-sheet{background:#fff;color:#222}.fd-sh-h{flex:none;position:relative;text-align:center;padding:10px 0 6px;font-size:12.5px}.fd-sh-h b{font-weight:600}.fd-sh-h b b{font-weight:inherit}.fd-stage .fd-sh-h button{position:absolute;right:10px;top:5px;font-size:21px;color:#888;cursor:pointer;line-height:1.2}.fd-sheet .fd-df{position:static}',
 
@@ -19984,7 +20143,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     }
 
     /* ---------- 分页按钮：到时候才出现，没点开过挂小红点 ---------- */
-    const dot = el('i', 'mg-dot'); dot.hidden = true; tab.textContent = '小程序 · 赚分成'; tab.append(dot); tab.title = '甲方的小程序游戏：做广告素材、花 Token 投放，进来的人带来分成（回 Token）和一点热度';
+    const dot = el('i', 'mg-dot'); dot.hidden = true; tab.textContent = '小程序 · 赚分成'; tab.append(dot);
     function ready() {
       const s = S(); if (!s || !data() || !s.started) return false;
       const n = s.nPost || {};
@@ -20000,7 +20159,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     ctaX.addEventListener('click', e => { e.stopPropagation(); const m = peek(); if (m) m.ctaOff = true; syncTab(); });
     function reveal(quiet) {
       const m = st(), d = data(), t = T(); if (!m || !d) return false;
-      if (!m.shown) { m.shown = true; if (!quiet && d.pitch) pushNews('client', '甲方 · ' + ((t && t.client) || ''), d.pitch); if (!quiet) { toast('新副业：甲方的小程序游戏要买量。去「平台 → 小程序」看看，能回 Token。', 'good'); sfx('coin'); } }
+      if (!m.shown) { m.shown = true; if (!quiet && d.pitch) pushNews('client', '甲方 · ' + ((t && t.client) || ''), d.pitch); if (!quiet) { toast('新副业：甲方的小程序游戏要买量，能回 Token。', 'good'); sfx('coin'); } }
       syncTab(); return true;
     }
     function syncTab() {
@@ -20021,9 +20180,9 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const box1 = el('section', 'mg-box');
     const ico = el('div', 'mg-ico'), nm = el('div', 'mg-name'), vsStore = el('span'), vsReal = el('span');
     const statB = [], statBox = [];
-    const bPeek = btn('mg-btn', '进游戏看看'), bOpen = btn('big b-pub'), lockNote = el('p', 'mg-lock', '开通以后才能做素材、投放。');
+    const bPeek = btn('mg-btn', '进游戏看看'), bOpen = btn('big b-pub'), lockNote = el('p', 'mg-lock', '');
     (function () {
-      const top = el('div', 'mg-top'), nmBox = el('div', 'mg-nm'); nmBox.append(nm, el('div', 'mg-sub', '甲方的小程序游戏，替它买量')); top.append(ico, nmBox);
+      const top = el('div', 'mg-top'), nmBox = el('div', 'mg-nm'); nmBox.append(nm); top.append(ico, nmBox);
       const vs = el('div', 'mg-vs'); vs.append(el('i', '', '商店页'), vsStore, el('i', 'mg-real', '实际'), vsReal);
       const stats = el('div', 'mg-stats');
       ['进游戏', '充值', '投诉率', '评分'].forEach(k => { const c = el('div', 'mg-stat'), b = el('b', '', '0'); c.append(b, el('span', '', k)); stats.append(c); statB.push(b); statBox.push(c); });
@@ -20037,7 +20196,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const chipHost = [], prev = el('div', 'mg-prev'), pvE = el('div', 'mg-prev-e'), pvP = el('div', 'mg-prev-p'), pvA = el('div', 'mg-prev-a'), pvS = el('div', 'mg-prev-s');
     const estP = el('p'), estN = el('p', 'mg-est-n'), bTry = btn('mg-btn', '自己试玩这条广告');
     (function () {
-      box2.append(head('做素材', '三排各选一个。圆圈里是离谱分，分越高点的人越多，投诉也越多'));
+      box2.append(head('做素材', '越离谱点的人越多，投诉也越多'));
       ['广告里演什么', '怎么演', '结尾喊什么'].forEach(k => { const w = el('div', 'mg-pick'), h = el('div', 'mg-chips'); h.setAttribute('role', 'radiogroup'); h.setAttribute('aria-label', k); w.append(el('div', 'mg-pick-l', k), h); box2.append(w); chipHost.push(h); });
       prev.append(el('div', 'mg-prev-ad', '广告'), el('div', 'mg-prev-x', '✕'), pvE, pvP, pvA, pvS, el('div', 'mg-prev-go', '立即玩'));
       prev.setAttribute('aria-hidden', 'true');
@@ -20050,15 +20209,14 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     const bRun = btn('big b-spin'), runB = el('b', '', '投放'), runS = el('small', '', ''), runNote = el('p', 'mg-note');
     const funRow = [], funV = [], resP = el('p', 'mg-res'), sumP = el('p', 'mg-sum');
     (function () {
-      box3.append(head('投放', '花 Token 买量，约 ' + BAL.campSec + ' 秒出结果，分成直接到账'));
+      box3.append(head('投放', ''));
       bRun.append(runB, runS); const row = el('div', 'mg-row'); row.append(bRun, runNote);
       const fun = el('div', 'mg-fun');
       FUN.forEach(f => { const r = el('div', 'mg-fr'), v = el('b', '', '—'); r.append(el('span', '', f[0]), v); fun.append(r); funRow.push(r); funV.push(v); });
       box3.append(row, fun, resP, sumP);
     })();
     const why = el('section', 'mg-why');
-    { const ol = el('ol'); ['开通投放户（' + BAL.openCost + ' Token，只开一次）', '做一条广告素材：三排各选一个，越离谱点的人越多', '投放：花 Token 买量。进游戏的人带来分成（回 Token），主指标也会涨一点'].forEach(x => ol.append(el('li', '', x)));
-      why.append(el('b', '', '这是干嘛的：替甲方的小程序游戏买量，赚分成'), ol, el('small', '', '素材越离谱，投诉越多。投诉率到 ' + BAL.cplBan + '% 素材全部下架，还要罚款。')); }
+    { why.append(el('small', '', '素材越离谱，投诉越多。投诉率到 ' + BAL.cplBan + '% 素材全部下架，还要罚款。')); }
     root.append(why, box1, box2, box3); pane.append(root);
 
     let builtFor = null, chipEls = [[], [], []];
@@ -20095,7 +20253,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       const s = S(), m = st(); if (!s || !m) return false; if (m.open) return true;
       if (!free) {
         if (s.token < BAL.openCost) { toast('Token 不够。开通投放户要 ' + BAL.openCost + '。', 'bad'); sfx('fail'); try { Core.emit('broke'); } catch (e) { /* 同上 */ } return false; }
-        pay(BAL.openCost); m.tokOut += BAL.openCost; toast('投放户开通了。先做一条素材。', 'good'); sfx('coin');
+        pay(BAL.openCost); m.tokOut += BAL.openCost; toast('投放户开通了。', 'good'); sfx('coin');
       }
       m.open = true; draw(); return true;
     }
@@ -20196,7 +20354,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
       put(runB, busy ? '投放中' : banned ? '已下架' : '投放');
       put(runS, busy ? '等结果' : banned ? '还要 ' + Math.ceil(m.banUntil - m.clock) + ' 秒' : cost + ' Token');
       if (bRun.disabled !== (busy || banned)) bRun.disabled = busy || banned;
-      put(runNote, busy ? '素材在' + AD_PLAT + '的信息流里跑。' : banned ? '素材全部下架，等解封。' : s.token < cost ? 'Token 不够。' : e.k > 0 ? '这条素材跑不动了。' : '');
+      put(runNote, !busy && !banned && s.token < cost ? 'Token 不够。' : '');
       const c = m.camp, l = m.last;
       FUN.forEach((f, i) => {
         let txt = '—', k = 'mg-fr';
@@ -20205,7 +20363,7 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
         else if (l) txt = show(l[f[1]]);
         put(funV[i], txt); cls(funRow[i], k);
       });
-      put(resP, busy ? '投放中，约 ' + BAL.campSec + ' 秒。' : l ? l.note : '还没投放过。');
+      put(resP, busy ? '' : l ? l.note : '还没投放过。');
       put(sumP, '累计投放 ' + m.runs + ' 次 · 花了 ' + m.tokOut + ' Token · 分成 ' + m.tokIn + ' Token' + (m.fines ? ' · 罚款 ' + Math.round(m.fines) + ' Token' : ''));
     }
 
@@ -21584,8 +21742,8 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
     /* ---------- 小克站哪儿：默认右下角、底栏上方、压着舆论栏的下沿；窄屏缩小贴右边；让开抽屉和浮层里的按钮。
        结束页打开时（endMode）缩成小头像挪到左上角：那一页的顶栏、侧栏、底栏都收起来了，底下是按钮和最后那张卡。 ---------- */
     /* 键名带 2：版式改过以后，老位置（按旧版式拖的）不再沿用 */ let pos = store.get('pos3') || null, mini = !!store.get('mini'), dragging = false, endMode = false;
-    /* 手机竖屏：玩家自己没选过大小形态时，默认收成小头像，不压底下那一条和主菜单（选过的照旧，菜单里“变回来”就是全身） */
-    if (store.get('mini') == null && innerWidth <= 760 && innerHeight > innerWidth && window.matchMedia && window.matchMedia('(pointer:coarse)').matches) mini = true;
+    /* 手机（竖屏，或者横着拿、高不到 500）：玩家自己没选过大小形态时，默认收成小头像，不压底下那一条和主菜单（选过的照旧，菜单里“变回来”就是全身） */
+    if (store.get('mini') == null && ((innerWidth <= 760 && innerHeight > innerWidth) || innerHeight < 500) && window.matchMedia && window.matchMedia('(pointer:coarse)').matches) mini = true;
     // 玩家调的大小：1 是默认，0.6～2.4 倍；只管全身的小克，收成头像时大小固定
     const SCALE_MIN = 0.6, SCALE_MAX = 2.4; let scale = clamp(+store.get('scale') || 1, SCALE_MIN, SCALE_MAX);
     // 主线开头的自我介绍（STEPS 里带 center 的那几页）：小克站到屏幕正中央、临时放大。临时的位置走 follow 那一层，临时的大小只在这里算，都不进存档
@@ -22810,11 +22968,11 @@ body.lite.land .plate.acct .pk em#vStrike{display:none}
         const idx = await loadIndex(); if (!idx) return { ok: false, none: true, text: '这一版里没有可以兑换的东西。' };
         const d = await derive(w, idx);
         if (idx.ids.indexOf(d.id) < 0) return { ok: false, text: '口令不对。' };
-        if (open.has(d.id)) { if (!quiet) welcome(d.id, open.get(d.id)); return { ok: true, text: '这个口令已经兑换过了，曲目在列表最上面。' }; }
+        if (open.has(d.id)) { if (!quiet) welcome(d.id, open.get(d.id)); return { ok: true, text: '这个口令已经兑换过了。' }; }
         const man = await openGift(d.id, d.key); if (!man) return { ok: false, none: true, text: '口令对上了，但内容取不回来。' };
         keep(got().filter(g => g.id !== d.id).concat([{ id: d.id, k: b64(d.key) }]));
         install(d.id, man, true); welcome(d.id, man);
-        return { ok: true, text: '兑换成功：' + man.name + ' 的专属曲目已经放到列表最上面。' };
+        return { ok: true, text: '兑换成功：' + man.name + ' 的专属曲目。' };
       }
       // 合同上的“工作室简介”：整句算一个口令，按空白和标点拆开的每一段也各试一次（最多 5 个）
       async function tryText(text) {
