@@ -1564,7 +1564,7 @@ img,svg,canvas{-webkit-user-drag:none}
    一次只看一样（横屏够宽时例外：平台那台手机停在右边，和机器同时看得到，见最下面 body.dock）：
      机器页   3D 机器铺满整个窗口，直接点机器操作。机器上没有的按钮（发到哪个平台、买量、AI 声明、叫停、解锁）在底下一小条里。
      界面页   平台（手机 mockup）/ 招聘 / 运营，三选一，居中一列。
-   顶上只留：Token、指标和目标、账期、警示灯、（有了才出现的）监管条。
+   顶上只留：Token、指标和目标、账期、健康分、（有了才出现的）监管条。
    不出现：通知条、通知页、结算小票、监控小窗、提示条、车间 / 行情 / 作品 / 评论页签、平台规则、各处的说明小字。
    通知和提示走弹幕；平台页里另有推送和消息列表（mods/feed.js）。
    ============================================================================ */
@@ -1619,7 +1619,7 @@ body.ut .plate.tok{order:0;width:118px}
 body.ut .plate.tok b{font-size:27px;line-height:1.05}
 body.ut .rate{display:none} body.ut .rate.warn{display:block;margin-top:1px} body.ut .rate .mbar{height:4px;margin:0}
 body.ut .plate.per{order:1;width:92px} body.ut .plate.per b{font-size:21px;line-height:1.05} body.ut .plate.per .mbar{height:6px;margin-top:2px}
-/* 账号：平台图标、名字、一句状况（新号养号 / 粉丝 / 被限流几次），右边是三个警示灯（不是图文号时是健康分）。点一下出账号情况 */
+/* 账号：平台图标、名字、一句状况（新号养号 / 粉丝 / 被限流几次），右边是健康分。点一下出账号情况 */
 body.ut .plate.acct{order:2;flex-direction:row;align-items:center;gap:10px;padding:3px 13px 3px 9px;cursor:pointer}
 body.ut .plate.acct .pk{display:grid;grid-template-columns:auto 118px;grid-template-rows:auto auto;grid-template-areas:"ico name" "ico sub";column-gap:8px;row-gap:1px;align-items:center;justify-items:start;font-size:12px;letter-spacing:0;overflow:visible}
 body.ut .plate.acct #acctIco{grid-area:ico} body.ut .plate.acct #acctName{grid-area:name;max-width:118px} body.ut .plate.acct .pk em#vStrike{grid-area:sub;max-width:118px;margin:0}
@@ -1628,9 +1628,8 @@ body.ut .plate.acct #acctName{font-family:var(--f-d);font-size:17px;line-height:
 body.ut .plate.acct .pk em#vStrike{display:block;font-style:normal;font-size:12px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.ut #freq,body.ut #freqTxt,body.ut #acct3{display:none!important}
 body.ut .acct-row{display:flex;align-items:center;gap:0;white-space:nowrap}
-body.ut .acct-row::before{content:"警示";margin-right:6px;font-size:12.5px;color:var(--muted)}
-body.ut .plate.acct:not(.tw) .acct-row::before{content:"健康"}
-body.ut #vHp{display:none} body.ut .plate.acct:not(.tw) #vHp{display:block;font-size:21px;line-height:1;min-width:2em}
+body.ut .acct-row::before{content:"健康";margin-right:6px;font-size:12.5px;color:var(--muted)}
+body.ut #vHp{display:block;font-size:21px;line-height:1;min-width:2em}
 body.ut .pips{display:flex;gap:5px} body.ut .pips[hidden]{display:none} body.ut .pips i{width:15px;height:15px;border-width:2px}
 body.ut .plate.regp{order:3;width:92px} body.ut .plate.regp b{display:none} body.ut .plate.regp .mbar{height:8px;margin-top:5px}
 body.ut .plate.regp.nil{display:none}
@@ -1803,7 +1802,7 @@ body.lite #dCards{display:none!important}
   body.ut .plate.acct .pk em#vStrike{font-size:12px;flex:1;min-width:0}
   body.ut .acct-row::before{font-size:11.5px;margin-right:5px}
   body.ut .pips{gap:4px} body.ut .pips i{width:12px;height:12px}
-  body.ut .plate.acct:not(.tw) #vHp{font-size:17px}
+  body.ut .plate.acct #vHp{font-size:17px}
   body.lite .price{top:calc(max(8px,env(safe-area-inset-top,0px)) + 88px);width:calc(100% - 16px);padding:2px 10px 5px;border-radius:13px}
   body.lite .price b#vIdx{font-size:28px} body.lite .price-k{font-size:14px} body.lite .price-goal{font-size:15px} body.lite .pbar{height:7px;margin-top:2px}
   body.lite .danmaku,body.lite .danmaku.full{top:calc(var(--hud-h) + 76px)!important;height:54px!important;bottom:auto!important}
@@ -1887,7 +1886,7 @@ body.lite.land .plate.acct #acctName{font-size:15px;line-height:1.15;max-width:n
 body.lite.land .plate.acct .pk em#vStrike{font-size:11.5px;line-height:1.2;max-width:none;min-width:0}
 body.lite.land .acct-row::before{font-size:11.5px;margin-right:5px}
 body.lite.land .pips{gap:4px} body.lite.land .pips i{width:12px;height:12px}
-body.lite.land .plate.acct:not(.tw) #vHp{font-size:17px}
+body.lite.land .plate.acct #vHp{font-size:17px}
 body.lite.land .tools-t{display:inline-flex;order:10;flex:none;align-items:center;justify-content:center;width:54px;height:40px;margin:2px 0 0 calc(var(--land-pw) + 5px);padding:0;font-family:var(--f-d);font-size:15px;color:var(--ink);border:3px solid var(--ink);border-radius:11px;background:var(--white);box-shadow:0 3px 0 var(--ink)}
 body.lite.land.tools-open .tools-t{background:var(--pink);color:#fff}
 body.lite.land .tools{display:none;position:absolute;right:8px;top:calc(max(8px,env(safe-area-inset-top,0px)) + 48px);z-index:45;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px 10px 11px;min-width:270px;max-height:calc(100vh - 60px);overflow-y:auto;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
@@ -2076,7 +2075,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
    触屏（pointer:coarse）：能点的东西至少 40～44 像素高；手机的“返回”先关最上面那一层（ui.js 的 backSync）。
    ============================================================================ */
 @media (max-width:760px){
-  /* 顶上两行：第一行 Token、账期、（欢迎）、（监管）、菜单；第二行左边一块小账号牌（平台图标 + 三个警示灯 / 健康分），右边指数牌。
+  /* 顶上两行：第一行 Token、账期、（欢迎）、（监管）、菜单；第二行左边一块小账号牌（平台图标 + 健康分），右边指数牌。
      账号名、粉丝数、被限流几次收进点开的“账号情况”（点小账号牌） */
   body.lite:not(.land){--hud-h:calc(93px + max(8px,env(safe-area-inset-top,0px)))}
   body.lite:not(.land) .plate.acct{position:absolute;left:8px;top:calc(max(8px,env(safe-area-inset-top,0px)) + 49px);width:58px;height:58px;box-sizing:border-box;flex:none;order:0;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:3px 2px;margin:0;border-radius:13px}
@@ -2085,7 +2084,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   body.lite:not(.land) .plate.acct #acctIco{width:26px;height:26px;border-radius:7px}
   body.lite:not(.land) .acct-row::before{display:none}
   body.lite:not(.land) .plate.acct .pips{gap:3px} body.lite:not(.land) .plate.acct .pips i{width:11px;height:11px}
-  body.lite:not(.land) .plate.acct:not(.tw) #vHp{font-size:16px;min-width:0}
+  body.lite:not(.land) .plate.acct #vHp{font-size:16px;min-width:0}
   body.lite:not(.land) .price{left:72px;right:8px;width:auto;transform:none;top:calc(max(8px,env(safe-area-inset-top,0px)) + 49px);padding-inline:10px}
   body.lite:not(.land) .price .price-row{gap:6px}
   body.lite:not(.land) .price .price-k{font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -2228,7 +2227,7 @@ body.lite.lk3d .ctl:has(> .cpanel:not([hidden]) > .lockbox:not([hidden])){displa
   body.lite:not(.dock) .side{width:min(720px,calc(100% - 40px))}
   body.lite:not(.dock) .game[data-view="plat"] .side{width:min(560px,calc(100% - 40px))}
 }
-/* 手机横屏：账号牌里的字别压到警示灯；买量按钮放不下就换行；欢迎语不压左边那排页签（mods/hello.js） */
+/* 手机横屏：账号牌里的字别压到健康分；买量按钮放不下就换行；欢迎语不压左边那排页签（mods/hello.js） */
 body.lite.land .plate.acct .pk{overflow:hidden}
 body.lite.land .acct-row{flex:none} body.lite.land .acct-row::before{display:none}
 body.lite.land #cSlot .bubble-s{flex-wrap:wrap;row-gap:4px}
@@ -2241,7 +2240,7 @@ body.lite.dock .danmaku{right:calc(var(--dock-w) + 36px);-webkit-mask-image:line
 /* 合同右上角“第几单 / 共几单 · 难度”：手机上能折行，不被截掉 */
 @media (max-width:620px){ .ct-top{flex-wrap:wrap;letter-spacing:.04em} .ct-no{white-space:normal} }
 
-/* 手机横屏：账号牌只留平台图标、名字和警示灯，粉丝数和被限流几次点开看 */
+/* 手机横屏：账号牌只留平台图标、名字和健康分，粉丝数和被限流几次点开看 */
 body.lite.land .plate.acct .pk em#vStrike{display:none}
 
 /* ---------- 第三轮（对照第三批截图） ---------- */
@@ -2336,7 +2335,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         <div class="rate" id="pRate"><span>每分钟限速</span><div class="mbar"><i id="bRate"></i></div><i><span id="vRate">0</span>/<span id="vCap">480</span></i></div></div>
       <div class="plate per" id="pPer"><span class="pk">账期</span><b><span id="vPer">1</span><i id="vPerMax">/15</i></b><div class="mbar fuse"><i id="bPer"></i></div></div>
       <div class="plate acct" id="pHp"><span class="pk"><img class="pico sm" id="acctIco" alt=""><span id="acctName">大绿书</span> <em id="vStrike">粉 0</em></span>
-        <div class="acct-row"><b id="vHp">100</b><span class="pips" id="pips" title="警示次数，满 3 次封号"><i></i><i></i><i></i></span></div>
+        <div class="acct-row"><b id="vHp">100</b></div>
         <div class="freq" id="freq" title="发布频率"></div>
         <div class="acct3" id="acct3" title="三条线各发哪个平台"></div></div>
       <div class="plate regp" id="pReg"><span class="pk">监管关注</span><b id="vReg">0</b><div class="mbar red"><i id="bReg"></i></div></div>
@@ -10983,7 +10982,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 
   // paused：规则这边和各模块按的暂停（结算、浮层、小克讲解……）；userPaused：玩家自己按的暂停，单独一层，谁也不会替他放开。mute：读档收尾时先不往外发事件
   let S, paused = true, userPaused = false, mute = false;
-  // 一个平台上的号：hp 分数，strikes 警示（记的是第几账期），bans 被封过几次，cool / hold 到几秒为止不能发 / 产线停工，fans 粉丝，joined 入驻了没有，
+  // 一个平台上的号：hp 分数，strikes 旧存档留下的警示（已不用，犯规直接封号），bans 被封过几次，cool / hold 到几秒为止不能发 / 产线停工，fans 粉丝，joined 入驻了没有，
   // postTimes / combos / simLog 是图文平台查频率、重复、同质化用的，lastQ 上一集的质量（逗你短视频赛马用），posts 在这个平台发过几条
   const mkAcct = joined => ({ hp: 100, strikes: [], bans: 0, cool: 0, hold: 0, fans: 0, joined: !!joined, postTimes: [], combos: [], simLog: [], lastQ: null, posts: 0 });
   const mkAccts = () => { const o = {}; for (const id of PLAT_IDS) o[id] = mkAcct(!PLATS[id].join); return o; };
@@ -11059,7 +11058,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   const satLim = () => BAL.satN + 2 * lv('matrix');
   const freqCount = () => S.postTimes.filter(x => x > S.t - 20).length;
   const simRate = () => S.simLog.length ? S.simLog.reduce((a, b) => a + b, 0) / S.simLog.length : 0;
-  const activeStrikes = () => acc('tw').strikes.filter(p => p > S.period - 6).length;
   const belief = () => S.up.synth ? 1 : clamp(1 - 0.05 * S.discern, 0.4, 1);   // 合成用户不会说“一眼 AI”
   const platTag = (k, what) => (PLATS[k] || PLAT[k]).name + ' · ' + what;
   const clientTag = () => '甲方 · ' + T.client;
@@ -11111,15 +11109,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   const autoEase = () => BAL.autoOrder[Math.min(orderPos(), BAL.autoOrder.length - 1)];
   // 返回这一条实际加了多少热度（约等于指标涨了多少）。买了“对齐”就不再有“越高越难推”的折扣
   const addHeat = h => { const d = h * X.heat * S.boost * (S.up.align ? 1 : clamp(1 - (S.index - 100) / 250, BAL.hiFloor, 1)) * ease(); S.heat += d; return d; };
-  /* 三个平台各管各的号。图文平台：警示、健康分、封号；搜索平台：站点权重、除名；短视频平台：审核信用、下架复审。一个平台出事只停这个平台这条线 */
-  function strike(reason) {
-    if (!twMode()) return;
-    acc('tw').strikes.push(S.period); acc('tw').hp -= 15;
-    news('plat', platTag('tw', '平台警告'), PLAT.tw.name + '：你的账号因“' + reason + '”收到 1 次警示。6 个账期内累计 3 次将封号。请学习社区规则并参加考试。');
-    if (once('firstStrike')) log('第一次被平台警示');
-    emit('strike', { reason, n: activeStrikes() });
-    if (activeStrikes() >= 3) ban('6 个账期内累计 3 次警示');
-  }
+  /* 三个平台各管各的号。图文平台：健康分、封号（没有警示，犯规直接封）；搜索平台：站点权重、除名；短视频平台：审核信用、下架复审。一个平台出事只停这个平台这条线 */
   function ban(reason) {
     if (!twMode()) return;
     const a = acc('tw'); a.bans++; S.exp++; S.followers = 0; a.hp = 100; a.strikes = []; S.heat *= 0.85; a.cool = S.t + Math.max(0, 15 - 5 * lv('nurse')); a.hold = S.autoHold = S.t + 30; S.pend.tw = 0; S.simLog = []; S.combos = []; S.postTimes = [];
@@ -11185,9 +11175,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const heat = (BAL.twBase + BAL.twPer * score) * belief() * hm * M.tw * (opt.qm || 1) * pf, dI = addHeat(heat); if (!mir) S.rumor = Math.max(0, S.rumor - BAL.rumorTw * Math.min(1, hm));
     S.followers += views / 50; S.pollution += 0.00002;
     const p = mkPost('tw', title, views, flags, manual, heat, dI);
-    if (warned) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：你在 20 秒内发布了超过 ' + lim + ' 篇笔记。本次仅提醒，不记警示。下一次记 1 次警示。'); log('第一次发得太快，平台只提醒'); toast('发得太快了，慢一点。', 'bad'); emit('freqWarn', { lim }); }
-    if (struck) strike('20 秒内发布超过 ' + lim + ' 篇');
+    if (warned) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：你在 20 秒内发布了超过 ' + lim + ' 篇笔记。本次仅提醒，再超一次直接封号。'); log('第一次发得太快，平台只提醒'); toast('发得太快了，慢一点。', 'bad'); emit('freqWarn', { lim }); }
     if (hotBan) ban('发布煽动对立内容');
+    else if (struck) ban('20 秒内发布超过 ' + lim + ' 篇');
     else if (acc('tw').hp <= 0) ban('健康分归零');
     return p;
   }
@@ -11352,7 +11342,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         const P = PLATS[c.plat] || PLAT.tw, pa = S.acct[P.id];
         if (c.name === '同质化') {
           const lg = pa.simLog, rate = lg.length ? lg.reduce((x, y) => x + y, 0) / lg.length : 0, dup = Math.round(rate * lg.length);
-          if (rate > 0.25) { S.heat *= 0.7; pa.hp -= 40; news('plat', platTag(P.id, '专项治理结果'), P.name + '“同质化内容”专项治理：你的账号近 40 篇笔记重复度 ' + Math.round(rate * 100) + '%，已批量下架 ' + dup + ' 篇，并记警示 1 次。'); log('“同质化”专项治理没过，被批量下架'); mark('专项治理下架'); emit('campaign', { phase: 'fail', name: '同质化', plat: P.id }); asPlat(P.id, () => { strike('同质化专项治理未通过'); if (acc('tw').hp <= 0) ban('健康分归零'); }); }
+          if (rate > 0.25) { S.heat *= 0.7; news('plat', platTag(P.id, '专项治理结果'), P.name + '“同质化内容”专项治理：你的账号近 40 篇笔记重复度 ' + Math.round(rate * 100) + '%，已批量下架 ' + dup + ' 篇。'); log('“同质化”专项治理没过，被批量下架'); mark('专项治理下架'); emit('campaign', { phase: 'fail', name: '同质化', plat: P.id }); asPlat(P.id, () => ban('同质化专项治理未通过')); }
           else { news('plat', platTag(P.id, '专项治理结果'), P.name + '“同质化内容”专项治理结束，累计处置笔记 25 万篇、账号 3 万个。你的账号重复度 ' + Math.round(rate * 100) + '%，未被处置。'); log('“同质化”专项治理通过'); emit('campaign', { phase: 'pass', name: '同质化', plat: P.id }); }
         } else {
           const man = manRate();
@@ -11504,22 +11494,22 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       c ? '连更：同一个账期里每多上一集，效果 ×' + BAL.languoTired + '（逗你短视频是 ×' + BAL.tired + '）。' : '同一个账期里连着更，观众腻得慢。']);
     if (id === 'dajia') { const m = BAL.dajiaBase + BAL.dajiaFan * Math.min(1, a.fans / BAL.dajiaFull);
       return out.concat([
-        c ? '发布频率：20 秒内超过 ' + lim + ' 篇记 1 次警示（大绿书的 ' + BAL.dajiaFreq + ' 倍）。' : '发布频率线是大绿书的两倍。',
+        c ? '发布频率：20 秒内超过 ' + lim + ' 篇直接封号（大绿书的 ' + BAL.dajiaFreq + ' 倍）。' : '发布频率线是大绿书的两倍。',
         '重复不管：同一条标题连着发，不限流、不扣分，也不搞“同质化”专项治理。',
         c ? '订阅和转发：每条的效果 = ' + Math.round(BAL.dajiaBase * 100) + '% + ' + Math.round(BAL.dajiaFan * 100) + '% × 粉丝数 ÷ ' + BAL.dajiaFull + '，封顶 ' + Math.round((BAL.dajiaBase + BAL.dajiaFan) * 100) + '%。现在 ' + Math.round(a.fans) + ' 粉，效果 ' + Math.round(m * 100) + '%。' : '靠粉丝吃饭：新号每条的效果只有七成，粉丝攒起来以后比大绿书稳。现在效果 ' + Math.round(m * 100) + '%。',
         c ? '家族群：图文发在这里的时候，辟谣进度涨速 ×' + BAL.dajiaRumor + '。' : '家族群里辟谣文章传得也快：图文发在这里，辟谣来得更快。',
-        c ? '不声明 AI：被补打标识的概率是大绿书的一半。有效警示到 3 次或信用分到 0 照样封号，信用分每过一个账期回 ' + rg + '。' : '警示累计多了照样封号。信用分每个账期会回一点。']); }
+        c ? '不声明 AI：被补打标识的概率是大绿书的一半。信用分到 0 照样封号，信用分每过一个账期回 ' + rg + '。' : '信用分到 0 照样封号，每个账期会回一点。']); }
     // 大绿书
-    if (!M.platform) return out.concat(['这一单的甲方就是' + PLATS.dalv.name + '。不限流，不补标，不警示，不封号，不搞专项治理。', '它封号用的那条理由“非真人自动化创作”，现在是它下的订单。',
+    if (!M.platform) return out.concat(['这一单的甲方就是' + PLATS.dalv.name + '。不限流，不补标，不封号，不搞专项治理。', '它封号用的那条理由“非真人自动化创作”，现在是它下的订单。',
       '同一条标题连着发：最近 ' + BAL.dupWin + ' 条里每有一条相同的，这一条的效果再减半，最低剩 ' + Math.round(BAL.dupFloor * 100) + '%，监管关注 +' + BAL.dupReg + '。机器人也看腻了。',
       '20 秒内发超过 ' + satLim() + ' 条图文，多出来的按比例打折：刷到的还是同一批机器人。']);
     const sr = a.simLog.length ? a.simLog.reduce((x, y) => x + y, 0) / a.simLog.length : 0;
     return out.concat([
       c ? '只推爆款：标题分到 ' + BAL.dalvHotAt + ' 的，流量和热度 ×' + BAL.dalvHot + '；低于 ' + BAL.dalvColdAt + ' 的 ×' + BAL.dalvCold + '。' : '只推爆款：标题分高的放大，低的没人看。',
-      c ? '发布频率：20 秒内超过 ' + lim + ' 篇记 1 次警示。图文线发的也算在里面，它平时给你留 ' + BAL.lineMargin + ' 篇的余量。' : '发布太频繁会被警示，图文线发的也算。',
+      c ? '发布频率：20 秒内超过 ' + lim + ' 篇直接封号。图文线发的也算在里面，它平时给你留 ' + BAL.lineMargin + ' 篇的余量。' : '发布太频繁会封号，图文线发的也算。',
       c ? '同质化：近 40 篇里照抄的和重复的超过 25%，专项治理时批量下架。现在是 ' + Math.round(sr * 100) + '%。' : '照抄和重复的内容太多，专项治理时会被批量下架。',
       c ? '重复：和最近 ' + (S.up.typo ? 2 : 6) + ' 篇里任意一篇组合相同，这条限流到 ' + (lv('typo') >= 3 ? 60 : 30) + '%' + (lv('typo') >= 3 ? '。' : '，健康分 −' + BAL.dupHp + '（产线发的 −' + BAL.internDupHp + '）。') : '和最近发过的太像会被限流，健康分会掉。',
-      c ? '警示 6 个账期后失效；有效警示到 3 次或健康分到 0 即封号。健康分每过一个账期回 ' + rg + '。每一单的第一次超频只提醒，不记警示。' : '警示累计多了会封号，过一段时间失效。健康分每个账期会回一点。每一单第一次发太快只提醒。',
+      c ? '健康分到 0 即封号，每过一个账期回 ' + rg + '。每一单的第一次超频只提醒，不封号。' : '健康分到 0 会封号，每个账期会回一点。每一单第一次发太快只提醒。',
       c ? '不声明 AI：每条有 ' + (lv('typo') >= 2 ? 6 : 12) + '% 的概率被平台补打标识，流量减半。表情超过 8 个，概率更高。' : '不声明 AI 生成，有一定概率被平台补打标识。',
       '专项治理：有产线升到工作流之后，“非真人自动化”会提前来查，人工参与度低于 10% 又没有真人按发布键，被点名的那个平台就封。大家号和蓝果短剧不查。']);
   }
@@ -11895,7 +11885,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
-    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
+    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
   };
 })();
 
@@ -12766,7 +12756,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       const dl = el('dl', 'rp-d'), row = (k, v) => { const r = el('div'); r.append(el('dt', '', k), el('dd', '', v)); dl.append(r); };
       row('怎么推', P.feed); row('管得', dots(P.strict) + '　' + P.mood); row('赚得', dots(P.pay));
       if (mod !== 1) row('这一单', (T().platNote || {})[P.id] || (mod > 1 ? '这里更好使。' : '这里不好使。'));
-      row('你的号', a.joined ? P.acct + ' ' + Math.max(0, Math.round(a.hp)) + ' · 粉 ' + Core.fmt(a.fans) + (P.line === 'tw' ? ' · 有效警示 ' + a.strikes.filter(p => p > s.period - 6).length + '/3' : '') + (a.bans ? ' · 被' + P.ban + ' ' + a.bans + ' 次' : '') + (cur ? ' · 正在发' : '')
+      row('你的号', a.joined ? P.acct + ' ' + Math.max(0, Math.round(a.hp)) + ' · 粉 ' + Core.fmt(a.fans) + (a.bans ? ' · 被' + P.ban + ' ' + a.bans + ' 次' : '') + (cur ? ' · 正在发' : '')
         : '还没入驻，入驻费 ' + P.join + ' Token。');
       card.append(h, dl); }
     const ul = $('rules'); ul.textContent = ''; ul.hidden = !s.up.course; if (s.up.course) for (const r of Core.rules(ruleTab)) ul.append(el('li', '', r));
@@ -12872,7 +12862,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const s = S(), lk = LINE_ST[station] || 'tw', AP = Core.PLAT[lk], aa = s.acct[AP.id], isTw = lk === 'tw', d = el('div', 'lpop-rows'), hp = Math.max(0, Math.round(aa.hp));
     const row = (k, v) => { const r = el('div', 'lpop-row'); r.append(el('span', '', k), el('b', '', v)); d.append(r); };
     row(AP.acct, hp + ' 分，' + (hp >= 70 ? '健康' : hp >= 40 ? '一般，别发太猛' : '危险，再出事就要' + AP.ban));
-    if (isTw && Core.twMode()) row('警示', Core.activeStrikes() + ' 次，满 3 次封号'); if (isTw) { row('粉丝', Core.fmt(aa.fans)); row('被限流', (s.limited || 0) + ' 次'); }
+    if (isTw) { row('粉丝', Core.fmt(aa.fans)); row('被限流', (s.limited || 0) + ' 次'); }
     row('被' + AP.ban, (aa.bans || 0) + ' 次'); if (s.t < aa.cool) row('眼下', (isTw ? '新号养号中' : AP.ban + '中') + '，还有 ' + Math.ceil(aa.cool - s.t) + ' 秒');
     row('平台脾气', AP.mood); popOpen(AP.name + ' · 账号情况', d, { cls: 'sm' });
   }
@@ -13187,7 +13177,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     on('milestone', d => { J.slam(pick(T().stutter), { size: 'xl', color: 'var(--orange)', stutter: true, sub: T().metric + '到 ' + d.n + ' · 进度款 ¥' + d.pay + ' 待结算', hold: 1100 }); Au.sfx('up'); Au.stutter(10); J.speed(900); J.shake(10); Stage.punch(1);
       J.glitch(4, () => { Stage.punch(0.7); if (station === 'slot') call('slot', 'press', 'lever'); }); Au.sfx('riser'); J.sun(S().index); call('street', 'react', 'surge'); updateStreet(); });
     on('rumorHit', d => { J.slam('辟谣！', { size: 'xl', color: '#8fb2ff', sub: '热度掉 ' + d.cut + '%' + (d.n > 1 ? ' · 第 ' + d.n + ' 次辟谣，看的人比上次少' : ''), hold: 1300 }); Au.sfx('siren'); J.shake(12); call('street', 'react', 'debunk'); });
-    on('strike', d => { J.stamp('警示 ' + d.n + '/3', { color: 'var(--orange)', y: 40 }); Au.sfx('alarm'); J.shake(8); J.pulse($('pHp')); });
     on('ban', () => { J.stamp('封号', { color: 'var(--red)', size: 'clamp(70px,14vw,150px)', hold: 2200 }); Au.sfx('stamp'); J.shake(18); $('stage').classList.add('banned'); setTimeout(() => $('stage').classList.remove('banned'), 2200);
       J.slam('存在非真人自动化创作行为', { size: 'md', color: 'var(--white)', y: 70, hold: 1700 }); });
     on('reg', d => { const t = ['约谈平台', '专项清理', '罚款 ¥800', '负责人被约谈'][d.stage - 1], sub = [Core.mods.platform ? '平台收紧了发布频率' : '平台表示高度重视', '清掉你一批内容', '下次结算时扣', '停工 20 秒'][d.stage - 1];
@@ -13242,12 +13231,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 账号牌跟着工位走：在哪台机器前，就显示这条线现在发的那个平台的号。下面一排小牌是三条线各自的平台和分数
     const lk = LINE_ST[station] || 'tw', AP = Core.PLAT[lk], aa = s.acct[AP.id], isTw = lk === 'tw', twm = Core.twMode();
     if (acctKey !== AP.id) { acctKey = AP.id; $('acctName').textContent = AP.name; const ic = $('acctIco'); if (AP.icon) ic.src = AP.icon; ic.style.backgroundColor = AP.color; $('pHp').style.setProperty('--pc', AP.color); $('pHp').dataset.plat = AP.id; $('pHp').title = AP.name + ' · ' + AP.acct + '。' + AP.mood; }
-    $('vHp').textContent = Math.max(0, Math.round(aa.hp)); const as = isTw ? Core.activeStrikes() : 0;
+    $('vHp').textContent = Math.max(0, Math.round(aa.hp));
     const stTxt = isTw && !twm ? '甲方就是平台，不封号' : s.t < aa.cool ? (isTw ? '新号养号中 ' : AP.ban + '中 ') + Math.ceil(aa.cool - s.t) + ' 秒' : isTw ? '粉 ' + Core.fmt(aa.fans) + (LITE && s.limited ? ' · 被限流 ' + s.limited + ' 次' : '') : AP.acct + (aa.bans ? ' · 被' + AP.ban + ' ' + aa.bans + ' 次' : '');
-    if ($('vStrike').textContent !== stTxt) $('vStrike').textContent = stTxt; $('pHp').classList.toggle('warn', as >= 2 || aa.hp < 40); $('pips').hidden = !isTw; $('freq').hidden = !isTw; $('pHp').classList.toggle('tw', isTw);
+    if ($('vStrike').textContent !== stTxt) $('vStrike').textContent = stTxt; $('pHp').classList.toggle('warn', aa.hp < 40); $('freq').hidden = !isTw; $('pHp').classList.toggle('tw', isTw);
     const a3 = $('acct3'), a3k = LINE_KEYS.map(k => s.platOf[k]).join(); if (a3.dataset.k !== a3k) { a3.dataset.k = a3k; a3.textContent = ''; for (const k of LINE_KEYS) { const P = Core.PLAT[k], c = el('span', 'a3'); c.dataset.line = k; c.title = P.name + ' · ' + P.acct; c.append(pico(P, 'xs'), el('b', '', '100')); a3.append(c); } }
     LINE_KEYS.forEach((k, i) => { const c = a3.children[i], a = s.acct[s.platOf[k]], v = String(Math.max(0, Math.round(a.hp))), locked = k !== 'tw' && !s.un[k]; if (c.lastChild.textContent !== v) c.lastChild.textContent = v; c.classList.toggle('on', k === lk); c.classList.toggle('low', a.hp < 40); c.classList.toggle('na', locked); });
-    const pp = $('pips').children; for (let i = 0; i < 3; i++) pp[i].className = i < as ? 'on' : '';
     const fl = Core.freqLim(), fc = Core.freqCount(), fq = $('freq'); if (fq.childElementCount !== fl) { fq.textContent = ''; for (let i = 0; i < fl; i++) fq.append(document.createElement('i')); }
     for (let i = 0; i < fl; i++) fq.children[i].className = i < fc ? (twm && fc >= fl - 2 ? 'hot' : 'on') : '';
     // 小灯旁边把数写出来：20 秒内发了几篇 / 线是几篇（shell.html 里没有这个元素，这里补一个）
@@ -15443,7 +15431,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   const IDLE = {
     token: ['没钱了', 'Token 见底，全员原地待机', 'Token 见底，进程饿着'],
     rate: ['撞限速了', '服务器说它很忙，排队中', '撞到每分钟限速，排队中'],
-    freq: ['等频率线', '再发要被记警示，先憋着', '再发要被记警示，先憋着'],
+    freq: ['等频率线', '再发要封号，先憋着', '再发要封号，先憋着'],
     cool: ['养号中', '新号先装一会儿真人，不敢发', '账号在冷却，先装一会儿真人'],
     watch: ['避风头', '账号刚出过事，先停一停', '账号刚出过事，先停一停'],
     hold: ['避风头', '账号刚出过事，先停一停', '账号刚出过事，先停一停'],
@@ -15872,19 +15860,17 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       }
       // 这条线当前平台上的账号。新接口按平台记：S.acct[platId]；之前按线记：S.acct[line]。两种都认
       function acctRaw(id, s) { const A = s.acct, pid = platIdOf(id); if (A && typeof A === 'object') return (A[pid] && typeof A[pid] === 'object' ? A[pid] : A[id]) || null; return (s.plat && s.plat[id]) || null; }
-      // 账号现在怎么样：{ hp, strikes, bans, cool, hold }；读不到返回 null（不显示状态灯）
+      // 账号现在怎么样：{ hp, bans, cool, hold }；读不到返回 null（不显示状态灯）
       function acctOf(id, s) {
         const P = plat(id), a = acctRaw(id, s), label = P.acct || ACCT_LABEL[id], banW = P.ban || BAN_WORD[id];
         if (a && typeof a === 'object') {
           const hp = num(a.hp, num(a.health, null)), cool = num(a.cool, num(a.coolUntil, 0)), hold = num(a.hold, 0), t = num(s.t, 0);
-          let strikes = Array.isArray(a.strikes) ? a.strikes.length : num(a.strikes, 0); if (id === 'tw') { try { strikes = Core.activeStrikes(); } catch (e) { /* 用上面数的 */ } }
-          const sand = id === 'blog' && hp != null && Core.BAL && hp < num(Core.BAL.sandbox, 50), down = cool > t, lv = down ? 'bad' : (hp != null && hp < 50) || strikes >= 2 || hold > t ? 'warn' : 'ok';
-          return { lv, text: P.name + ' · ' + label + (hp != null ? ' ' + Math.max(0, Math.round(hp)) : '') + (down ? ' · 刚被' + banW + '，还要 ' + Math.ceil(cool - t) + ' 秒' : hold > t ? ' · 避风头 ' + Math.ceil(hold - t) + ' 秒' : sand ? ' · 已降权，新文章流量减半' : '') + (strikes ? ' · 警示 ' + strikes + '/3' : '') + (a.bans ? ' · 被' + banW + '过 ' + a.bans + ' 次' : '') };
+          const sand = id === 'blog' && hp != null && Core.BAL && hp < num(Core.BAL.sandbox, 50), down = cool > t, lv = down ? 'bad' : (hp != null && hp < 50) || hold > t ? 'warn' : 'ok';
+          return { lv, text: P.name + ' · ' + label + (hp != null ? ' ' + Math.max(0, Math.round(hp)) : '') + (down ? ' · 刚被' + banW + '，还要 ' + Math.ceil(cool - t) + ' 秒' : hold > t ? ' · 避风头 ' + Math.ceil(hold - t) + ' 秒' : sand ? ' · 已降权，新文章流量减半' : '') + (a.bans ? ' · 被' + banW + '过 ' + a.bans + ' 次' : '') };
         }
         if (id === 'tw' && !hasNew() && typeof s.health === 'number') {   // 旧状态：只有图文平台有账号
-          let st = 0; try { st = Core.activeStrikes(); } catch (e) { /* 没有就算 0 */ }
-          const cool = s.t < s.coolUntil, lv = cool ? 'bad' : s.health < 40 || st >= 2 ? 'warn' : 'ok';
-          return { lv, text: P.name + ' · ' + label + ' ' + Math.max(0, Math.round(s.health)) + (cool ? ' · 刚被' + banW + '，新号养号中' : '') + (st ? ' · 警示 ' + st + '/3' : '') };
+          const cool = s.t < s.coolUntil, lv = cool ? 'bad' : s.health < 40 ? 'warn' : 'ok';
+          return { lv, text: P.name + ' · ' + label + ' ' + Math.max(0, Math.round(s.health)) + (cool ? ' · 刚被' + banW + '，新号养号中' : '') };
         }
         return null;
       }
@@ -21274,9 +21260,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     bestMachine: ['这一单{best}涨得最快，去那儿发吧。', '甲方最爱{best}出的东西，多用用它。'],
     lastAgain: ['最后一期啦，全力发！', '只剩这一期了，冲呀！'],
     // —— 账号 ——
-    freqNear: ['发太快啦，歇两秒再发，不然要吃警示。', '慢一点点哦，平台盯着您呢。'],
+    freqNear: ['发太快啦，歇两秒再发，不然要封号。', '慢一点点哦，平台盯着您呢。'],
     hpLow: ['这个号的健康分很低了，先慢点发。', '这个号快撑不住啦，歇一会儿吧。'],
-    strike2: ['已经两次警示了，再来一次就封号！', '警示攒了两次啦，千万慢点发。'],
     dup: ['这个标题刚发过，换一个词再发。', '和上一条太像啦，再拉一次杆吧。'],
     campPass: ['检查过关啦，虚惊一场。', '平台没查出问题，真棒。'],
     campFail: ['没过检查，被罚了……小克下次早点提醒。', '被平台抓到啦……是小克不好喵。'],
@@ -21316,8 +21301,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   const CATS = {
     idle: { prio: 30, cd: 120, face: 'sleepy' }, hoard: { prio: 42, cd: 90, face: 'think', target: '#btnShop' }, stall: { prio: 45, cd: 90, face: 'guilty' }, behind: { prio: 65, cd: 120, face: 'panic', target: '#pPer' },
     near200: { prio: 74, cd: 80, face: 'happy', target: '#price' }, bestMachine: { prio: 48, cd: 150, face: 'think' }, lastAgain: { prio: 80, cd: 0, face: 'panic' },
-    freqNear: { prio: 76, cd: 40, face: 'panic', target: ['#freq', '#pHp'] }, hpLow: { prio: 70, cd: 75, face: 'panic', target: '#pHp' }, strike2: { prio: 70, cd: 90, face: 'panic', target: ['#pips', '#pHp'] },
-    dup: { prio: 62, cd: 40, face: 'guilty', target: ['#cSlot .bubble', '#twTitle'] }, campPass: { prio: 70, cd: 0, face: 'smug' }, campFail: { prio: 82, cd: 0, face: 'cry' },
+    freqNear: { prio: 76, cd: 40, face: 'panic', target: ['#freq', '#pHp'] }, hpLow: { prio: 70, cd: 75, face: 'panic', target: '#pHp' },    dup: { prio: 62, cd: 40, face: 'guilty', target: ['#cSlot .bubble', '#twTitle'] }, campPass: { prio: 70, cd: 0, face: 'smug' }, campFail: { prio: 82, cd: 0, face: 'cry' },
     platHp: { prio: 68, cd: 90, face: 'panic' }, platBetter: { prio: 50, cd: 180, face: 'think' }, multiTrouble: { prio: 60, cd: 150, face: 'angry' },
     post: { prio: 20, cd: 28, face: 'happy' }, gachaGood: { prio: 62, cd: 8, face: 'surprise' }, gachaBad: { prio: 60, cd: 8, face: 'guilty' }, buy: { prio: 60, cd: 0, face: 'happy', max: 0 },
     statement: { prio: 60, cd: 0, face: 'smirk' }, aiDef: { prio: 70, cd: 0, face: 'speechless' }, declare: { prio: 45, cd: 120, face: 'speechless', target: ['#declareBtn', '#declare'] },
@@ -22205,7 +22189,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     };
     const tipOK = q => { const f = TIP_OK[q.id]; return !f || !!safe(f); };
     // 刚讲过这条讲解：说同一件事的那一类实时提示先歇多少秒，免得紧跟着再说一遍
-    const TIP_MUTE = { limit: ['dup', 30], last: ['behind', 90], distillReady: ['distillGo', 120], flow: ['flowIdle', 90], joinCan: ['platBetter', 60], platChange: ['platBetter', 120], strike: ['strike2', 30], afford: ['hoard', 90] };
+    const TIP_MUTE = { limit: ['dup', 30], last: ['behind', 90], distillReady: ['distillGo', 120], flow: ['flowIdle', 90], joinCan: ['platBetter', 60], platChange: ['platBetter', 120], afford: ['hoard', 90] };
     const tipsQueued = () => { let n = 0; for (const q of queue) if (q.kind === 'tip') n++; return n; };
     function fireTip(id, data, delay) {
       const f = TIPS[id]; if (!f || OFF || pet.hidden || quiet || TIP_DROP[id]) return false;   // 小克闭嘴了：情境讲解一律不讲
@@ -22497,7 +22481,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       tired: () => ({ target: ['#btnPull'], face: 'think', text: '这一期已经上过一集了，再上涨得少。\n留到下一期更划算。' }),
       firstEp: () => ({ target: ['#price'], face: 'happy', text: '第一集上线啦！看牌子涨了多少。' }),
       // —— 账号、监管、平台 ——
-      strike: () => ({ target: ['#pips', '#pHp'], face: 'panic', text: '被平台警示了一次。警示攒多了会封号，慢一点发哦。' }),
       limit: () => ({ target: ['#cSlot .bubble', '#twTitle'], face: 'guilty', text: '这条和刚发的太像，被限流了。换个词再发。' }),
       label: () => ({ face: 'angry', text: '这条被贴了“疑似 AI”，看的人变少了。表情少放点。' }),
       ban: () => ({ target: ['#pHp'], face: 'cry', text: '账号被封了……等一会儿才能再发喵。' }),
@@ -22623,7 +22606,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         case 'milestone': if (!xkSay('at' + d.n, 2400)) fireTip('milestone', d, 1600); break;
         case 'freqWarn': mute('freqNear', 25000); break;      // 游戏自己刚提示过“发得太快”：小克不跟着说
         case 'rumorHit': if (!fireTip('rumorHit', d, 1500)) xkSay('debunk', 1800); break;
-        case 'strike': mute('freqNear', 15000); fireTip('strike', d, 900); break;
         case 'ban': fireTip('ban', d, 2300); break;
         case 'reg': if (d.stage === 1) fireTip('reg1', d, 1500); break;
         case 'campaign':
@@ -22717,7 +22699,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       // 实时提示（每一类一单最多一次）
       if (tm && s.t >= (a.cool || 0)) { const fc = safe(() => Core.freqCount()) || 0, lim = safe(() => Core.freqLim()) || 8; if (fc > 0 && fc >= lim - 2) hint('freqNear', { ok: () => Core.freqCount() >= Core.freqLim() - 2 }); }
       if (tm && a.hp < 40) hint('hpLow');
-      if (tm && (a.strikes || []).filter(p => p > s.period - 6).length >= 2) hint('strike2');
       { const id = lowAcct(); if (id) hint('platHp', { target: [PP[PL(id).line] || '#pHp'], vars: { platN: PL(id).name } }); }
       const twBox = $('twTitle') && $('twTitle').parentNode;   // 标题框自己会标红（刚发完那一手不标），跟着它走
       const dupNow = st === 'slot' && (twBox ? twBox.classList.contains('dup') : !!safe(() => Core.twDup(s.reel)));
