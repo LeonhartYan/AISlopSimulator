@@ -569,10 +569,8 @@ li.f-up .tg{background:var(--green);color:var(--white)} li.f-dn .tg{background:v
 #emoSeg .seg-b::after{content:"";position:absolute;left:50%;bottom:3px;height:5px;width:calc(var(--n) * 7px);transform:translateX(-50%);background:radial-gradient(circle at 3.5px 2.5px,currentColor 2.1px,transparent 2.6px) 0 0/7px 5px repeat-x;opacity:.55}
 #emoSeg .seg-b:nth-of-type(2){--n:1} #emoSeg .seg-b:nth-of-type(3){--n:3} #emoSeg .seg-b:nth-of-type(4){--n:5}
 #emoSeg .seg-b[aria-pressed="true"]::after{opacity:1}
-/* 档位点放在整排按钮下面（不压字）；按钮和标题用黑体 */
-#emoSeg{overflow:visible;margin-bottom:11px}
-#emoSeg .seg-b:nth-of-type(1){border-radius:8px 0 0 8px} #emoSeg .seg-b:nth-of-type(4){border-radius:0 8px 8px 0}
-#emoSeg .seg-b::after{bottom:auto;top:calc(100% + 7px);color:var(--ink);opacity:.35}
+/* 档位点不要了；按钮和标题用黑体 */
+#emoSeg .seg-b::after{display:none}
 #emoSeg .seg-b,#emoBox .optk{font-family:var(--f-b);font-weight:700}
 
 #emoSeg .seg-b:nth-of-type(1)[aria-pressed="true"]{background:#d8d0c2}
@@ -1840,6 +1838,9 @@ body.lite.land .ln-chip:not([hidden]){left:8px;bottom:8px!important}
   body.lite:not(.land) #cSlot #twTitle{flex:1 1 100%;display:block;box-sizing:border-box;text-align:left;font-size:17px;line-height:1.62;min-height:calc(3.24em + 9px);padding:3px 10px 4px}
   body.lite:not(.land) #cSlot #twTitle::before{display:inline-block;vertical-align:2px}
   body.lite:not(.land) .game[data-station="slot"] .ctl{width:min(860px,100%)}
+  /* 宽屏固定三行：标题 / 星级·买量·发到哪 / 表情浓度·AI 声明·标题党 skill。中间插一个占满整行的空格子当换行，后面几样排到它后面，不随字数多少换行位置 */
+  body.lite:not(.land) #cSlot::after{content:"";flex:0 0 100%;height:0;order:1}
+  body.lite:not(.land) #cSlot #emoBox,body.lite:not(.land) #cSlot .togw,body.lite:not(.land) #cSlot #autoIntern,body.lite:not(.land) #cSlot #manShare{order:2}
 }
 body.lite #cSlot #twTitle{min-height:calc(2.5em + 9px)}
 /* 横屏停着手机时：左下角留给视角说明 */
