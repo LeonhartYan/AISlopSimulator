@@ -17748,6 +17748,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       '<button type="button" class="fd-bell' + (unreadN ? ' has' : '') + '" data-a="inbox" title="消息" aria-label="消息' + (unreadN ? '，' + unreadN + ' 条没看' : '') + '">' + BELL + (unreadN ? '<i>' + (unreadN > 99 ? '99+' : unreadN) + '</i>' : '') + '</button>';
     { let bk = pane.querySelector(':scope > .fd-bk-out'); if (!bk) { bk = doc.createElement('button'); bk.type = 'button'; bk.className = 'fd-bk fd-bk-out'; bk.dataset.a = 'follow'; bk.title = '回到当前工位发的平台'; bk.textContent = '看正在发的'; pane.insertBefore(bk, pane.firstChild); }
       bk.hidden = !(pinned && fp && fp !== view); }
+    { let xo = pane.querySelector(':scope > .fd-x-out'); if (!xo) { xo = doc.createElement('button'); xo.type = 'button'; xo.className = 'fd-x-out'; xo.dataset.a = 'closePlat'; xo.setAttribute('aria-label', '关掉当前平台'); xo.textContent = '×'; pane.insertBefore(xo, pane.firstChild); }
+      xo.disabled = ids.length < 2; xo.title = ids.length < 2 ? '只剩这一个平台，关不掉' : '关掉这个平台的页面'; }   /* 框外左上那个 ×（电脑上）；手机上用标签栏里那个 */
     { const on = barEl.querySelector('.fd-ch.on'); if (on && barEl.scrollWidth > barEl.clientWidth + 2) { const l = on.offsetLeft - barEl.offsetLeft; if (l < barEl.scrollLeft + 4 || l + on.offsetWidth > barEl.scrollLeft + barEl.clientWidth - 56) barEl.scrollLeft = Math.max(0, l - 10); } }
   }
   /* ---------- 通知：游戏里的通知（Core 的 news）在这台“手机”里看 ----------
@@ -17872,8 +17874,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     '.fd-x{position:sticky;left:0;z-index:2;flex:none;width:22px;height:22px;margin-right:3px;padding:0;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font-size:15px;font-weight:800;line-height:1;cursor:pointer;box-shadow:1.5px 1.5px 0 var(--ink)}.fd-x:hover{background:var(--yellow)}.fd-x:disabled{opacity:.3;cursor:default;box-shadow:none;background:#fff}',
     '.fd-bar-r{margin-left:auto;font-size:10.5px;color:var(--muted);white-space:nowrap;flex:none}',
     '.fd-bk{margin-left:auto;flex:none;font-size:10.5px;font-weight:700;border:2px solid var(--ink);border-radius:7px;background:var(--yellow);padding:0 5px;line-height:1.6}',
-    '#vFd{position:relative} .fd-bk-out{position:absolute;right:calc(100% + 10px);top:4px;z-index:6;margin:0;font-size:13px;padding:5px 10px;border-width:3px;border-radius:10px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}',
+    '#vFd{position:relative} .fd-bk-out{position:absolute;right:calc(100% + 52px);top:4px;z-index:6;margin:0;font-size:13px;padding:5px 10px;border-width:3px;border-radius:10px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}',
     '.fd-bk-out[hidden]{display:none}',
+    '.fd-x-out{position:absolute;right:calc(100% + 10px);top:4px;z-index:6;width:34px;height:28px;margin:0;padding:0;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font-size:19px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 3px 0 var(--ink)}',
+    '.fd-x-out:hover{background:var(--yellow)}.fd-x-out:disabled{opacity:.35;cursor:default;background:#fff}.fd-bar .fd-x{display:none}',
+    '@media (max-width:760px){ .fd-x-out{display:none} .fd-bar .fd-x{display:inline-block} }',
+    'body.lite.land .fd-x-out{display:none} body.lite.land .fd-bar .fd-x{display:inline-block}',
     '@media (max-width:760px){ .fd-bk-out{right:8px;top:auto;bottom:10px} }',
     'body.lite.land .fd-bk-out{right:8px;top:auto;bottom:10px}',
     /* 舞台：一台“手机”。宽屏侧栏只有三百来宽，窄屏侧栏铺满一行，所以限宽居中 */
