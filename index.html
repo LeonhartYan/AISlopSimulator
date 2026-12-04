@@ -10906,6 +10906,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
     // 标题里有煽动词：有平台管的单，亲手发的直接按个数抽封号 hotBan[个数]（非线性）；所有单监管关注 +hotReg × 个数。产线最多发 1 个、不封号
     lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.04, 0.22, 0.75], hotReg: 0.12,
+    // 短剧情节的品级是活的（用户 2026-12-04 定的）：这一单里某个情节拍的集数比所有情节（含梗牌）的平均多 tropeStep 集，降一档；少 tropeStep 集，升一档。亲手拍的、产线拍的都算。1 N / 2 R / 3 SR / 4 SSR
+    tropeStep: 2,
 
     /* ---- 产线人事（图文线 tw / 洗稿线 blog / 短剧线 drama）---- */
     lineMax: 4,                           // 一条线最多几个实习生
@@ -11243,7 +11245,19 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     return best.length ? pick(best) : 0;
   }
   function useSet(t, set) { if (!S.tropeSets || typeof S.tropeSets !== 'object') S.tropeSets = {}; const a = Array.isArray(S.tropeSets[t]) ? S.tropeSets[t] : (S.tropeSets[t] = []); a.push(set | 0); if (a.length > 40) a.shift(); }
-  function plotCard(tr, extra) { const set = pickSet(tr); return Object.assign({ kind: 'plot', title: tr.t, tkey: set ? tr.t + '#' + set : tr.t, set, sub: tplsOf(tr)[set].split('{item}').join(T.item), s: tr.s, icon: tr.icon }, extra); }
+  // 情节现在是第几档：和这一单所有情节的平均拍摄集数比，多拍的往下掉，少拍的往上升（BAL.tropeStep 集一档），夹在 1–4
+  function plotTier(tr) {
+    const ts = S.tropeSets || {}, all = SH.TROPES.concat(SH.MEMES || []), n = t => Array.isArray(ts[t]) ? ts[t].length : 0;
+    const avg = all.reduce((a, x) => a + n(x.t), 0) / Math.max(1, all.length), shift = clamp(Math.round((avg - n(tr.t)) / BAL.tropeStep), -3, 3);
+    return { s: clamp(tr.s + shift, 1, 4), shift };
+  }
+  const PLOT_RAR = ['N', 'N', 'R', 'SR', 'SSR'], plotTxt = tr => tr.meme ? '沙雕梗' : ['', '冷门', '常见', '最狗血'][tr.s] || '';
+  // 牌上的 s 是现在这一档（质量分按它算），base 是情节本来那一档；text：拍烂了（降了档）/ 稀缺（升了档）/ 本来的说法
+  function plotCard(tr, extra) {
+    const set = pickSet(tr), tv = plotTier(tr), stale = S.lastTropes.includes(tr.t);
+    return Object.assign({ kind: 'plot', title: tr.t, tkey: set ? tr.t + '#' + set : tr.t, set, sub: tplsOf(tr)[set].split('{item}').join(T.item), s: tv.s, base: tr.s, icon: tr.icon, meme: !!tr.meme,
+      stale, rar: stale ? 'N' : PLOT_RAR[tv.s], text: stale ? '和前两集撞了' : tv.s < tr.s ? '拍烂了' : tv.s > tr.s ? '稀缺' : plotTxt(tr) }, extra);
+  }
   function genCards(step, guarantee) {
     const cards = [];
     if (step === 0) {
@@ -11253,12 +11267,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       for (const c of cards) { c.rar = c.fingers === 5 && !c.extra ? 'SSR' : c.fingers === 5 ? 'SR' : c.fingers === 6 ? 'R' : 'N'; c.text = (c.fingers === 5 ? '五根手指' : c.fingers + ' 根手指') + (c.extra ? '，' + c.extra : ''); }
     } else if (step === 1) {
       const pool = SH.TROPES.slice().sort(() => Math.random() - 0.5);
-      for (let i = 0; i < 10; i++) { const tr = pool[i % pool.length], stale = S.lastTropes.includes(tr.t);
-        cards.push(plotCard(tr, { stale, rar: stale ? 'N' : tr.s >= 3 ? 'SR' : tr.s === 2 ? 'R' : 'N', text: stale ? '和前两集撞了' : ['', '冷门', '常见', '最狗血'][tr.s] })); }
-      // 沙雕梗牌：每张牌有 BAL.plan.meme[档位] 的机会换成一张梗牌（免费版 2%，十连里出现一张的机会约 18%；最高档 30%，十连里平均三张）。品级 SSR，比“最狗血”再高一档
-      { const memes = SH.MEMES || [], rate = planOdds().meme; if (memes.length && rate > 0) for (let i = 0; i < 10; i++) if (Math.random() < rate) { const tr = pick(memes), stale = S.lastTropes.includes(tr.t); cards[i] = plotCard(tr, { meme: true, stale, rar: stale ? 'N' : 'SSR', text: stale ? '和前两集撞了' : '沙雕梗' }); } }
-      // 情节也有保底：第 3 次必出一张没撞过的最狗血情节
-      if (guarantee && !cards.some(c => !c.stale && c.s >= 3)) { const tr = pool.find(x => x.s >= 3 && !S.lastTropes.includes(x.t)) || pool.find(x => !S.lastTropes.includes(x.t)); if (tr) cards[Math.floor(Math.random() * 10)] = plotCard(tr, { stale: false, rar: tr.s >= 3 ? 'SR' : 'R', text: ['', '冷门', '常见', '最狗血'][tr.s] }); }
+      for (let i = 0; i < 10; i++) cards.push(plotCard(pool[i % pool.length]));   // 品级按 plotTier：拍多了的降档，拍少了的升档
+      // 沙雕梗牌：每张牌有 BAL.plan.meme[档位] 的机会换成一张梗牌（免费版 2%，十连里出现一张的机会约 18%；最高档 30%，十连里平均三张）。本来是 SSR，拍多了一样掉档
+      { const memes = SH.MEMES || [], rate = planOdds().meme; if (memes.length && rate > 0) for (let i = 0; i < 10; i++) if (Math.random() < rate) cards[i] = plotCard(pick(memes)); }
+      // 情节也有保底：第 3 次必出一张没撞过、现在是 SR 及以上的情节（没有就挑现在档位最高的那个）
+      if (guarantee && !cards.some(c => !c.stale && c.s >= 3)) { const ok = pool.filter(x => !S.lastTropes.includes(x.t)).sort((a, b) => plotTier(b).s - plotTier(a).s), tr = ok[0]; if (tr) cards[Math.floor(Math.random() * 10)] = plotCard(tr); }
     } else {
       // SSR（五官正常且是女主那张脸）的机会就是 Plan 写的那个数；定了女主以后另有 10% 是五官正常但不是女主（SR）
       for (let i = 0; i < 10; i++) { const ssr = Math.random() < planOdds().face, ok = ssr || (!!S.leadFace && Math.random() < 0.1), other = () => pick((K.FACES || ['A', 'B', 'C', 'D', 'E']).filter(x => x !== S.leadFace)),
@@ -12386,7 +12399,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   /* ---------- 抽卡台：手 / 情节 / 人脸 ---------- */
   const STEP = Core.STEP_NAME;
   function chipOf(c) {
-    if (c.kind === 'plot') return [c.title, ['', '冷门', '常见', '最狗血', '沙雕梗'][c.s] || '', c.stale ? '和前两集撞了' : c.sub];
+    if (c.kind === 'plot') return [c.title, (!c.stale && c.text) || ['', '冷门', '常见', '最狗血', '沙雕梗'][c.s] || '', c.stale ? '和前两集撞了' : c.sub];   // text：拍烂了 / 稀缺 / 本来的说法（core.js 的 plotCard）
     if (c.kind === 'face') return ['脸' + c.face, c.defect ? '崩了' : '正常', c.text];
     return [c.fingers + ' 指', c.fingers === 5 ? '能用' : '崩了', c.extra || (c.fingers === 5 ? '五根手指' : '手指数量不对')];
   }
@@ -12435,7 +12448,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (cardsReady) { const t = chipOf(c), pic = el('span', 'fc-pic' + (c.stale ? ' stale' : '')), th = c.kind === 'hand' ? null : cardThumb(c, 264, c.kind === 'face' ? 250 : 176);
         if (th) pic.append(th); else if (c.kind !== 'plot' && c.kind !== 'face') pic.append(handSvg(c.fingers)); else pic.append(el('span', 'fc-noimg', t[0]));
         if (c.stale) pic.append(el('em', 'st', '撞了')); else if (leadOf(c) < 0) pic.append(el('em', 'no', '不是女主')); else if (leadOf(c) > 0) pic.append(el('em', 'ok', '女主'));
-        const bad = c.kind === 'plot' ? c.stale : c.kind === 'face' ? !!c.defect : c.fingers !== 5;
+        const bad = c.kind === 'plot' ? c.stale || c.s < (c.base || c.s) : c.kind === 'face' ? !!c.defect : c.fingers !== 5;
         inn.append(pic, el('i', 'hd', t[0]), el('i', 'vd' + (bad ? ' bad' : ' ok'), t[1]), el('i', 'df', c.kind === 'face' ? (c.defect ? c.dt || '画崩了' : '五官正常') : t[2]), el('b', 'rar', c.rar));
         b.setAttribute('aria-label', '第 ' + (i + 1) + ' 张：' + c.rar + '，' + t.join('，')); }
       else { inn.append(el('span', 'fc-q', '？'), el('i', 'df', '翻牌中')); b.setAttribute('aria-label', '还没翻开'); b.disabled = true; }
