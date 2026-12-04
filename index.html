@@ -860,7 +860,7 @@ body.ov-end .mid{grid-template-columns:minmax(0,1fr)}
 .joins{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
 .join{display:flex;align-items:center;gap:5px;padding:2px 4px;border:2px solid var(--ink);border-radius:9px;background:#f3ecdf;min-width:0}
 .join.in{background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)) var(--pc)}
-.join b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1} .join i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.join b{font-size:11.5px;line-height:1.15;overflow-wrap:anywhere;min-width:0;flex:1}   /* 长平台名（大家号公众平台、LifeInvader SEARCH）放不下就折行，不打省略号 */ .join i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .up .join .sbtn{min-width:0;padding:1px 6px;flex-direction:row;gap:4px;box-shadow:0 2px 0 var(--ink)}
 /* 平台规则：六个平台的页签 + 这个平台的名片 */
 .ruletabs{display:flex;gap:5px;margin:8px 12px 0;flex-wrap:wrap}
@@ -1414,7 +1414,7 @@ img,svg,canvas{-webkit-user-drag:none}
 .staff{gap:7px;margin:8px 0 4px}
 .chip-st{gap:7px;padding:3px 4px 3px 10px;border-radius:10px}
 .up .chip-st .fire{padding:1px 9px;line-height:20px}
-.lr-a{gap:8px;margin-top:9px} .lr-n{margin-top:8px} .lr-s{margin-top:3px}
+.lr-a{gap:8px;margin-top:9px} .lr-n,.up p.lr-n{margin-top:8px} .lr-s{margin-top:3px}   /* .up p 的 margin:0 会把 .lr-n 的上边距吃掉，按钮的投影就压在下一行字上 */
 /* 剪彩（juice.js 的 J.ribbon）：一条红绸横过画面，剪刀从右边进来剪断，两半往下掉，彩纸炸开 */
 .rib{position:absolute;left:0;right:0;top:var(--ry,34%);height:0;z-index:6;pointer-events:none}
 .rib-l,.rib-r{position:absolute;top:-15px;height:30px;width:50%;background:linear-gradient(#ff6b6f,#e01f33 55%,#a80f22);border-block:3px solid var(--ink);box-shadow:0 5px 0 rgba(26,20,32,.3)}
@@ -1531,6 +1531,9 @@ img,svg,canvas{-webkit-user-drag:none}
 @media (min-width:900px){ .contract{display:block} .contract .ct-lead b{font-size:36px} #ovIntro .od-t{font-size:17px} }
 /* 图文机面板（2026-12-04）：星级和买量按钮只留在机器上（星级屏 + 买量键），界面上不再重复 */
 #twStars,#btnBuy{display:none!important}
+/* 手机上（竖屏 ≤760px、横屏 body.lite.land）机器太小，机身上的星级屏和买量键看不清：界面上的星和买量按钮放回来（用户 2026-12-04） */
+@media (max-width:760px){ #twStars,#btnBuy{display:inline-block!important} }
+body.lite.land #twStars,body.lite.land #btnBuy{display:inline-block!important}
 
 /* 洗稿机查重率（2026-12-04）：条上画过审线范围，绿稳过 / 黄看运气 / 红过不了，黑针是现在的查重率；下面那行说明字不要了 */
 #blogNote:empty{display:none!important}
@@ -2183,8 +2186,9 @@ body.lite.land .st b,body.lite.land .st[aria-pressed="true"] b{font-size:12px}
   body.lite #btnMode{display:none!important}
   /* 欢迎语：开工时弹一下，停几秒就收掉，不常驻顶栏 */
   /* （动画在 mods/hello.js 里） */
-  /* 招聘页的分区条：右边渐隐，看得出能横着滑 */
-  body.ut .shopnav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);padding-right:30px}
+  /* 招聘页的分区条：手机上排成两行铺满（原来横着滑，右边的“账号与风控”只露半截） */
+  body.ut .shopnav{flex-wrap:wrap;overflow:visible;row-gap:4px}
+  body.ut .shopnav .sn{flex:1 1 auto;justify-content:center}
 }
 /* 选中的主菜单、机器页签：粉底上用墨色字（白字在粉底上太淡） */
 body.lite .mn[aria-pressed="true"],body.lite .st[aria-pressed="true"]{color:var(--ink)}
@@ -2286,7 +2290,23 @@ body.lite.land #pnPlat .fd-s-dalv .fd-tp{order:-1}
   body.lite #pnPlat .fd-bar{min-height:48px;padding:3px 8px;margin-bottom:6px}
   body.lite #pnPlat .fd-ch,body.lite #pnPlat .fd-ch.on{min-height:40px}
   body.lite #pnPlat .stabs{margin-bottom:5px}
+  /* 选中那块牌子的平台名不截断（原来挤成“逗..”）：间距收紧，名字最多一行五个字，长名字折成两行 */
+  body.lite #pnPlat .fd-bar{gap:3px;padding-inline:5px}
+  body.lite #pnPlat .fd-x{margin:0;padding-inline:2px}
+  body.lite #pnPlat .fd-ch:not(.on),body.lite #pnPlat .fd-bar.many .fd-ch:not(.on){padding:3px 2px}
+  body.lite #pnPlat .fd-ch.on{flex:none;gap:3px;padding:3px 7px 3px 3px}
+  body.lite #pnPlat .fd-ch.on b{font-size:13px;line-height:1.2;max-width:5.1em;white-space:normal;overflow:visible;text-overflow:clip}
 }
+/* 指标牌的小标签（TOKEN、账期）：手机上牌子被压扁时标签被压到 11px 高，字的上下被切掉 */
+@media (max-width:760px){ body.lite .plate:not(.acct)>.pk{flex-shrink:0;line-height:1.35} }
+body.lite.land .plate:not(.acct)>.pk{flex-shrink:0;line-height:1.35}
+/* 手机横屏顶栏：TOKEN 到六位数时数字冲出牌子、“监管关注”被截成“监管…”——这两块按内容撑宽，账号牌让出位置；
+   账号牌窄到放不下平台名时只留图标（原来名字被挤成一条竖线） */
+body.lite.land .plate.tok{width:auto;min-width:86px}
+body.lite.land .plate.regp{width:auto;min-width:62px}
+body.lite.land .plate.acct{container-type:inline-size}
+@container (max-width:150px){ body.lite.land .plate.acct #acctName{display:none} }
+body.lite.land #pnPlat .fd-ch.on b{line-height:1.25;overflow:visible}   /* 选中平台名行高 1 时字的下沿被切 2px */
 body.lite.land #pnPlat .fd-stage :is(.fd-dl-h,.fd-dl-ch,.fd-dj-h,.fd-lg-h){display:none}
 body.lite.land #pnPlat{grid-template-columns:minmax(0,1fr) auto}
 body.lite.land #pnPlat>.spane{grid-column:1/-1}
@@ -12703,7 +12723,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     return n;
   }
   const navH = () => { const h = $('shop').querySelector('.drawer-h'), nav = $('shopNav'); return (h ? h.offsetHeight : 0) + (nav ? nav.offsetHeight : 0); };
-  const secTop = sec => { let y = 0; for (let e = sec; e && e !== $('shop'); e = e.offsetParent) y += e.offsetTop; return y - $('shop').scrollTop; };      // 这一区的顶离抽屉顶多远（已经算上滚动）。用 offsetTop 算，抽屉弹出动画的缩放不影响它
+  const offY = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+  const secTop = sec => offY(sec) - offY($('shop')) - $('shop').scrollTop;   // 两边都算到同一个祖先再相减：手机上 #shop 不是 offsetParent，原来会多算抽屉自己的偏移，跳过去小标题被分区条盖住      // 这一区的顶离抽屉顶多远（已经算上滚动）。用 offsetTop 算，抽屉弹出动画的缩放不影响它
   function navBuild() {
     const nav = $('shopNav'); if (!nav || nav.children.length) return;
     for (const id of SECS.map(x => x[0]).concat('rules')) { const b = el('button', 'sn'); b.type = 'button'; b.dataset.sec = id; const n = el('i', 'sn-n', ''); n.hidden = true; b.append(el('b', '', NAV_NAME[id]), n);
@@ -12715,7 +12736,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   function navSync() {
     const sh = $('shop'), nav = $('shopNav'); if (!nav || sh.hidden) return; const line = navH() + 14; let cur = SECS[0][0];
     for (const sec of sh.querySelectorAll('.shop-sec')) if (secTop(sec) <= line) cur = sec.dataset.sec;
-    { const r = navTarget('rules'); if (r && (secTop(r) <= line || sh.scrollTop + sh.clientHeight >= sh.scrollHeight - 4)) cur = 'rules'; }
+    { const r = navTarget('rules'), end = sh.scrollTop + sh.clientHeight >= sh.scrollHeight - 4;
+      if (r && r.offsetParent) { if (secTop(r) <= line || end) cur = 'rules'; }
+      else if (end) { const all = sh.querySelectorAll('.shop-sec'); if (all.length) cur = all[all.length - 1].dataset.sec; } }   // 滚到底了最后一区顶不上来，也算选中它
     for (const b of nav.children) { const on = b.dataset.sec === cur; if (b.classList.contains('on') === on) continue; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       if (on && (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollLeft = Math.max(0, b.offsetLeft - 10); }      // 窄屏上跳转条可以横着滑：当前那一格滑出去了就拉回来
   }
