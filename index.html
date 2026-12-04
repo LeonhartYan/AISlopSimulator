@@ -10906,6 +10906,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
     // 标题里有煽动词：有平台管的单，亲手发的直接按个数抽封号 hotBan[个数]（非线性）；所有单监管关注 +hotReg × 个数。产线最多发 1 个、不封号
     lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.04, 0.22, 0.75], hotReg: 0.12,
+    // 短剧情节的品级轮换（规则见 plotTier 上面）：hit 拍一集加多少腻味；keep 每拍一集所有情节的腻味留下几成；每 trendEvery 集出一个风口，最多挂 trendLen 集
+    plotFat: { hit: 1.5, keep: 0.9, trendEvery: 5, trendLen: 5 },
 
     /* ---- 产线人事（图文线 tw / 洗稿线 blog / 短剧线 drama）---- */
     lineMax: 4,                           // 一条线最多几个实习生
@@ -11243,30 +11245,47 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     return best.length ? pick(best) : 0;
   }
   function useSet(t, set) { if (!S.tropeSets || typeof S.tropeSets !== 'object') S.tropeSets = {}; const a = Array.isArray(S.tropeSets[t]) ? S.tropeSets[t] : (S.tropeSets[t] = []); a.push(set | 0); if (a.length > 40) a.shift(); }
-  /* 情节的品级是活的（用户 2026-12-04 定的）：1 N / 2 R / 3 SR / 4 SSR，情节和梗牌一起算，亲手拍的、产线拍的都算。
-     拍一集，这个情节降一档（N 不再往下掉）；同时比它原来那档低的每一档里，最冷门的那个各升一档——SR 拍了：它掉到 R，某个 R 升 SR，某个 N 升 R。
-     最冷门：拍得最少的；一样少就挑最久没拍的；再一样就随机。S.tropeTier 记现在的档（没记的按 shared.js 里本来那档），S.tropeLast 记每个情节上一次是第几集拍的 */
-  const plotAll = () => SH.TROPES.concat(SH.MEMES || []), objOf = k => (S[k] && typeof S[k] === 'object' && !Array.isArray(S[k])) ? S[k] : (S[k] = {});
-  function plotTier(tr) { const v = objOf('tropeTier')[tr.t], s = typeof v === 'number' ? clamp(Math.round(v), 1, 4) : tr.s; return { s, shift: s - tr.s }; }
+  /* 情节的品级（用户 2026-12-04：轮换由我来定；腻味这些数放后台，玩家只看见 N / R / SR / SSR）
+     1. 名额固定：情节按 shared.js 里本来的档位分名额（SR 6 个、R 9 个、N 5 个），所以 SR 一直稀缺，只是轮到谁在变。梗牌不占名额，本来都是 SSR。
+     2. 腻味：拍一集，这个情节 +BAL.plotFat.hit；之后每拍一集（不管拍的是谁），所有情节的腻味 ×keep，慢慢消。
+        排名分 = 本来那档 − 腻味 + 一点开局定好的随机数（0–0.3，只拆平手）。从高到低填：前 6 个 SR，接着 9 个 R，剩下 N。
+        结果：拍一次就掉一档（SR 掉成 R，空出来的 SR 给最好的那个 R；R 掉成 N，冷门的 N 补上 R）；歇几集又回来。
+     3. 风口：每拍 trendEvery 集，挑一个现在是 N、最久没拍也最久没当过风口的情节，直接当 SSR，发一条热搜；拍一次或者过 trendLen 集就散。给冷门题材一个被翻出来的理由。
+     4. 梗牌：腻味一样算，档位 = 4 − round(腻味 / hit)，夹在 1–4。
+     状态都在 S.plotSt：fat 腻味、jit 拆平手的随机数、last 上一次是第几集拍的、trend 现在的风口 { t, at }、tlast 每个情节上一次当风口是第几集 */
+  const objOf = (o, k) => (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) ? o[k] : (o[k] = {});
+  function plotState() { const st = objOf(S, 'plotSt'); objOf(st, 'fat'); objOf(st, 'jit'); objOf(st, 'last'); return st; }
+  function tierTable() {
+    const st = plotState(), TR = SH.TROPES, trend = st.trend && st.trend.t, quota = [0, 0, 0, 0, 0], out = {};
+    for (const x of TR) { quota[x.s]++; if (typeof st.jit[x.t] !== 'number') st.jit[x.t] = Math.random() * 0.3; }
+    if (trend) out[trend] = 4;
+    const list = TR.filter(x => x.t !== trend).map(x => ({ t: x.t, v: x.s - (st.fat[x.t] || 0) + st.jit[x.t] })).sort((a, b) => b.v - a.v);
+    let i = 0; for (let k = 4; k >= 1; k--) { let q = k === 1 ? Infinity : quota[k]; while (q-- > 0 && i < list.length) out[list[i++].t] = k; }
+    return out;
+  }
+  function plotTier(tr) {
+    const st = plotState(), s = tr.meme ? clamp(4 - Math.round((st.fat[tr.t] || 0) / BAL.plotFat.hit), 1, 4) : (tierTable()[tr.t] || tr.s);
+    return { s, shift: s - tr.s, trend: !!(st.trend && st.trend.t === tr.t) };
+  }
+  // 拍了一集：腻味 +hit，所有情节的腻味消一点；风口被拍了 / 到点了就散；该出新风口了就挑一个
   function shotTrope(t) {
-    const all = plotAll(), tr = all.find(x => x.t === t); if (!tr) return null;
-    const tier = objOf('tropeTier'), last = objOf('tropeLast'), ts = S.tropeSets || {}, cur = x => plotTier(x).s, old = cur(tr);
-    S.tropeShots = (S.tropeShots | 0) + 1; last[t] = S.tropeShots;
-    if (old <= 1) return { down: null, up: [] };
-    tier[t] = old - 1; const moved = [t], n = x => Array.isArray(ts[x.t]) ? ts[x.t].length : 0, l = x => last[x.t] || 0;
-    for (let k = old - 1; k >= 1; k--) {
-      let c = all.filter(x => !moved.includes(x.t) && cur(x) === k); if (!c.length) continue;
-      const lo = Math.min(...c.map(n)); c = c.filter(x => n(x) === lo); const lo2 = Math.min(...c.map(l)); c = c.filter(x => l(x) === lo2);
-      const w = pick(c); tier[w.t] = k + 1; moved.push(w.t);
+    const st = plotState(), F = BAL.plotFat, n = S.tropeShots = (S.tropeShots | 0) + 1;
+    for (const k of Object.keys(st.fat)) { st.fat[k] *= F.keep; if (st.fat[k] < 0.01) delete st.fat[k]; }
+    st.fat[t] = (st.fat[t] || 0) + F.hit; st.last[t] = n;
+    if (st.trend && (st.trend.t === t || n - st.trend.at >= F.trendLen)) st.trend = null;
+    if (!st.trend && n % F.trendEvery === 0) {
+      const tab = tierTable(), c = SH.TROPES.filter(x => tab[x.t] === 1 && x.t !== t);
+      const tl = objOf(st, 'tlast'), age = x => Math.max(st.last[x.t] || 0, tl[x.t] || 0);   // 最久没拍、也最久没当过风口的
+      if (c.length) { const lo = Math.min(...c.map(age)), w = pick(c.filter(x => age(x) === lo)); st.trend = { t: w.t, at: n }; tl[w.t] = n; news('hot', '热搜', '#' + w.t + '# 突然又火了　热'); }
     }
-    return { down: t, up: moved.slice(1) };
+    return st.trend ? st.trend.t : null;
   }
   const PLOT_RAR = ['N', 'N', 'R', 'SR', 'SSR'], plotTxt = tr => tr.meme ? '沙雕梗' : ['', '冷门', '常见', '最狗血'][tr.s] || '';
   // 牌上的 s 是现在这一档（质量分按它算），base 是情节本来那一档；text：拍烂了（降了档）/ 稀缺（升了档）/ 本来的说法
   function plotCard(tr, extra) {
     const set = pickSet(tr), tv = plotTier(tr), stale = S.lastTropes.includes(tr.t);
     return Object.assign({ kind: 'plot', title: tr.t, tkey: set ? tr.t + '#' + set : tr.t, set, sub: tplsOf(tr)[set].split('{item}').join(T.item), s: tv.s, base: tr.s, icon: tr.icon, meme: !!tr.meme,
-      stale, rar: stale ? 'N' : PLOT_RAR[tv.s], text: stale ? '和前两集撞了' : tv.s < tr.s ? '拍烂了' : tv.s > tr.s ? '稀缺' : plotTxt(tr) }, extra);
+      stale, trend: tv.trend, rar: stale ? 'N' : PLOT_RAR[tv.s], text: stale ? '和前两集撞了' : tv.trend ? '风口' : tv.s < tr.s ? '拍烂了' : tv.s > tr.s ? '稀缺' : plotTxt(tr) }, extra);
   }
   function genCards(step, guarantee) {
     const cards = [];
@@ -11908,7 +11927,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
-    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN, plotTier, shotTrope,
+    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN, plotTier, shotTrope, tierTable,
   };
 })();
 
@@ -17197,7 +17216,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   }
   const cover = name => { const h = hash(name); return 'linear-gradient(135deg,hsl(' + h % 360 + ' 85% 58%),hsl(' + (h >> 9) % 360 + ' 85% 42%))'; };
 
-  /* opt：mini 舞台上的小预览（只播一遍，快一点）；bare 平台 mockup 里放的（不要 App 外壳和缺陷编号，外壳由 mockup 自己画）；freeze 停在第几句（截图 / 总览用）；onEnd 播完一遍的回调 */
+  /* opt：mini 舞台上的小预览（只播一遍，快一点）；bare 平台 mockup 里放的（铺满框；不带 App 外壳，外壳由 mockup 自己画）；shell 和 bare 一起用：外壳也画（蓝果 mockup）；freeze 停在第几句（截图 / 总览用）；onEnd 播完一遍的回调 */
   function mkPlayer(ep, opt) {
     opt = opt || {};
     const P = { ep, el: el('div'), i: -1, timer: 0, dead: false };
@@ -17207,7 +17226,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const total = seq.reduce((n, x) => n + x.ms, 0); let Q = {};
     function render() {
       const real = !!realImg(ep), src = imgOf(ep), geo = real ? sc : FB, bad = badEp(ep);
-      P.el.className = 'rl-ph rl-p-' + (lg ? 'languo' : 'douni') + (bad ? ' rl-bad' : '') + (opt.mini ? ' rl-mini' : '') + (opt.bare ? ' rl-bare' : '') + (still() || opt.freeze != null ? ' rl-still' : '');
+      P.el.className = 'rl-ph rl-p-' + (lg ? 'languo' : 'douni') + (bad ? ' rl-bad' : '') + (opt.mini ? ' rl-mini' : '') + (opt.bare ? ' rl-bare' : '') + (opt.shell ? ' rl-shell' : '') + (still() || opt.freeze != null ? ' rl-still' : '');
       // 标题压不到主演的脸：标题越高、脸越靠上，剧照就再往下让一点
       const th = titleHTML(ep, opt.mini ? 'mini' : 'full'), nl = (th.match(/rl-ln/g) || []).length / 4 - 1;
       const sh = real && !opt.mini ? clamp((nl >= 3 ? 29.5 : 25.5) + (lg ? 3 : 0) - (geo.f[1] - geo.f[2] * 0.85), SHIFT, 27) : SHIFT;
@@ -17689,11 +17708,16 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 .rl-cmi{margin:.5em 1.200em 1em;background:#f1eee8;border-radius:2em;padding:.5em 1em;color:#8a8494;font-size:1.150em}
 /* 小预览（舞台上）：只留标题和字幕 */
 .rl-mini .rl-ui,.rl-mini .rl-hook{display:none}
-.rl-bare .rl-ui,.rl-bare .rl-cm{display:none}
+.rl-bare:not(.rl-shell) .rl-ui,.rl-bare:not(.rl-shell) .rl-cm{display:none}
+.rl-shell .rl-eps i,.rl-shell .rl-unlock,.rl-shell .rl-all{pointer-events:auto;cursor:pointer}
 /* bare：铺满平台 mockup 给的框（不留黑边）。字号按框宽算，框比 9:16 矮胖时按框高收一点（比整个 9:16 塞进去时大一些），剧照盖满整个框，上下按 --ft / --fa 摆 */
 .rl-ph.rl-bare{aspect-ratio:auto;width:100%;height:100%;container-type:size;border-radius:0}
 .rl-bare .rl-in{font-size:min(2.7778cqw,2.1cqh)}
-.rl-bare .rl-pic{--hp:max(177.78cqw,100cqh);width:max(100cqw,56.25cqh);left:calc(50cqw - max(100cqw,56.25cqh) / 2);top:clamp(calc(100cqh - var(--hp)),calc(var(--ft,18) * 1cqh - var(--fa,0) * var(--hp)),27cqh)}
+.rl-bare .rl-pic{--hp:max(177.78cqw,100cqh);--pl:calc(50cqw - max(100cqw,56.25cqh) / 2);--pt:clamp(calc(100cqh - var(--hp)),calc(var(--ft,18) * 1cqh - var(--fa,0) * var(--hp)),27cqh);width:max(100cqw,56.25cqh);left:var(--pl);top:var(--pt)}
+/* 蓝果外壳：主演头像在剧照往上挪出框的时候会被切掉，改成按框摆——标题下沿、框的左边（逗你那边左上是弹幕，不动） */
+.rl-shell .rl-cast{top:calc((var(--ft,18) - 3) * 1cqh - var(--pt));left:calc(3cqw - var(--pl))}
+/* 蓝果外壳在不是 9:16 的框里：底下那块（选集、广告）按字号算高度，字幕和右边一列按钮要让开它 */
+.rl-shell.rl-p-languo .rl-sub{bottom:max(27.5%,calc(min(2.7778cqw,2.1cqh) * 17))}.rl-shell.rl-p-languo .rl-side{bottom:max(26.5%,calc(min(2.7778cqw,2.1cqh) * 17));gap:.7em}
 .rl-bare .rl-cast{width:4.86em}.rl-mini .rl-sub{left:3%;right:3%;bottom:9%;font-size:3.300em;line-height:1.2}
 .rl-mini .rl-sub b{display:none}
 .rl-mini .rl-pic{top:14%}
@@ -17922,7 +17946,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       return { id: 0, n: o.ep || 1, taskId: T.id, drama: o.drama || '《' + (o.sub || '短剧') + '》', item: T.item, trope: tr ? tr.t : o.trope || '短剧', set: o.set > 0 && o.set < nSet ? o.set : 0, s: tr ? tr.s : 1, sub: o.sub || '', hand: { n: 5, x: '' }, face: { id: L, k: null, t: '' }, lead: L, patch: null, q: 3,
         manual: false, guess: true, post: { fake: true, plat: o.plat, views: o.views || 0, target: o.views || 0, flags: [] }, plat: o.plat, mirror: false, debug: true, bgm: null, cms: [], seed: o.seed | 0, v: (o.seed | 0) % 2 };
     },
-    player: ep => mkPlayer(ep, { bare: true }),
+    player: (ep, o) => mkPlayer(ep, Object.assign({ bare: true }, o || {})),   // o.shell：连 App 外壳一起画（蓝果的 mockup 用，和查看器里一样）
   };
   MOD.debug = {
     make: o => make(o).id, sheet, titles, testImg,
@@ -18936,7 +18960,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
      cat    小猫搜索          ← 国内搜索引擎结果页：红包横幅、AI 智能回答、带“广告”标的结果、相关搜索；点结果进内容站网页
      li     LifeInvader SEARCH← 海外搜索引擎结果页：胶囊搜索框、AI 概览、赞助内容、相关问题
      douni  逗你短视频        ← 竖屏短视频：整屏一条、右侧一列图标、底部昵称文案、评论抽屉
-     languo 蓝果短剧          ← 免费短剧 App：播放器、选集条、看广告解锁下一集、评论、猜你喜欢
+     languo 蓝果短剧          ← 免费短剧 App：和成片查看器里的蓝果播放器一样（顶栏、选集条、看广告解锁、评论）
    全部文案写死；别人发的内容（空状态）取自这一单的任务文件（blogSrc 的原文、blogTitles）和 shared.js 的词库（TROPES、NAMES）。
 
    和游戏本体的接触面：
@@ -19291,7 +19315,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (!ep) { if (PLAY.p) stopPlay(); return; }
       if (PLAY.key === key && PLAY.host === host) return;
       if (PLAY.key === key && PLAY.p) { if (PLAY.host) PLAY.host.classList.remove('fd-playing'); PLAY.host = host; }   // 同一集换了个框（整页重画）：搬过去接着放
-      else { stopPlay(); PLAY.p = api.player(ep); PLAY.key = key; PLAY.host = host; PLAY.w = doc.createElement('div'); PLAY.w.className = 'fd-rl'; PLAY.w.dataset.a = 'play'; PLAY.w.title = '打开成片'; PLAY.w.appendChild(PLAY.p.el); PLAY.p.start(); }
+      else { stopPlay(); PLAY.p = api.player(ep, view === 'languo' ? { shell: true } : null); PLAY.key = key; PLAY.host = host; PLAY.w = doc.createElement('div'); PLAY.w.className = 'fd-rl'; PLAY.w.dataset.a = 'play'; PLAY.w.title = '打开成片'; PLAY.w.appendChild(PLAY.p.el); PLAY.p.start(); }
       const bg = host.querySelector('.fd-dn-bg,.fd-lg-bg'); host.insertBefore(PLAY.w, bg ? bg.nextSibling : host.firstChild); host.classList.add('fd-playing');
     } catch (err) { console.error('[feed]', err); stopPlay(); }
   }
@@ -19317,25 +19341,15 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     detail(e) { return '<header class="fd-sh-h"><b>' + fdv(e, 'cm') + ' 条评论</b><button type="button" data-a="back" aria-label="关闭">×</button></header>' + cmList(e) + '<footer class="fd-df"><span class="fd-say">说点什么…</span></footer>'; },
   };
 
-  /* ---------- 蓝果短剧：剧集页 ---------- */
+  /* ---------- 蓝果短剧：和成片查看器里的蓝果一模一样（以那边为准）----------
+     整台手机就是一个竖屏播放器：顶栏、右边一列按钮、底下的选集条和“看广告解锁”都是 mods/reel.js 画的（api.player 带 shell），这里只摆剧照兜底、管点击。
+     选集条里点有的那一集就换过去，点没有的（锁着的、发到别的平台的）和“看广告解锁”一样弹广告；评论按钮在播放器里自己开评论 */
   function lgSel() { const st = store.languo; return st.mine.find(e => e.key === st.sel) || st.mine[0] || null; }
   SKIN.languo = {
-    head() { return '<header class="fd-lg-h">' + IC.back + '<b>' + esc(Core.task.drama) + '</b><i>免费</i></header>'; },
-    list() {
-      const st = store.languo, T = Core.task, P = PL('languo'), mine = st.mine, cur = lgSel(), seeds = seedsOf('languo'), eps = mine.slice().sort((a, b) => a.ep - b.ep), maxEp = eps.length ? eps[eps.length - 1].ep : 0;
-      const tropes = []; for (const e of mine) if (e.trope && tropes.indexOf(e.trope) < 0 && tropes.length < 3) tropes.push(e.trope);
-      const player = cur
-        ? '<div class="fd-lg-pl" data-k="' + cur.key + '">' + stillHTML(cur, 'fd-lg-bg') + '<div class="fd-dn-dm" data-dm="' + cur.key + '">' + dmHTML(cur) + '</div><button type="button" class="fd-dn-play" data-a="play" aria-label="看这一集的成片">' + IC.play + '</button><span class="fd-lg-ep">第 ' + cur.ep + ' 集' + (has(cur, '崩') ? ' · 画面崩了' : '') + '</span><p>' + dramaCap(cur) + '</p><i class="fd-lg-bar"></i></div>'
-        : '<div class="fd-lg-pl fd-lg-0"><div><b>暂无作品</b></div></div>';
-      return player + '<div class="fd-lg-info"><h3>' + esc(T.drama) + mineTag({ mine: mine.length > 0 }) + '</h3><p>' + (maxEp ? '更新至 ' + maxEp + ' 集' : '待更新') + ' · 热度 <b data-fdv="lg:heat">' + wan(lgHeat()) + '</b></p><div class="fd-lg-tags">' + tropes.concat(['AI 辅助制作', '免费看']).map(x => '<span>' + esc(x) + '</span>').join('') + '</div></div>' +
-        '<div class="fd-lg-eps">' + eps.map(e => '<button type="button" data-a="ep" data-k="' + e.key + '"' + (cur && e.key === cur.key ? ' class="on"' : '') + '>' + e.ep + '</button>').join('') + [1, 2, 3].map(i => '<button type="button" class="lock" data-a="ad">' + (maxEp + i) + IC.lock + '</button>').join('') + '</div>' +
-        '<button type="button" class="fd-lg-ad" data-a="ad">' + IC.play + '<span>看 30 秒广告，解锁第 ' + (maxEp + 1) + ' 集</span></button>' +
-        (cur ? '<section class="fd-lg-cm"><h5>评论 ' + fdv(cur, 'cm') + '<span>第 ' + cur.ep + ' 集</span></h5>' + cmList(cur) + '</section>' : '') +
-        '<section class="fd-lg-more"><h5>猜你喜欢</h5><div>' + seeds.map(e => '<a data-a="play" data-k="' + e.key + '">' + stillHTML(e, 'fd-lg-th') + '<b>' + esc(e.sub) + '</b><small>全 ' + (e.ep + 20) + ' 集 · ' + wan(e.views) + '</small></a>').join('') + '</div></section><p class="fd-end">' + esc(P.slogan) + '</p>';
-    },
-    nav() { return '<nav class="fd-nav fd-lg-nav"><b>' + IC.home + '首页</b><span>' + IC.film + '剧场</span><span>' + IC.gift + '福利</span><span>' + IC.me + '我的</span></nav>'; },
+    head() { return ''; },
+    list() { const cur = lgSel(); return cur ? '<div class="fd-lg-pl" data-k="' + cur.key + '">' + stillHTML(cur, 'fd-lg-bg') + '</div>' : '<div class="fd-lg-pl fd-lg-0"><b>暂无作品</b></div>'; },
   };
-  const lgHeat = () => store.languo.mine.reduce((n, e) => n + (e.post.views || 0), 0);
+  const adToast = () => { const st = store.languo; st.ads++; toast(['广告加载中。这条广告不能跳过。', '广告看完了。下一集还没拍，白看。', '广告比正片好看，这是观众说的。'][(st.ads - 1) % 3]); };
 
   /* ====================================================================== 画 */
   const frag = html => { const t = doc.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
@@ -19411,7 +19425,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     if (!stage || !visible()) return; const es = entriesOf(view), map = {}; for (const e of es) map[e.key] = e;
     for (const n of stage.querySelectorAll('[data-fdv]')) {
       const a = n.dataset.fdv.split(':'), e = map[a[0]]; let v = null;
-      if (e) v = wan(nums(e)[a[1]]); else if (a[0] === 'tp') v = String(topicN()); else if (a[0] === 'se') v = comma(seCount(view)); else if (a[0] === 'lg') v = wan(lgHeat());
+      if (e) v = wan(nums(e)[a[1]]); else if (a[0] === 'tp') v = String(topicN()); else if (a[0] === 'se') v = comma(seCount(view));
       if (v != null && n.textContent !== v) n.textContent = v;
     }
   }
@@ -19443,6 +19457,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     for (const n of stage.querySelectorAll('[data-fdv="' + e.key + ':cm"]')) n.textContent = wan(nums(e).cm);
   }
   function onClick(ev) {
+    // 蓝果播放器（reel.js 画的）上的选集条、看广告解锁：先拦下来，不然会当成“点画面 = 打开成片”
+    const lx = view === 'languo' && ev.target && ev.target.closest ? ev.target.closest('.rl-eps i,.rl-unlock,.rl-all') : null;
+    if (lx && pane.contains(lx)) { const n = lx.matches('.rl-eps i') ? +lx.textContent : 0, hit = n ? store.languo.mine.find(x => x.ep === n) : null; if (hit) { store.languo.sel = hit.key; relist(); syncPlay(); } else adToast(); return; }
     const t = ev.target && ev.target.closest ? ev.target.closest('[data-a]') : null; if (!t || !pane.contains(t)) return;
     const a = t.dataset.a, kn = t.closest('[data-k]'), key = kn ? kn.dataset.k : null, e = key ? findEntry(view, key) : null;
     if (a === 'inbox') setInbox(!inboxOpen);
@@ -19452,11 +19469,10 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     else if (a === 'closePlat') closeView();
     else if (a === 'follow') follow();
     else if (a === 'back') closeDetail();
-    else if (a === 'open' || a === 'note') { if (e) { if (view === 'languo') { store.languo.sel = e.key; relist(); const c = app.querySelector('.fd-lg-cm'); if (c) app.scrollTop = c.offsetTop - 40; } else openDetail(e); } }
+    else if (a === 'open' || a === 'note') { if (e) { if (view === 'languo') { store.languo.sel = e.key; relist(); syncPlay(); if (PLAY.p && PLAY.key === e.key && PLAY.p.comments) PLAY.p.comments(true); } else openDetail(e); } }
     else if (a === 'play') { if (e) openReel(e); }
-    else if (a === 'ep') { if (e) { store.languo.sel = e.key; relist(); } }
     else if (a === 'like') t.classList.toggle('on');
-    else if (a === 'ad') { const st = store.languo; st.ads++; toast(['广告加载中。这条广告不能跳过。', '广告看完了。下一集还没拍，白看。', '广告比正片好看，这是观众说的。'][(st.ads - 1) % 3]); }
+    else if (a === 'ad') adToast();
   }
   // 配图加载失败：换成纯文字封面
   function onImgError(ev) {
@@ -19635,21 +19651,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     '.fd-s-douni .fd-sheet{background:#fff;color:#222}.fd-sh-h{flex:none;position:relative;text-align:center;padding:10px 0 6px;font-size:12.5px}.fd-sh-h b{font-weight:600}.fd-sh-h b b{font-weight:inherit}.fd-stage .fd-sh-h button{position:absolute;right:10px;top:5px;font-size:21px;color:#888;cursor:pointer;line-height:1.2}.fd-sheet .fd-df{position:static}',
 
     /* ---------- 蓝果短剧 ---------- */
-    '.fd-s-languo{background:#fff}.fd-lg-h{flex:none;display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:19px;border-bottom:1px solid #f0f0f0}.fd-lg-h b{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fd-lg-h i{font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff8a3d,#ff4f6e);border-radius:4px;padding:0 6px}',
-    '.fd-lg-pl{position:relative;aspect-ratio:1/1;max-height:52vh;width:100%;overflow:hidden;background:#111;color:#fff}.fd-lg-bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 18%}.fd-lg-pl::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(0,0,0,.7));pointer-events:none}',
-    '.fd-lg-pl .fd-dn-dm{top:36px;right:10px}.fd-lg-ep{position:absolute;left:9px;top:9px;z-index:1;font-size:11.5px;font-weight:700;background:var(--pc);color:#00222c;border-radius:4px;padding:0 7px}.fd-lg-pl p{position:absolute;left:10px;right:10px;bottom:12px;z-index:1;font-size:12.5px;text-shadow:0 1px 2px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fd-lg-pl p i{color:#cfe9ff}',
-    '.fd-lg-bar{position:absolute;left:0;bottom:0;z-index:1;height:3px;width:38%;background:var(--pc)}.fd-lg-pl .fd-dn-play{z-index:2}',
+    '.fd-s-languo{background:#060e16;color:#fff;--nb:#060e16}.fd-s-languo .fd-note{border-top-color:#1a2a38}.fd-s-languo .fd-note0{color:#7f8c99}.fd-s-languo .fd-app{overflow:hidden}.fd-lg-pl{position:relative;height:100%;width:100%;overflow:hidden;background:#060e16}.fd-lg-bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 18%}',
     /* 成片铺满整个框（reel.js 的 .rl-bare 自己按框的形状排版，不留黑边）；正在放的时候，片名、播放键、底下那行简介让给成片自己的标题和字幕 */
     '.fd-rl{position:absolute;inset:0;z-index:0;cursor:pointer}.fd-rl .rl-ph{width:100%;height:100%}.fd-dn-it .fd-rl .rl-sub{bottom:max(26.5%,128px)}',   /* 逗你：字幕让开底下的账号和简介 */
-    '.fd-playing>.fd-dn-bg,.fd-playing>.fd-lg-bg{filter:blur(12px) brightness(.5);transform:scale(1.12)}.fd-playing>.fd-dn-ttl,.fd-playing>.fd-dn-play,.fd-playing>p,.fd-playing>.fd-lg-bar{display:none}.fd-playing>.fd-dn-sh{background:linear-gradient(transparent 70%,rgba(0,0,0,.6));pointer-events:none}',
-    '.fd-lg-0{display:grid;place-items:center;text-align:center;aspect-ratio:16/10;background:linear-gradient(160deg,#10303c,#06141a)}.fd-lg-0 b{font-size:19px;color:#ffe45c}.fd-lg-0 p{font-size:12.5px;color:#cfe3ea;margin-top:8px;padding:0 20px}',
-    '.fd-lg-info{padding:10px 12px 4px}.fd-lg-info h3{font-size:16px;display:flex;align-items:center;gap:6px}.fd-lg-info p{font-size:11.5px;color:#888;margin-top:2px}.fd-lg-info p b{font-weight:400;color:#ff5a2a}.fd-lg-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.fd-lg-tags span{font-size:10.5px;color:var(--pd);background:#e8f8fd;border-radius:3px;padding:0 6px}',
-    '.fd-lg-eps{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}.fd-lg-eps::-webkit-scrollbar{display:none}.fd-stage .fd-lg-eps button{flex:none;position:relative;width:38px;height:38px;border-radius:7px;background:#f3f4f6;font-size:14px;font-weight:600;cursor:pointer}.fd-stage .fd-lg-eps button.on{background:var(--pc);color:#00222c}.fd-stage .fd-lg-eps button.lock{color:#bbb}.fd-lg-eps .lock svg{position:absolute;right:2px;top:2px;font-size:11px;color:#ff8a3d}',
-    '.fd-stage .fd-lg-ad{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 12px 10px;width:calc(100% - 24px);padding:9px 8px;border-radius:22px;background:linear-gradient(90deg,#ff8a3d,#ff4f6e);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer}.fd-lg-ad svg{fill:currentColor;stroke:none;font-size:15px}.fd-lg-ad span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.fd-lg-cm,.fd-lg-more{border-top:7px solid #f5f6f8;padding:10px 12px 4px}.fd-lg-cm h5,.fd-lg-more h5{font-size:13.5px;display:flex;align-items:baseline;gap:6px}.fd-lg-cm h5 b{font-weight:inherit}.fd-lg-cm h5 span{font-size:10.5px;font-weight:400;color:#999}',
-    '.fd-lg-more>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.fd-lg-more a{display:flex;flex-direction:column;cursor:pointer;min-width:0}.fd-lg-th{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;border-radius:6px}.fd-lg-th.fd-ph span{font-size:15px}',
-    '.fd-lg-more b{font-size:11.5px;line-height:1.35;font-weight:500;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fd-lg-more small{font-size:10px;color:#999}',
-    '.fd-lg-nav{border-top:1px solid #eee;height:42px;color:#999;font-size:10px}.fd-lg-nav b,.fd-lg-nav span{display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:400}.fd-lg-nav b{color:var(--pd)}.fd-lg-nav svg{font-size:18px}',
+    '.fd-playing>.fd-dn-bg,.fd-playing>.fd-lg-bg{filter:blur(12px) brightness(.5);transform:scale(1.12)}.fd-playing>.fd-dn-ttl,.fd-playing>.fd-dn-play,.fd-playing>p{display:none}.fd-playing>.fd-dn-sh{background:linear-gradient(transparent 70%,rgba(0,0,0,.6));pointer-events:none}',
+    '.fd-lg-0{display:grid;place-items:center}.fd-lg-0 b{font-size:19px;color:#ffe45c}',
 
     /* 封面总览（调试用） */
     '.fd-sheetv{position:fixed;inset:0;z-index:200;background:#2a2630;overflow:auto;padding:14px;color:#fff;font-family:' + FONT + '}.fd-sheetv h3{margin:0 0 10px;font-size:15px;display:flex;gap:10px;align-items:center}.fd-sheetv h3 button{font-size:12px;padding:2px 10px}',
