@@ -22397,11 +22397,13 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const ctHead = () => [$('contractH'), doc.querySelector('#contract .ct-lead')].filter(Boolean);                      // 合同最上面：第几单、甲方、要办的事
     const ctSee = t => () => !S().started && resolve(t).length > 0;                                                       // 还没盖章，而且合同上找得到这一块
     const uiSee = t => () => resolve(t).length > 0;                                                                        // 界面上找得到这一块
-    const T_BIO = ['#bioWrap', '#studio'], T_FEAT = ['#contract .ct-feat'], T_FEED = ['#btnFeed'], T_NOTE = ['#noteBar'], T_PLAT = ['#ppTw', '#ctl .platpick'], T_ST = ['.stations'];
+    const T_PICK = ['#ladder:not([hidden])'], T_BIO = ['#bioWrap', '#studio'], T_FEAT = ['#contract .ct-feat'], T_FEED = ['#btnFeed'], T_NOTE = ['#noteBar'], T_PLAT = ['#ppTw', '#ctl .platpick'], T_ST = ['.stations'];
     const STEPS = [
       // ① 自我介绍
       { id: 'hello', ov: true, center: true, cond: unsigned, auto: signedNow, face: 'happy', text: '您好呀，我是小克，您的 AI 助手喵。' },
-      { id: 'hello2', ov: true, center: true, cond: unsigned, auto: signedNow, face: 'smug', text: '以后接单、发稿、盯数据、挨骂，都有小克陪着您。\n先带您看看第一单。' },
+      { id: 'hello2', ov: true, center: true, cond: unsigned, auto: signedNow, face: 'smug', text: '以后接单、发稿、盯数据、挨骂，都有小克陪着您。\n先挑一单接吧。' },
+      // 2026-12-04 用户要求：一开始先引导玩家选关。合同上面那排订单卡能点（allow），点了就换成那一单、接着往下讲（见 reset）；想接亮着的这单就点“下一步”
+      { id: 'pick', ov: true, allow: true, target: T_PICK, cond: ctSee(T_PICK), auto: signedNow, face: 'happy', text: '这几张卡片就是能接的单，点哪张就接哪张。\n亮着的是现在这单，选好了点“下一步”。' },
       // ② 第一单的合同，一项一步
       { id: 'ctWho', ov: true, target: ctHead, cond: ctSee(ctHead), auto: signedNow, face: 'happy', text: '最上面是甲方，和他要您办成的事。' },
       { id: 'ctGoal', ov: true, target: ctRow('ctGoal'), cond: ctSee(ctRow('ctGoal')), auto: signedNow, face: 'think', text: '目标看这一行：把甲方要的那个数推上去，推到了就算赢。' },
@@ -22426,7 +22428,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     ];
     const STEPS_ALL = STEPS.slice(), TEXT_ALL = STEPS.map(st => st.text);
     const DROP = { hello2: 1, ctWho: 1, ctTime: 1, ctPay: 1, ctFeat: 1, per: 1, hp: 1, reg: 1, note: 1, plat: 1, stations: 1 };
-    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先看第一单。', ctGoal: '把这个数推到 200，这一单就赢。', ctBio: '乙方就是您。在这儿写个昵称，开工以后顶上的“欢迎”就写这个。不写的话就叫“未填写昵称”。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
+    const TX = { hello: '您好呀，我是小克，您的 AI 助手喵。\n先挑一单接吧。', pick: '点卡片挑一单，选好了点“下一步”。', ctGoal: '把这个数推到 200，这一单就赢。', ctBio: '乙方就是您。在这儿写个昵称，开工以后顶上的“欢迎”就写这个。不写的话就叫“未填写昵称”。', sign: '在这里盖章，盖了就开工。', idx: '就是这个数：现在 {idx}，推到 200。', tok: '这是 Token，做什么都要花它。',
         spin: '拉一下右边的杆，换一条标题。', pub: '满意了，就按红色的“发布”。',
         feed: () => (didPost() ? '发出去啦！' : '') + (doc.body.classList.contains('dock') ? '发的东西、评论和通知，都在右边这台手机里。' : '发的东西、评论和通知，都在“平台”里看。'), shop: () => '钱多了，点这里雇人替您发。' };
     function modeSteps() { const lite = !!window.SlopLite; STEPS.length = 0; STEPS_ALL.forEach((st, i) => { st.text = lite && TX[st.id] ? TX[st.id] : TEXT_ALL[i]; if (!(lite && DROP[st.id])) STEPS.push(st); }); }
@@ -22444,7 +22446,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       guideWait = null; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; closeMenu();
       if (pet.hidden) return;
       if (quiet) { store.mark('main'); record('guide', 'quiet', ''); return; }   // 小克闭嘴了：主线引导也跳过（算看过）
-      openItem({ kind: 'guide', id: 'main', pages: STEPS, i: i });
+      const seenBefore = new Set(); for (let j = 0; j < i; j++) if (!STEPS[j].cond || safe(STEPS[j].cond)) seenBefore.add(j);   // 从中间接着讲（换了单、读档）：前面讲过的几步照样算进“第几步”
+      openItem({ kind: 'guide', id: 'main', pages: STEPS, i: i, seen: seenBefore });
     }
     function finishGuide(skipped) {
       const was = guideShowing() || !!susp; susp = null; if (guideShowing()) closeBubble(true); if (!was) return;
@@ -22673,10 +22676,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (guideShowing()) { const p = pageOf(cur); if (p && p.wait && safe(() => p.wait(type, d))) { const c = cur, i = c.i; later(p.delay || 500, () => { if (cur === c && c.i === i) nextPage(false); }); } }
       switch (type) {
         case 'reset':
+          const gp = guideShowing() && cur && cur.pages === STEPS ? STEPS[cur.i] : null, back = gp && gp.ov ? STEPS.indexOf(gp) + (gp.id === 'pick' ? 1 : 0) : -1;   // 主线讲合同时换了单：从下一步（在选单那步换的）或原来那一步接着讲，不从头再自我介绍
           gen++; queue.length = 0; deferred.length = 0; for (const k in queuedTip) delete queuedTip[k]; susp = null; guideWait = null; if (cur) closeBubble(true); held = false; resetTrack(); if (s.fresh) saidBuy = {};
           /* 新开局第一次：主线引导。其余情况（续上一单，或在合同墙上直接挑了某一单开局）：这一单借了小克名字之类的话先说，没有再讲合同。
              原来新开局一律不说，从合同墙直接挑“小克理论”时小克一声不吭（用户 2026-12-04：“只是多喝水”那句加回去） */
-          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.fresh && !store.seen('main')) { startGuide(helloFrom()); return; }
+          later(450, () => { const s2 = S(); if (s2.started || !vis($('ovIntro'))) return; if (s2.fresh && !store.seen('main')) { startGuide(back >= 0 ? back : helloFrom()); return; }
             if (!xkSay('deal', 0, { target: SIGN, ok: () => vis($('ovIntro')) && !S().started }) && !s2.fresh) fireTip('taskDeal'); });
           break;
         case 'start':
