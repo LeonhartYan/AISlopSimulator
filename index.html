@@ -565,10 +565,16 @@ li.f-up .tg{background:var(--green);color:var(--white)} li.f-dn .tg{background:v
 .seg-b[aria-pressed="true"]{background:var(--yellow);box-shadow:inset 0 3px 0 rgba(26,20,32,.3)}
 .seg-b.pulse{animation:none}
 /* 表情浓度：四档越来越吵。字下面的小圆点是“放几个”的意思 */
-#emoSeg .seg-b{padding-bottom:9px;--n:0}
+#emoSeg .seg-b{--n:0}
 #emoSeg .seg-b::after{content:"";position:absolute;left:50%;bottom:3px;height:5px;width:calc(var(--n) * 7px);transform:translateX(-50%);background:radial-gradient(circle at 3.5px 2.5px,currentColor 2.1px,transparent 2.6px) 0 0/7px 5px repeat-x;opacity:.55}
 #emoSeg .seg-b:nth-of-type(2){--n:1} #emoSeg .seg-b:nth-of-type(3){--n:3} #emoSeg .seg-b:nth-of-type(4){--n:5}
 #emoSeg .seg-b[aria-pressed="true"]::after{opacity:1}
+/* 档位点放在整排按钮下面（不压字）；按钮和标题用黑体 */
+#emoSeg{overflow:visible;margin-bottom:11px}
+#emoSeg .seg-b:nth-of-type(1){border-radius:8px 0 0 8px} #emoSeg .seg-b:nth-of-type(4){border-radius:0 8px 8px 0}
+#emoSeg .seg-b::after{bottom:auto;top:calc(100% + 7px);color:var(--ink);opacity:.35}
+#emoSeg .seg-b,#emoBox .optk{font-family:var(--f-b);font-weight:700}
+
 #emoSeg .seg-b:nth-of-type(1)[aria-pressed="true"]{background:#d8d0c2}
 #emoSeg .seg-b:nth-of-type(3)[aria-pressed="true"]{background:var(--orange)}
 #emoSeg .seg-b:nth-of-type(4)[aria-pressed="true"]{background:var(--red);color:var(--white)}
@@ -21425,7 +21431,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
 <script>
 /* ===== mods/hello.js ===== */
 /* 附加模块：顶上 TOKEN 牌子正下方的一行“欢迎，XXX”（动漫字体）。
-   名字从哪来：
+   名字从哪来（第一次盖章那一刻定下来，之后再解锁口令、改落款都不变；存进存档，重置进度后重新定）：
      解锁过专属 BGM 的 → 口令里的称呼（gift.js 解开时放进 window.SlopGiftName，并在 window 上派发 'slopgift:name'）；
      没有的话 → 合同上“乙方落款”写的那句（Core.S.studio，太长截成 14 个字）；两个都没有就不显示。
    什么时候显示：盖章开工以后，而且是沉浸式界面（body.lite：TOKEN 底下是空的舞台）。工作台界面那里是通知条，不显示。
@@ -21433,12 +21439,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
 (function () {
   'use strict';
   const CSS = `
-.hello{position:fixed;z-index:29;pointer-events:none;padding:2px 8px 6px 4px;font-family:var(--f-k);font-size:clamp(18px,1.7vw,28px);line-height:1.15;color:var(--yellow);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis;transform:rotate(-3deg);transform-origin:left center;animation:helloIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.hello{position:fixed;z-index:29;pointer-events:none;padding:2px 8px 6px 4px;font-family:var(--f-k);font-size:clamp(22px,2.3vw,36px);line-height:1.15;color:var(--yellow);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis;transform:rotate(-3deg);transform-origin:left center;animation:helloIn .5s cubic-bezier(.3,1.6,.5,1) both}
 .hello[hidden]{display:none}
 .hello b{font-weight:400;color:#fff}
 @keyframes helloIn{from{opacity:0;transform:rotate(-3deg) translateY(-8px) scale(.85)}to{opacity:1;transform:rotate(-3deg)}}
-@media (max-width:760px){.hello{font-size:19px;-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink);max-width:70vw}}
-.hello.hello-side{font-size:14px;-webkit-text-stroke:4px var(--ink);text-shadow:0 2px 0 var(--ink);white-space:normal;line-height:1.2;padding:1px 4px 4px 2px}
+@media (max-width:760px){.hello{font-size:21px;-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink);max-width:70vw}}
+.hello.hello-side{font-size:15px;-webkit-text-stroke:4px var(--ink);text-shadow:0 2px 0 var(--ink);white-space:normal;line-height:1.2;padding:1px 4px 4px 2px}
 .hello.hello-side b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.hello{animation:none}}
 `;
@@ -21449,16 +21455,17 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       window.SlopMods.css('hello', CSS);
       const el = doc.createElement('div'); el.className = 'hello'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
       const nm = doc.createElement('b'); el.append('欢迎，', nm); ($('game') || doc.body).appendChild(el);
-      let shown = '';
+      let shown = '', fixed = '';   /* fixed：开局（第一次盖章）那一刻定下来的称呼，之后不变，跟存档走 */
 
-      const name = () => {
+      const name = () => { if (!fixed && Core.S && Core.S.started) fixed = live(); return fixed; };   // 老存档里没有这一份：读回来时现取一次
+      const live = () => {
         const g = String(window.SlopGiftName || '').trim(); if (g) return g;
         const s = String((Core.S && Core.S.studio) || '').trim(); return s.length > 14 ? s.slice(0, 14) + '…' : s;
       };
       function place() {
         const tok = $('pTok'); if (!tok) return false; const r = tok.getBoundingClientRect(); if (!r.width || !r.height) return false;
         let bot = r.bottom; const per = $('pPer'); if (per) { const q = per.getBoundingClientRect(); if (q.height && q.top < r.bottom) bot = Math.max(bot, q.bottom); }   // 和账期那块并排的话，取两块里低的那条边
-        const top = Math.round(bot + 8), h = el.offsetHeight || 40; let maxW = innerWidth * (innerWidth <= 760 ? 0.7 : 0.44);
+        const top = Math.round(bot + 22), h = el.offsetHeight || 40; let maxW = innerWidth * (innerWidth <= 760 ? 0.7 : 0.44);
         const pr = $('price'); if (pr) { const q = pr.getBoundingClientRect(); if (q.width && q.left > r.left + 40 && q.top < top + h && q.bottom > top) maxW = Math.min(maxW, q.left - r.left - 12); }   // 和中间的指数牌同一高度：写到牌子左边为止，长了就省略
         const box = { l: r.left, r: r.left + 200, t: top, b: top + h }, hit = id => { const e = $(id); if (!e) return false; const q = e.getBoundingClientRect(); return q.width > 0 && q.left < box.r && q.right > box.l && q.top < box.b && q.bottom > box.t; };
         if (!hit('pHp') && !hit('noteBar') && !(pr && hit('price') && maxW < 120)) { el.classList.remove('hello-side'); el.style.left = Math.round(r.left) + 'px'; el.style.top = top + 'px'; el.style.maxWidth = Math.round(Math.max(120, maxW)) + 'px'; return true; }
@@ -21483,7 +21490,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       if (window.ResizeObserver) { const top = doc.querySelector('.top'); if (top) new ResizeObserver(soon).observe(top); }
       setInterval(() => { if (!el.hidden || (Core.S && Core.S.started)) draw(); }, 1500);   // 兜底：界面切换、牌子换行之类没有事件的变化
       draw();
-      MOD.debug = { draw, name, state: () => ({ hidden: el.hidden, text: el.textContent, left: el.style.left, top: el.style.top }) };
+      MOD.save = () => (fixed ? { name: fixed } : null);
+      MOD.load = d => { fixed = d && d.name ? String(d.name) : ''; soon(); };   // d 是 null：重置进度，下次盖章重新定
+      MOD.debug = { draw, name, live, fix: v => { fixed = v || ''; draw(); }, state: () => ({ hidden: el.hidden, text: el.textContent, left: el.style.left, top: el.style.top }) };
     },
   };
   window.SlopMods.register(MOD);
