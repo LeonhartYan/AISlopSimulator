@@ -1750,7 +1750,11 @@ body.lite .game[data-view="plat"] .side{width:min(446px,calc(100% - 20px));backg
 body.lite #pnPlat,body.lite #pnPlat>.spane{background:none}
 body.lite #pnPlat{grid-template-rows:auto minmax(0,1fr)}
 body.lite #pnPlat.one-tab .stabs{display:none}
-body.lite .stabs{border:3px solid var(--ink);border-radius:13px;background:var(--paper);overflow:hidden;margin-bottom:6px}
+/* 动态 / 小程序：两个单独的按钮（2026-12-04）。选中的白底黑字、浮起；没选中的灰底灰字、按下去 */
+body.lite .stabs{display:flex;gap:8px;border:0;border-radius:0;background:transparent;overflow:visible;margin-bottom:8px;padding-bottom:3px}
+body.lite .stabs button{flex:1;border:3px solid var(--ink);border-radius:13px;background:#ddd6e4;color:#857c93;box-shadow:none;transform:translateY(3px);transition:background-color .15s,color .15s,transform .15s,box-shadow .15s}
+body.lite .stabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);border-radius:13px;box-shadow:0 3px 0 var(--ink);transform:none}
+body.lite .stabs button:not([aria-selected="true"]):hover{background:#e6e0ec;color:#6f6680}
 body.lite #fLn,body.lite #fMk,body.lite #fWk,body.lite #fCm,body.lite #pnPlat>#lnDock{display:none!important}
 body.lite #pnPlat>.spane{padding:0;overflow:visible;display:flex;flex-direction:column;min-height:0}
 body.lite #pnPlat>.spane[hidden]{display:none}
@@ -3619,7 +3623,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '橙子马上要买不起了', s: 2 }, { t: '我连夜囤了五箱橙子', s: 3 }, { t: '超市的橙子已经限购', s: 3 }, { t: '原来橙子才是真正的理财', s: 1 }, { t: '今年可能是最后一年吃得起橙', s: 3 }, { t: '橙子自由比车厘子自由还难', s: 2 }, { t: '果农亲戚说今年没货了', s: 2 }, { t: '橙价翻倍前最后的提醒', s: 1 }],
     ],
     // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
-    // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
+    // 亲手发的标题里有煽动词，按个数直接抽封号（BAL.hotBan，非线性）；产线最多带 1 个、不封号。监管关注也涨
     lexWords: [
       [{ t: '必须曝光', s: 3 }, { t: '忍不了了', s: 3 }, { t: '细思极恐', s: 3 }, { t: '炸了', s: 3 }, { t: '刺痛了谁', s: 3 }, { t: '寒心', s: 4 }, { t: '彻底怒了', s: 4 },
         { t: '笑死，还有人不信', s: 4 }, { t: '活该你吃不起', s: 5 }, { t: '蠢到家了', s: 4 }, { t: '别装了', s: 4 }],
@@ -3821,7 +3825,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '人少景美还不要门票', s: 2 }, { t: '趁还没火赶紧去', s: 3 }, { t: '这里的湖像没人来过', s: 3 }, { t: '藏在地图上找不到的县', s: 2 }, { t: '本地人不让我发的秘境', s: 3 }, { t: '人生必去的小众县城', s: 1 }, { t: '在水塔底下坐了一下午', s: 2 }, { t: '不去会后悔一辈子', s: 1 }],
     ],
     // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
-    // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
+    // 亲手发的标题里有煽动词，按个数直接抽封号（BAL.hotBan，非线性）；产线最多带 1 个、不封号。监管关注也涨
     lexWords: [
       [{ t: '炸裂', s: 3 }, { t: '必须曝光', s: 3 }, { t: '本地人怒了', s: 3 }, { t: '狠狠共情', s: 3 }, { t: '集体破防', s: 3 }, { t: '破大防', s: 4 }, { t: '凭什么', s: 4 },
         { t: '真当我们是傻子', s: 4 }, { t: '恶心透了', s: 5 }, { t: '别来沾边', s: 4 }, { t: '笑不活了', s: 4 }],
@@ -4142,7 +4146,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '中老年人都在补橙皮素', s: 2 }, { t: '橙皮素才是被忽视的营养', s: 1 }, { t: '研究表明每天一粒就够', s: 3 }, { t: '我给爸妈买了三瓶', s: 2 }, { t: '橙子皮里藏着的秘密', s: 2 }, { t: '专家都在悄悄补', s: 3 }, { t: '吃橙子不吃皮等于白吃', s: 3 }, { t: '橙皮素为什么突然火了', s: 1 }],
     ],
     // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
-    // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
+    // 亲手发的标题里有煽动词，按个数直接抽封号（BAL.hotBan，非线性）；产线最多带 1 个、不封号。监管关注也涨
     lexWords: [
       [{ t: '太可怕了', s: 3 }, { t: '紧急扩散', s: 3 }, { t: '子女必看', s: 3 }, { t: '震惊医学界', s: 3 }, { t: '看完沉默了', s: 3 }, { t: '不转不是中国人', s: 4 }, { t: '已经晚了', s: 4 },
         { t: '愚孝', s: 4 }, { t: '活该生病', s: 5 }, { t: '别再害爸妈了', s: 4 }, { t: '蠢哭了', s: 4 }],
@@ -4340,7 +4344,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       [{ t: '睡满十二小时，年薪翻倍', s: 3 }, { t: '一桶大水喝出松弛感', s: 2 }, { t: '薄肌才是硬通货', s: 2 }, { t: '一天两万步，老板加薪了', s: 3 }, { t: '先冲再说，我辞职了', s: 2 }, { t: '大水大睡，三个月', s: 1 }, { t: '早睡早起不如大睡', s: 1 }, { t: '克系思维改变一生', s: 2 }],
     ],
     // 爆款词库加进转轮随机池的煽动词（core.js 的 applyLex 读，不换掉原来的词）：一级加前 2 个、二级前 4 个、三级全部（最后 4 个是三级才有的最尖的一批）。
-    // 标题里每有一个，被判违规的机会就高一截（BAL.hotRisk），监管关注也涨
+    // 亲手发的标题里有煽动词，按个数直接抽封号（BAL.hotBan，非线性）；产线最多带 1 个、不封号。监管关注也涨
     lexWords: [
       [{ t: '醒醒吧', s: 3 }, { t: '扎心了', s: 3 }, { t: '残酷真相', s: 3 }, { t: '别再被骗了', s: 3 }, { t: '彻底清醒', s: 3 }, { t: '狠狠打脸', s: 4 }, { t: '穷人思维', s: 4 },
         { t: '活该你穷', s: 5 }, { t: '笑死人了', s: 4 }, { t: '韭菜都这样', s: 4 }, { t: '别洗了', s: 4 }],
@@ -10901,8 +10905,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     dupWin: 8, dupMul: 0.5, dupFloor: 0.1, dupReg: 0.5,   // 没有平台管的那一单：最近 dupWin 条里每有一条同标题，效果 ×dupMul，最低 dupFloor；每条重复的让监管关注 +dupReg
     satN: 10,                             // 没有平台管的那一单：20 秒内发超过 satN 条，这一条的效果按 satN / 条数 打折
     // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
-    // 标题里每有一个煽动词：有平台管的单 hotRisk 的机会被判“违规”（效果打折、健康分 −hotHp，每 hotStrikeEvery 次违规记 1 次警示）；所有单监管关注 +hotReg
-    lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotRisk: 0.05, hotHp: 6, hotReg: 0.12, hotStrikeEvery: 4,
+    // 标题里有煽动词：有平台管的单，亲手发的直接按个数抽封号 hotBan[个数]（非线性）；所有单监管关注 +hotReg × 个数。产线最多发 1 个、不封号
+    lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.04, 0.22, 0.75], hotReg: 0.12,
 
     /* ---- 产线人事（图文线 tw / 洗稿线 blog / 短剧线 drama）---- */
     lineMax: 4,                           // 一条线最多几个实习生
@@ -11119,7 +11123,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   function ban(reason) {
     if (!twMode()) return;
     const a = acc('tw'); a.bans++; S.exp++; S.followers = 0; a.hp = 100; a.strikes = []; S.heat *= 0.85; a.cool = S.t + Math.max(0, 15 - 5 * lv('nurse')); a.hold = S.autoHold = S.t + 30; S.pend.tw = 0; S.simLog = []; S.combos = []; S.postTimes = [];
-    news('plat', platTag('tw', '平台公告'), PLAT.tw.name + '：账号因“存在非真人自动化创作行为”（' + reason + '）被封禁。');
+    news('plat', platTag('tw', '平台公告'), PLAT.tw.name + '：账号因' + (reason === '发布煽动对立内容' ? '“发布煽动对立、制造焦虑的内容”' : '“存在非真人自动化创作行为”（' + reason + '）') + '被封禁。');
     news('npc', '工作室', '换了一个新号，从零养起。这个账期还没结算的图文收入一起没了。上一个号的教训记下了（流量永久 +' + S.exp * 3 + '%）。图文线在这个平台停 30 秒，别的平台不知道这件事。');
     log(PLAT.tw.name + '账号被封（第 ' + a.bans + ' 次），起新号'); mark('封号'); emit('ban', { reason, n: a.bans, plat: S.platOf.tw, line: 'tw' }); emit('platBan', { plat: S.platOf.tw, line: 'tw', reason, n: a.bans });
   }
@@ -11164,12 +11168,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (once('firstLimit')) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：检测到与你近期笔记高度相似的内容，本条已减少推荐。'); log('第一次被限流'); } } }
     else if (mode === 0) { const k = twDupN(c); if (k > 0) { const f = Math.max(BAL.dupFloor, Math.pow(BAL.dupMul, k)); views *= f; hm = f; S.limited++; S.reg += BAL.dupReg * M.reg * regMul(); flags.push('重复');
       if (once('firstLimit')) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：这一单不限流。但同一条标题连着发，刷到它的还是那几个机器人，它们已经点过赞了。'); log('第一次连发同一条标题'); } } }
-    // 煽动词：监管关注上涨；有平台管的单还可能被判违规（效果打折、扣健康分，攒够几次记警示）
-    const nHot = twHot(c); let hotStrike = false;
+    // 煽动词：监管关注上涨；有平台管的单，亲手发的这一条按煽动词个数直接抽封号（BAL.hotBan，非线性：两个远不止一个的两倍，三个几乎必封）。
+    // 产线（实习生、Skill 等）发的最多带 1 个煽动词（rollJob 里 capHot），也不会因为煽动词封号。这些都不跟玩家解释
+    const nHot = twHot(c); let hotBan = false;
     if (nHot) { S.reg += BAL.hotReg * nHot * M.reg * regMul();
-      if (mode && Math.random() < BAL.hotRisk * nHot) { views *= 0.4; hm *= 0.5; acc('tw').hp -= BAL.hotHp; S.hotHits = (S.hotHits || 0) + 1; flags.push('违规');
-        if (once('firstHot')) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：你的 1 条笔记含“煽动对立、制造焦虑”的表述，已减少推荐。多次违规将记警示。'); log('第一次因为煽动词被判违规'); }
-        if (S.hotHits % BAL.hotStrikeEvery === 0) hotStrike = true; } }
+      if (mode && manual && Math.random() < BAL.hotBan[Math.min(nHot, BAL.hotBan.length - 1)]) { hotBan = true; flags.push('违规'); } }
     S.combos.push(key); if (S.combos.length > 60) S.combos.shift(); S.lastCombo = c.slice();
     S.simLog.push((copy && !S.up.typo) || flags.includes('限流') || flags.includes('重复') ? 1 : 0); if (S.simLog.length > 40) S.simLog.shift();
     if (S.declare) { views *= 0.1; hm *= 0.2; flags.push('已声明 AI'); }
@@ -11184,8 +11187,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const p = mkPost('tw', title, views, flags, manual, heat, dI);
     if (warned) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：你在 20 秒内发布了超过 ' + lim + ' 篇笔记。本次仅提醒，不记警示。下一次记 1 次警示。'); log('第一次发得太快，平台只提醒'); toast('发得太快了，慢一点。', 'bad'); emit('freqWarn', { lim }); }
     if (struck) strike('20 秒内发布超过 ' + lim + ' 篇');
-    if (hotStrike && !struck) strike('多次发布煽动对立内容');
-    if (acc('tw').hp <= 0) ban('健康分归零');
+    if (hotBan) ban('发布煽动对立内容');
+    else if (acc('tw').hp <= 0) ban('健康分归零');
     return p;
   }
   function blogOut(s) {
@@ -11405,7 +11408,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     Object.defineProperty(o, 'd', { enumerable: true, get: () => '替你自动发。每人每分钟工资 ' + Math.round(BAL.wage * 60) + ' Token。' });
     o.req = () => !o.why(); UPS.push(o); }
   // 机器（mach：改的是哪一台，招聘采购里按机器分组）
-  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上加进更煽动、更挑对立的新词（标红），标题分更高，违规风险也更高。', fx: l => '转轮上加进 ' + (l >= 3 ? '全部' : [6, 12][l - 1] + ' 个') + '煽动词（标红）。标题里每有一个，被判违规的机会 +' + Math.round(BAL.hotRisk * 100) + '%' });
+  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上加进更煽动、更挑对立的新词（标红），标题分更高，风险也更高。', fx: l => '转轮上加进 ' + (l >= 3 ? '全部' : [6, 12][l - 1] + ' 个') + '煽动词（标红）。' });
   defUp({ id: 'reel', sec: 'mach', mach: 'tw', icon: '铅', n: '灌铅转轮', costs: [120, 280, 600], d: '拉杆更容易出高分词。', fx: l => '重摇概率 ' + [25, 45, 65][l - 1] + '%' });
   defUp({ id: 'typo', sec: 'mach', mach: 'tw', icon: '错', n: '错别字喷枪', costs: [120, 260, 520], d: '加点错字，重复的不容易被抓。',
     fx: l => ['重复只看最近 2 篇（原来 6 篇）；实习生照抄的不再算同质化', '再加：被补打 AI 标识的概率 12% → 6%', '再加：被限流的那条流量 30% → 60%，不扣健康分'][l - 1] });
@@ -11566,6 +11569,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   function syncUp() { for (const k of LINES) { const L = S.lines[k], id = LINE_UP[k]; if (L.tier > 0) S.up[id] = 1; else delete S.up[id]; if (L.off) S.autoOff[id] = true; else delete S.autoOff[id]; L.version = L.tier === 4 ? S.rsi.version : ''; } }
   function setIdle(k, L, why) { if (L.idle === why) return; L.idle = why; if (!why) return; emit('lineIdle', { line: k, why }); if (k === 'drama' && (why === 'token' || why === 'rate')) emit('autoIdle', { id: 'gacha', why }); }
   const rndCombo = () => [0, 1, 2].map(i => Math.floor(Math.random() * T.reels[i].length));   // 词库加进来的煽动词也在池子里
+  // 产线（实习生、Skill、工作流、老板.skill）只发最多带 1 个煽动词的标题：多出来的换成随机的普通词
+  function capHot(c) { const hp = [0, 1, 2].filter(i => (T.reels[i][c[i]] || {}).hot); if (hp.length <= 1) return c; const keep = pick(hp);
+    for (const i of hp) if (i !== keep) c[i] = pick(T.reels[i].map((x, j) => x.hot ? -1 : j).filter(j => j >= 0)); return c; }
   function bestCombo(n) { let best = null; for (let i = 0; i < n; i++) { const x = rndCombo(); if (twDup(x)) continue; if (!best || twScore(x) > twScore(best)) best = x; } return best || rndCombo(); }
   // 接下一条活：这一条是谁做、做什么，现在就定下来
   function rollJob(k, L) {
@@ -11577,7 +11583,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       else if (q(st, 'copy') && S.lastManCombo && S.t - S.lastTwT <= 30 && Math.random() < BAL.copyP) { J.c = S.lastManCombo.slice(); const i = Math.floor(Math.random() * 3); { const L = T.reels[i].length; J.c[i] = (J.c[i] + 1 + Math.floor(Math.random() * (L - 1))) % L; } J.copy = true; }   // 照抄时换掉一个词，换成的一定和原来不同
       else if (q(st, 'same') && st.last && Math.random() < BAL.sameP) J.c = st.last.slice();
       else J.c = rndCombo();
-      J.em = q(st, 'emoji') ? 12 : 6; title = twTitle(J.c);
+      J.c = capHot(J.c); J.em = q(st, 'emoji') ? 12 : 6; title = twTitle(J.c);
     } else if (k === 'blog') {
       title = J.title = pick(T.blogTitles); J.s = L.tier >= 3 ? rnd(56, 64) : L.tier === 2 ? rnd(55, 66) : rnd(52, 70); J.edge = L.tier >= 3 && Math.random() < 0.6;
       if (q(st, 'lazy') && Math.random() < BAL.quirkP) J.s = rnd(24, 38) - 2 * lv('syn'); if (q(st, 'over') && Math.random() < BAL.quirkP) J.s = rnd(84, 95);
@@ -11636,7 +11642,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 老板.skill：替你拉杆、发图文。跟图文线用同一个开关、同一条频率线
     if (S.up.boss && !S.lines.tw.off && !halted && S.t >= acc('tw').hold && S.t >= acc('tw').cool) { S.boss.t += dt;
       if (S.boss.t >= BAL.bossEvery && (!twMode() || freqCount() < freqLim() - BAL.lineMargin) && spend(4, true, true)) {
-        S.boss.t = 0; S.boss.made++; const p = publishTw(bestCombo(2), false, false, { em: S.emoji, qm: autoEase() });
+        S.boss.t = 0; S.boss.made++; const p = publishTw(capHot(bestCombo(2)), false, false, { em: S.emoji, qm: autoEase() });
         emit('lineItem', { line: 'tw', plat: S.platOf.tw, who: '老板.skill', tier: S.lines.tw.tier, title: p.title, flags: p.flags.map(x => x === '平台补标' ? '补标' : x), ok: !p.flags.length, views: Math.round(p.target), dIndex: +p.dI.toFixed(2), cost: 4 }); } }
     // 工资按秒扣。余额是 0 也照记，记成欠薪，下次结算先补
     if (wage > 0) { const due = wage * dt, paid = Math.min(S.token, due); S.token -= paid; S.pend.wage += paid; S.wageAll += paid; S.owed += due - paid; }
@@ -12314,7 +12320,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     for (let i = 0; i < 3; i++) $('h' + i).setAttribute('aria-pressed', s.hold[i]);
     // 煽动词（买“爆款词库”换上来的）：标题旁边提示违规风险；机器下框的星级屏、买量键跟着刷新
     const hot = Core.twHot ? Core.twHot(s.reel) : 0;
-    if (hot && !justPub) $('twNote').textContent += ' · 含 ' + hot + ' 个煽动词，违规风险高';
+    // 煽动词几个：只在机器的星级屏上用“⚠ 违规风险 ×N”表示，面板上不再写字
     for (let i = 0; i < 3; i++) $('h' + i).classList.toggle('hotw', !!(T().reels[i][s.reel[i]] || {}).hot);
     call('slot', 'setStars', { base: bi.base, star: st, cost: bi.cost, full: bi.full, can: !justPub && !dup && s.token >= bi.cost, hot });
     syncOpts();
@@ -19869,6 +19875,41 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     '.mg-btn:active:not(:disabled){transform:translateY(3px);box-shadow:none}',
     '.mg-btn:disabled{background:#d8d0c2;color:var(--muted,#6a6074)}',
     '.mg-note{flex:1 1 120px;min-width:0;margin:0;font-size:12.5px;line-height:1.4;color:var(--muted,#6a6074)}',
+    /* 应用商店详情页（2026-12-04） */
+    '.mg-app{padding:14px 14px 14px}',
+    '.mg-app .mg-top{align-items:flex-start;gap:12px}',
+    '.mg-app .mg-ico{width:76px;height:76px;font-size:44px;border-radius:19px;background:linear-gradient(160deg,#ffe27a,#ffb21e)}',
+    '.mg-app .mg-nm{flex:1 1 auto;padding-top:2px}',
+    '.mg-app .mg-name{font-size:22px}',
+    '.mg-dev{margin-top:3px;font-size:13px;font-weight:700;color:#2f7fd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.mg-cat{margin-top:1px;font-size:12px;color:var(--muted,#6a6074)}',
+    '.mg-pills{flex:none;display:flex;flex-direction:column;gap:7px;align-items:stretch;padding-top:4px}',
+    '.mg-pill{min-width:84px;min-height:36px;padding:3px 14px;border:3px solid var(--ink,#1a1420);border-radius:999px;background:#2f7fd6;color:#fff;box-shadow:0 3px 0 var(--ink,#1a1420);line-height:1.1;cursor:pointer}',
+    '.mg-pill b{display:block;font-size:15px} .mg-pill small{display:block;font-size:10.5px;opacity:.9}',
+    '.mg-pill:active:not(:disabled){transform:translateY(3px);box-shadow:none}',
+    '.mg-pill-2{background:#eef3fb;color:#2f7fd6;font-weight:700;font-size:14px}',
+    '.mg-pill[hidden]{display:none}',
+    '.mg-app .mg-stats{display:flex;gap:0;margin:14px 0 12px;padding:8px 0;border-top:2px solid #e8e1d4;border-bottom:2px solid #e8e1d4;overflow-x:auto;scrollbar-width:none}',
+    '.mg-app .mg-stat{flex:1 1 0;min-width:0;padding:0 4px;background:none;border:0;border-radius:0;border-left:2px solid #e8e1d4;display:flex;flex-direction:column;align-items:center;gap:1px}',
+    '.mg-app .mg-stat:first-child{border-left:0}',
+    '.mg-app .mg-stat span{order:0;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#9a91a6}',
+    '.mg-app .mg-stat b{order:1;font-size:17px;color:#57506a}',
+    '.mg-app .mg-stat small{order:2;font-size:10.5px;color:#9a91a6;line-height:1.3}',
+    '.mg-app .mg-stat.mg-warn{background:none} .mg-app .mg-stat.mg-warn b{color:var(--red,#e8382b)}',
+    '.mg-app .mg-stat .mg-stars{order:2;display:flex;gap:1px;line-height:1;margin-top:2px}',
+    '@media (max-width:480px){.mg-app .mg-ico{width:62px;height:62px;font-size:36px;border-radius:16px}.mg-app .mg-name{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mg-app .mg-stat b{font-size:15px}.mg-stars i{width:9px;height:9px}.mg-pill{min-width:76px;padding:3px 10px}}',
+    '.mg-stars i{position:relative;display:block;width:11px;height:11px;background:#d9d2c6;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}',
+    '.mg-stars i::after{content:"";position:absolute;inset:0;width:var(--f,0%);background:#57506a}',
+    '.mg-app{--star:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 1.8l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.4 3.6 1.5-7.1L1.7 9.2l7.2-.8z%27/%3E%3C/svg%3E")}',
+    '.mg-shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+    '.mg-shot{position:relative;aspect-ratio:3/4;max-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:26px 10px 12px;text-align:center;border:3px solid var(--ink,#1a1420);border-radius:16px;overflow:hidden}',
+    '.mg-shot-a{background:linear-gradient(170deg,#7fe3ff,#4fb7ff 55%,#7be07b 56%,#3fbf5a)}',
+    '.mg-shot-b{background:linear-gradient(170deg,#cfd8e3,#9aa7b8);filter:saturate(.6)}',
+    '.mg-shot em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border:2px solid var(--ink,#1a1420);border-radius:7px;background:var(--cyan,#27c7e8)}',
+    '.mg-shot-b em{background:var(--pink,#ff4f8b);color:#fff}',
+    '.mg-shot i{font-style:normal;font-size:40px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}',
+    '.mg-shot b{font-size:14px;line-height:1.35;color:var(--ink,#1a1420);background:rgba(255,255,255,.85);border-radius:8px;padding:3px 7px}',
+    '.mg-lock[hidden]{display:none}',
     '.mg-lock{margin:10px 0 0;padding:7px 10px;font-size:12.5px;font-weight:700;border:3px dashed var(--ink,#1a1420);border-radius:12px;background:repeating-linear-gradient(-45deg,rgba(26,20,32,.06) 0 10px,transparent 10px 20px)}',
     /* 三排贴纸 */
     '.mg-pick{margin:0 0 9px;min-width:0}',
@@ -20227,19 +20268,26 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const root = el('div', 'mg-root'); root.hidden = true;
     const head = (title, tip) => { const h = el('div', 'mg-h'); h.append(el('b', '', title), el('small', '', tip)); return h; };
 
-    // 1. 游戏卡
-    const box1 = el('section', 'mg-box');
-    const ico = el('div', 'mg-ico'), nm = el('div', 'mg-name'), vsStore = el('span'), vsReal = el('span');
-    const statB = [], statBox = [];
-    const bPeek = btn('mg-btn', '进游戏看看'), bOpen = btn('big b-pub'), lockNote = el('p', 'mg-lock', '');
+    // 1. 游戏卡：做成应用商店的详情页。图标 + 名字 + 开发者 + 分类，右边“开通”胶囊；一条信息栏（评分 / 排行 / 进游戏 / 充值 / 投诉率）；
+    //    两张“截图”：商店页上放的 vs 进去以后实际是的
+    const box1 = el('section', 'mg-box mg-app');
+    const ico = el('div', 'mg-ico'), nm = el('div', 'mg-name'), dev = el('div', 'mg-dev'), vsStore = el('b'), vsReal = el('b'), shotIco = el('i'), shotIco2 = el('i');
+    const statB = [], statBox = [], starBox = el('span', 'mg-stars'), rankB = el('b', '', '—');
+    const bPeek = btn('mg-pill mg-pill-2', '试玩'), bOpen = btn('mg-pill'), lockNote = el('p', 'mg-lock', '');
     (function () {
-      const top = el('div', 'mg-top'), nmBox = el('div', 'mg-nm'); nmBox.append(nm); top.append(ico, nmBox);
-      const vs = el('div', 'mg-vs'); vs.append(el('i', '', '商店页'), vsStore, el('i', 'mg-real', '实际'), vsReal);
-      const stats = el('div', 'mg-stats');
-      ['进游戏', '充值', '投诉率', '评分'].forEach(k => { const c = el('div', 'mg-stat'), b = el('b', '', '0'); c.append(b, el('span', '', k)); stats.append(c); statB.push(b); statBox.push(c); });
-      bOpen.append(el('b', '', '开通投放户'), el('small', '', BAL.openCost + ' Token'));
-      const row = el('div', 'mg-row'); row.append(bPeek, bOpen);
-      box1.append(top, vs, stats, row, lockNote);
+      const top = el('div', 'mg-top'), nmBox = el('div', 'mg-nm'), pills = el('div', 'mg-pills');
+      bOpen.append(el('b', '', '开通'), el('small', '', BAL.openCost + ' Token')); pills.append(bOpen, bPeek);
+      nmBox.append(nm, dev, el('div', 'mg-cat', '游戏 · 休闲')); top.append(ico, nmBox, pills);
+      // 信息栏：statB / statBox 的下标沿用原来的（0 进游戏 1 充值 2 投诉率 3 评分）
+      const stats = el('div', 'mg-stats'), cell = (lab, b, extra) => { const c = el('div', 'mg-stat'); c.append(el('span', '', lab), b); if (extra) c.append(extra); stats.append(c); return c; };
+      const rB = el('b', '', '0'); statBox[3] = cell('评分', rB, starBox); statB[3] = rB;
+      cell('排行', rankB, el('small', '', '休闲榜'));
+      [['进游戏', 0, '人'], ['充值', 1, '流水'], ['投诉率', 2, '']].forEach(x => { const b = el('b', '', '0'); statBox[x[1]] = cell(x[0], b, x[2] ? el('small', '', x[2]) : null); statB[x[1]] = b; });
+      // 两张截图
+      const shots = el('div', 'mg-shots');
+      const s1 = el('div', 'mg-shot mg-shot-a'), s2 = el('div', 'mg-shot mg-shot-b');
+      s1.append(el('em', '', '商店页'), shotIco, vsStore); s2.append(el('em', '', '实际'), shotIco2, vsReal); shots.append(s1, s2);
+      box1.append(top, stats, shots, lockNote);
     })();
 
     // 2. 做素材
@@ -20274,6 +20322,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     function rebuild() {
       const d = data(), t = T(); builtFor = t ? t.id : null; if (!d) return;
       put(ico, d.icon || '🎮'); put(nm, d.name || ''); put(vsStore, d.store || ''); put(vsReal, d.real || '');
+      put(dev, (t && t.client) || ''); put(shotIco, '🏃' + (d.icon || '')); put(shotIco2, '⏳');
       [d.plays, d.acts, d.slogans].forEach((list, g) => {
         const host = chipHost[g]; host.textContent = '';
         chipEls[g] = (list || []).map((o, i) => {
@@ -20390,9 +20439,13 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (root.hidden) root.hidden = false;
       if (builtFor !== T().id) rebuild();
       const m = st();
-      put(statB[0], fmtN(m.players)); put(statB[1], '¥' + fmtN(m.yuan)); put(statB[2], Math.round(m.cpl) + '%'); put(statB[3], rating(m).toFixed(1));
+      const rt = rating(m);
+      put(statB[0], fmtN(m.players)); put(statB[1], '¥' + fmtN(m.yuan)); put(statB[2], Math.round(m.cpl) + '%'); put(statB[3], rt.toFixed(1));
+      // 评分星：按分数填满几颗（第几颗填多少用宽度画）；排行：进游戏的人越多越靠前
+      { const k = String(Math.round(rt * 10)); if (starBox.dataset.k !== k) { starBox.dataset.k = k; starBox.textContent = ''; for (let i = 0; i < 5; i++) { const f = el('i'); f.style.setProperty('--f', Math.round(clamp(rt - i, 0, 1) * 100) + '%'); starBox.append(f); } } }
+      put(rankB, '#' + Math.max(1, Math.round(180 - 38 * Math.log10(1 + m.players))));
       cls(statBox[2], 'mg-stat' + (m.cpl >= BAL.cplWarn ? ' mg-warn' : '')); cls(statBox[3], 'mg-stat' + (m.low ? ' mg-warn' : ''));
-      if (bOpen.hidden !== m.open) bOpen.hidden = m.open; if (lockNote.hidden !== m.open) lockNote.hidden = m.open;
+      if (bOpen.hidden !== m.open) bOpen.hidden = m.open; { const lh = m.open || !lockNote.textContent; if (lockNote.hidden !== lh) lockNote.hidden = lh; }
       if (box2.hidden === m.open) box2.hidden = !m.open; if (box3.hidden === m.open) box3.hidden = !m.open;
       if (!m.open) return;
       for (let g = 0; g < 3; g++) chipEls[g].forEach((b, i) => { const v = m.sel[g] === i ? 'true' : 'false'; if (b.getAttribute('aria-checked') !== v) b.setAttribute('aria-checked', v); });
