@@ -1457,6 +1457,9 @@ img,svg,canvas{-webkit-user-drag:none}
 @keyframes camtipIn{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
 @media (prefers-reduced-motion:reduce){.camtip{animation:none}}
 
+/* 结局页的白条按钮（第一次输才有）：和“重接这一单”并排，窄屏时上下排 */
+.endcard .rc-btns{flex-wrap:wrap} #iouBtn[hidden]{display:none}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -2285,7 +2288,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       <div class="kv" id="endKv"></div>
       <details class="end-log" id="endLog"><summary class="end-h">这件事是怎么发生的<i id="endLogN"></i></summary><ul class="tl" id="endTl"></ul></details>
     </div>
-    <div class="rc-btns"><button class="big b-pub" id="again"><b id="againB">看下一单的合同</b><small id="againS"></small></button></div>
+    <div class="rc-btns"><button class="big b-spin" id="iouBtn" hidden><b>打白条</b><small id="iouS"></small></button><button class="big b-pub" id="again"><b id="againB">看下一单的合同</b><small id="againS"></small></button></div>
   </div>
 </div>
 
@@ -9857,6 +9860,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     cutGap: 30,                           // 辟谣和“清朗”清理这两种砍热度的事，至少隔这么多秒
     regCut: 0.8,                          // “清朗”清理后热度剩下的比例
     healthRegen: 5, internDupHp: 4, dupHp: 8,   // 健康分：每过一个账期回多少；实习生 / 你自己发重复被限流各扣多少
+    iouTok: 1000,                        // 第一次输的时候“打白条”：无偿援助这么多 Token，回到倒数第二个账期接着做（整局一次）
     rescueDrop: 30, rescueTok: 300,       // 指标比本单最高点低这么多时，甲方追加一次预算
     prepay: 500, prepayDrama: 600, dramaGrant: 600,        // 预付；带着已解锁的抽卡台开局时的预付
     dupWin: 8, dupMul: 0.5, dupFloor: 0.1, dupReg: 0.5,   // 没有平台管的那一单：最近 dupWin 条里每有一条同标题，效果 ×dupMul，最低 dupFloor；每条重复的让监管关注 +dupReg
@@ -9962,7 +9966,8 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       heat: 0, blogPts: 0, index: 100, peak: 100, milestone: 100, rumor: 0, rumorHits: 0, mockUntil: 0,
       acct: mkAccts(), platOf: Object.assign({}, PLAT_DEF), li: { shift: 0, next: null, at: 0 }, exp: 0, haltUntil: 0,
       lines: { tw: mkLine(), blog: mkLine(), drama: mkLine() }, rsi: { on: false, version: 'v1.0', gen: 0, vj: 0 }, boss: { t: 0, made: 0 }, owed: 0, wageAll: 0, nManAll: 0, alumni: [],
-      discern: 2, pollution: 0, reg: 0, regStage: 0, stateCd: 0, aiDefUsed: false,
+      discern: 2, pollution: 0, reg: 0, regStage: 0, stateCd: 0, aiDefUsed: false, iou: 0,   /* iou：白条。0 还没输过；1 第一次输了、结局页上摆着白条；2 用掉了或者没要（之后再输就没有了） */
+     
       posts: [], active: [], nPost: { tw: 0, blog: 0, drama: 0 }, nMan: 0, nAuto: 0, recentMan: [],
       limited: 0, combo: 0, comboT: 0,
       up: {}, un: { cm: true, mk: false, nw: true, blog: false, drama: false },
@@ -10297,7 +10302,16 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   }
   // 失败页写“最高到过 X，差 Y 点”：两个数用同一个取整，加起来是 200
   function endInfo() { const win = !!S.done, peakShown = Math.min(win ? 200 : 199, Math.round(S.peak)); return { win, peak: peakShown, gap: Math.max(0, 200 - peakShown), last: S.taskIdx >= TASKS.length - 1, next: TASKS[S.taskIdx + 1] || null }; }
-  function endGame(win) { S.done = win; S.failed = !win; paused = true; emit('end', endInfo()); }
+  function endGame(win) { S.done = win; S.failed = !win; paused = true; if (!win && !S.iou) S.iou = 1; emit('end', endInfo()); }
+  // 打白条：只在第一次输、结局页还摆着的时候能用。Token 加上，账期拨回倒数第二个，接着跑
+  function iou() {
+    if (!S.failed || S.done || S.iou !== 1) return false;
+    S.iou = 2; S.failed = false; S.token += BAL.iouTok; S.period = Math.max(1, M.deadline - 1); S.periodT = 0; S.epThisPeriod = 0; S.perStartIdx = S.index; S.setMode = null; paused = false;
+    news('flash', '模型厂商', '检测到您的项目即将交付失败。作为尊贵的老用户，已为您开通「Token 白条」：无偿援助 ' + BAL.iouTok + ' Token，不计利息，不用还。甲方那边也替您打过招呼了，从第 ' + S.period + ' 账期接着算。本服务每位用户限一次。');
+    log('打了白条：模型厂商无偿援助 ' + BAL.iouTok + ' Token，回到第 ' + S.period + ' 账期');
+    toast('白条到账 ' + BAL.iouTok + ' Token，回到第 ' + S.period + ' 账期。只此一次。', 'good');
+    emit('iou', { tok: BAL.iouTok, period: S.period }); return true;
+  }
 
   /* ---------- 招聘采购：升级表 ----------
      每一项：id、sec（商店的哪一区：line 产线人事 / mach 机器 / plan 套餐 / acct 账号与风控 / end 终局）、n 名字、icon 一个字的图标、
@@ -10734,12 +10748,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   // 上一单带到下一单的东西：产线（实习生、Skill、工作流、RSI 的版本）、所有升级的等级、解锁的机器、养号经验、已经造成的污染。Token 不带（甲方不同，账不同）。
   function carry() {
     const lines = {}; for (const k of LINES) { const L = S.lines[k]; lines[k] = { tier: L.tier, staff: L.staff.map(x => ({ name: x.name, made: x.made, quirk: x.quirk, q: x.q })), skill: L.skill, off: L.off, madeAll: L.madeAll, data: L.data }; }
-    return { platOf: Object.assign({}, S.platOf), joined: PLAT_IDS.filter(id => S.acct[id].joined), up: Object.assign({}, S.up), lines, rsi: Object.assign({}, S.rsi), alumni: S.alumni.slice(), nManAll: S.nManAll, wageAll: S.wageAll, un: { blog: S.un.blog, drama: S.un.drama }, rateCap: S.rateCap, exp: S.exp, pollution: S.pollution, studio: S.studio, handledAll: (S.handledAll || 0) + S.handled, spentAll: (S.spentAll || 0) + S.spent };
+    return { platOf: Object.assign({}, S.platOf), joined: PLAT_IDS.filter(id => S.acct[id].joined), up: Object.assign({}, S.up), lines, rsi: Object.assign({}, S.rsi), alumni: S.alumni.slice(), nManAll: S.nManAll, wageAll: S.wageAll, un: { blog: S.un.blog, drama: S.un.drama }, rateCap: S.rateCap, exp: S.exp, pollution: S.pollution, studio: S.studio, iou: S.iou ? 2 : 0, handledAll: (S.handledAll || 0) + S.handled, spentAll: (S.spentAll || 0) + S.spent };
   }
   function newGame(idx, c) {
     idx = clamp(idx || 0, 0, TASKS.length - 1); T = TASKS[idx]; M = Object.assign({}, MOD0, T.mods || {});
     S = newState(); S.taskIdx = idx; paused = true;
-    if (c) { const cu = c.un || {}; S.up = Object.assign({}, c.up); S.un.blog = !!cu.blog; S.un.drama = !!cu.drama; S.rateCap = c.rateCap || 480; S.exp = c.exp || 0; S.pollution = c.pollution || 0; S.studio = c.studio || ''; S.handledAll = c.handledAll || 0; S.spentAll = c.spentAll || 0;
+    if (c) { const cu = c.un || {}; S.up = Object.assign({}, c.up); S.un.blog = !!cu.blog; S.un.drama = !!cu.drama; S.rateCap = c.rateCap || 480; S.exp = c.exp || 0; S.pollution = c.pollution || 0; S.studio = c.studio || ''; S.iou = c.iou ? 2 : 0; S.handledAll = c.handledAll || 0; S.spentAll = c.spentAll || 0;
       for (const id of c.joined || []) if (S.acct[id]) S.acct[id].joined = true; for (const k of LINES) { const id = c.platOf && c.platOf[k]; if (PLATS[id] && PLATS[id].line === k && S.acct[id].joined) S.platOf[k] = id; }
       S.nManAll = c.nManAll || 0; S.wageAll = c.wageAll || 0; S.alumni = (c.alumni || []).slice(); if (c.rsi) Object.assign(S.rsi, c.rsi);
       for (const k of LINES) { const L = S.lines[k], o = c.lines && c.lines[k];
@@ -10797,7 +10811,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
-    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
+    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, activeStrikes, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
   };
 })();
 
@@ -11942,7 +11956,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     af.style.setProperty('--hm', showHuman ? (at + 0.5).toFixed(2) + 's' : '99999s');   // 那一句出来的同时，前面的字幕退后
     // 按钮说的就是点下去会看到的东西：都是先回到合同，盖章之前不计时
     $('againB').textContent = !win ? '重接这一单' : d.next ? '看下一单的合同' : '从第 1 单重新开张';
-    $('againS').textContent = !win ? '从这一单开头重来' : d.next ? '第 ' + (s.taskIdx + 2) + ' 单 · 甲方：' + d.next.client : nAll + ' 单都交付了 · 从头再来';
+    const iouOk = !win && s.iou === 1; $('iouBtn').hidden = !iouOk;   // 第一次输：多一个白条（Core.iou），整局只给这一次
+    if (iouOk) $('iouS').textContent = '无偿援助 ' + Core.BAL.iouTok + ' Token · 回到第 ' + Math.max(1, Core.mods.deadline - 1) + ' 账期接着做';
+    $('againS').textContent = !win ? (iouOk ? '从这一单开头重来 · 白条就不给了' : '从这一单开头重来') : d.next ? '第 ' + (s.taskIdx + 2) + ' 单 · 甲方：' + d.next.client : nAll + ' 单都交付了 · 从头再来';
     $('ovEnd').hidden = false; ov.scrollTop = 0; Au.sfx(win ? 'win' : 'fail');
   }
 
@@ -12210,9 +12226,12 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     $('btnContract').addEventListener('click', openContract);
     for (const id of ['contractClose', 'contractBack']) $(id).addEventListener('click', () => { closeContract(); Au.sfx('click'); });
     $('ovContract').addEventListener('click', e => { if (e.target === $('ovContract')) closeContract(); });
+    $('iouBtn').addEventListener('click', () => {   // 打白条：关掉结局页，回到图文机接着做
+      if (!Core.iou()) return; $('ovEnd').hidden = true; endInfo = null; go('slot', true); Au.sfx('click');
+    });
     $('again').addEventListener('click', () => {
-      $('ovEnd').hidden = true; const d = endInfo || {}, idx = S().taskIdx;
-      if (!d.win) reset(idx, curCarry); else if (d.next) reset(idx + 1, Core.carry()); else reset(0, null);
+      $('ovEnd').hidden = true; const d = endInfo || {}, idx = S().taskIdx, iouWas = S().iou;
+      if (!d.win) { reset(idx, curCarry); if (iouWas) S().iou = 2; } else if (d.next) reset(idx + 1, Core.carry()); else reset(0, null);
       $('ovIntro').hidden = false; $('ovIntro').scrollTop = 0;
     });
     document.addEventListener('pointerdown', () => Au.init(), { once: true });
