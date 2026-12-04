@@ -10906,8 +10906,6 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
     // 标题里有煽动词：有平台管的单，亲手发的直接按个数抽封号 hotBan[个数]（非线性）；所有单监管关注 +hotReg × 个数。产线最多发 1 个、不封号
     lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.04, 0.22, 0.75], hotReg: 0.12,
-    // 短剧情节的品级是活的（用户 2026-12-04 定的）：这一单里某个情节拍的集数比所有情节（含梗牌）的平均多 tropeStep 集，降一档；少 tropeStep 集，升一档。亲手拍的、产线拍的都算。1 N / 2 R / 3 SR / 4 SSR
-    tropeStep: 2,
 
     /* ---- 产线人事（图文线 tw / 洗稿线 blog / 短剧线 drama）---- */
     lineMax: 4,                           // 一条线最多几个实习生
@@ -11226,7 +11224,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     if (once('firstEp')) { news('flash', '快讯', P.name + '新上线一部以“' + T.item + '”为题材的短剧，单集播放破万。片头标注：AI 辅助制作。'); log('第一集短剧上线'); }
     if (ep === 4 && once('nine')) toast('工具最多支持 9 个角色。第 10 位主演已删除。', 'info');
     if (ep === 6 && once('aiface')) news('hot', '热搜', '#AI脸 生理性厌恶#　热');
-    const fs = SH.findSub ? SH.findSub(sub, T.item) : null; if (fs) useSet(fs.tr.t, fs.set);   // 这一单这个情节的这套标题用过一次了（亲手拍的、产线拍的都算）
+    const fs = SH.findSub ? SH.findSub(sub, T.item) : null; if (fs) { useSet(fs.tr.t, fs.set); shotTrope(fs.tr.t); }   // 这一单这个情节的这套标题用过一次了，它降一档、冷门的补上来（亲手拍的、产线拍的都算）
     emit('episode', { post: p, ep, q, patch, manual, parts: parts || null, sub, tired, trope: fs ? fs.tr.t : '', set: fs ? fs.set : 0 });
     if (!lg && (bad || patch)) hpHit('drama', (bad ? BAL.badEpHp : 0) + (patch ? BAL.patchHp : 0), bad ? '多集画面崩坏' : '主演的脸前后不一致');
     return p;
@@ -11245,11 +11243,23 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     return best.length ? pick(best) : 0;
   }
   function useSet(t, set) { if (!S.tropeSets || typeof S.tropeSets !== 'object') S.tropeSets = {}; const a = Array.isArray(S.tropeSets[t]) ? S.tropeSets[t] : (S.tropeSets[t] = []); a.push(set | 0); if (a.length > 40) a.shift(); }
-  // 情节现在是第几档：和这一单所有情节的平均拍摄集数比，多拍的往下掉，少拍的往上升（BAL.tropeStep 集一档），夹在 1–4
-  function plotTier(tr) {
-    const ts = S.tropeSets || {}, all = SH.TROPES.concat(SH.MEMES || []), n = t => Array.isArray(ts[t]) ? ts[t].length : 0;
-    const avg = all.reduce((a, x) => a + n(x.t), 0) / Math.max(1, all.length), shift = clamp(Math.round((avg - n(tr.t)) / BAL.tropeStep), -3, 3);
-    return { s: clamp(tr.s + shift, 1, 4), shift };
+  /* 情节的品级是活的（用户 2026-12-04 定的）：1 N / 2 R / 3 SR / 4 SSR，情节和梗牌一起算，亲手拍的、产线拍的都算。
+     拍一集，这个情节降一档（N 不再往下掉）；同时比它原来那档低的每一档里，最冷门的那个各升一档——SR 拍了：它掉到 R，某个 R 升 SR，某个 N 升 R。
+     最冷门：拍得最少的；一样少就挑最久没拍的；再一样就随机。S.tropeTier 记现在的档（没记的按 shared.js 里本来那档），S.tropeLast 记每个情节上一次是第几集拍的 */
+  const plotAll = () => SH.TROPES.concat(SH.MEMES || []), objOf = k => (S[k] && typeof S[k] === 'object' && !Array.isArray(S[k])) ? S[k] : (S[k] = {});
+  function plotTier(tr) { const v = objOf('tropeTier')[tr.t], s = typeof v === 'number' ? clamp(Math.round(v), 1, 4) : tr.s; return { s, shift: s - tr.s }; }
+  function shotTrope(t) {
+    const all = plotAll(), tr = all.find(x => x.t === t); if (!tr) return null;
+    const tier = objOf('tropeTier'), last = objOf('tropeLast'), ts = S.tropeSets || {}, cur = x => plotTier(x).s, old = cur(tr);
+    S.tropeShots = (S.tropeShots | 0) + 1; last[t] = S.tropeShots;
+    if (old <= 1) return { down: null, up: [] };
+    tier[t] = old - 1; const moved = [t], n = x => Array.isArray(ts[x.t]) ? ts[x.t].length : 0, l = x => last[x.t] || 0;
+    for (let k = old - 1; k >= 1; k--) {
+      let c = all.filter(x => !moved.includes(x.t) && cur(x) === k); if (!c.length) continue;
+      const lo = Math.min(...c.map(n)); c = c.filter(x => n(x) === lo); const lo2 = Math.min(...c.map(l)); c = c.filter(x => l(x) === lo2);
+      const w = pick(c); tier[w.t] = k + 1; moved.push(w.t);
+    }
+    return { down: t, up: moved.slice(1) };
   }
   const PLOT_RAR = ['N', 'N', 'R', 'SR', 'SSR'], plotTxt = tr => tr.meme ? '沙雕梗' : ['', '冷门', '常见', '最狗血'][tr.s] || '';
   // 牌上的 s 是现在这一档（质量分按它算），base 是情节本来那一档；text：拍烂了（降了档）/ 稀缺（升了档）/ 本来的说法
@@ -11267,7 +11277,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       for (const c of cards) { c.rar = c.fingers === 5 && !c.extra ? 'SSR' : c.fingers === 5 ? 'SR' : c.fingers === 6 ? 'R' : 'N'; c.text = (c.fingers === 5 ? '五根手指' : c.fingers + ' 根手指') + (c.extra ? '，' + c.extra : ''); }
     } else if (step === 1) {
       const pool = SH.TROPES.slice().sort(() => Math.random() - 0.5);
-      for (let i = 0; i < 10; i++) cards.push(plotCard(pool[i % pool.length]));   // 品级按 plotTier：拍多了的降档，拍少了的升档
+      for (let i = 0; i < 10; i++) cards.push(plotCard(pool[i % pool.length]));   // 品级按 plotTier：拍一集降一档，冷门的补上来
       // 沙雕梗牌：每张牌有 BAL.plan.meme[档位] 的机会换成一张梗牌（免费版 2%，十连里出现一张的机会约 18%；最高档 30%，十连里平均三张）。本来是 SSR，拍多了一样掉档
       { const memes = SH.MEMES || [], rate = planOdds().meme; if (memes.length && rate > 0) for (let i = 0; i < 10; i++) if (Math.random() < rate) cards[i] = plotCard(pick(memes)); }
       // 情节也有保底：第 3 次必出一张没撞过、现在是 SR 及以上的情节（没有就挑现在档位最高的那个）
@@ -11898,7 +11908,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
-    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN,
+    on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN, plotTier, shotTrope,
   };
 })();
 
