@@ -1438,6 +1438,13 @@ img,svg,canvas{-webkit-user-drag:none}
 @keyframes ribCf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.4)}35%{opacity:1;transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * .5)) scale(1)}100%{opacity:0;transform:translate(calc(var(--x) * 1.25),calc(var(--y) + 300px)) rotate(var(--r)) scale(.9)}}
 @media (prefers-reduced-motion:reduce){ .rib *{animation-duration:.01s!important;animation-delay:0s!important} }
 
+/* 合同页的订单列表：每一单都写出甲方和一句话，还没解锁的也写 */
+.ladder span{align-items:start}
+.ladder span i{grid-row:1/4;align-self:center}
+.ladder span small{grid-column:2;font-size:10px;line-height:1.35;color:inherit;opacity:.85}
+.ladder span em{grid-column:2}
+.ladder span.lock{color:#6b6278}
+
 /* ===== lite.css ===== */
 /* ============================================================================
    简化版界面（body.lite，默认开；网址带 ?ui=full 是原来的完整界面）
@@ -1931,7 +1938,7 @@ body.lite:not(.land) .price .rumor .rbar,body.ut .top>.price .rumor .rbar{flex:1
 /* 迷你播放器：长一点，两边留白多一点 */
 @media (min-width:1280px){ body.ut .game .top>.mu-mini,body.ut .top>.mu-mini{flex:none;width:clamp(270px,21vw,360px);padding:3px 12px 3px 9px;gap:7px} }
 /* 没有封面图时代替封面的那个字：和旁边歌名同一种字体 */
-.mu-mini .mu-mcv,body.ut .mu-mini .mu-mcv,.mu-cover{font-family:var(--f-b);font-weight:800}
+.mu-mini .mu-mcv,body.ut .mu-mini .mu-mcv,.mu-cover{font-family:var(--f-d);font-weight:400}
 /* 弹幕里的通知（系统消息）用黑体加粗：标题字体又窄又长，跑起来看不清 */
 body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spacing:0}
 
@@ -3534,7 +3541,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       float rw = fwidth(r) + 0.01;
       col += uRimColor * smoothstep(0.66 - rw, 0.66 + rw, r) * uRim * (0.35 + 0.65 * lit);
       col += uEmissive;
-      if(uGlow > 0.0){ vec3 gold = vec3(1.0, 0.8, 0.25); col = col * (1.0 + 0.6 * uGlow) + gold * smoothstep(0.25, 0.9, r) * 1.7 * uGlow + gold * 0.14 * uGlow; }   // 能按的零件：本色变亮，边上一圈金光
+      if(uGlow > 0.0){ vec3 gold = vec3(1.0, 0.82, 0.3); col = col * (1.0 + 1.7 * uGlow) + col * col * 0.6 * uGlow + gold * 0.2 * uGlow + gold * smoothstep(0.55, 0.95, r) * 0.35 * uGlow; }   // 能按的零件：整块材质亮起来、带一点金，边上只留一点点金光
       if(uGray > 0.0){ float lum = dot(col, vec3(0.299, 0.587, 0.114)); col = mix(col, vec3(lum * 0.62 + 0.24), uGray); }   // 没解锁的机器：褪成灰的
       gl_FragColor = vec4(col, alpha);
     }`;
@@ -10791,9 +10798,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function haloOf(g, obj) {
     if (g.halo) return g.halo; if (!haloTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
       gr.addColorStop(0, 'rgba(255,236,150,1)'); gr.addColorStop(0.35, 'rgba(255,205,60,.75)'); gr.addColorStop(0.7, 'rgba(255,175,30,.25)'); gr.addColorStop(1, 'rgba(255,170,20,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); haloTex = new THREE.CanvasTexture(c); }
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0 })); sp.renderOrder = 5; sp.raycast = () => {}; sp.userData.noOutline = true;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0 })); sp.renderOrder = 5; sp.raycast = () => {}; sp.userData.noOutline = true; sp.userData.noFit = true;
     obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3()), ws = obj.getWorldScale(new THREE.Vector3());
-    const d = Math.max(size.x, size.y, size.z) * 3.2; obj.worldToLocal(c); sp.position.copy(c); sp.scale.set(d / (ws.x || 1), d / (ws.y || 1), 1); sp.visible = false; obj.add(sp); g.halo = sp; return sp;
+    const d = Math.max(size.x, size.y, size.z) * 1.9; obj.worldToLocal(c); sp.position.copy(c); sp.scale.set(d / (ws.x || 1), d / (ws.y || 1), 1); sp.visible = false; obj.add(sp); g.halo = sp; return sp;
   }
   // 整台机器在画面上占的框（画布里的像素，不裁到画布里面）。包围盒只算一次：机器不会挪
   function modelRect(name) {
@@ -10863,11 +10870,13 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       base.position.set(X[name], name === 'street' ? -0.16 : -0.115, 0); base.userData.noOutline = name !== 'street' ? false : false; scene.add(base); T.outline(base, { thickness: 0.03 }); bases[name] = base;
     }
   }
+  const sBox = new THREE.Box3();
+  function solidBox(o, inv) { o.updateMatrixWorld(true); o.traverse(c => { if (!c.isMesh || c.isSprite || c.userData.noFit || !c.geometry) return; for (let p = c; p && p !== o; p = p.parent) if (!p.visible) return; if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); sBox.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld).applyMatrix4(inv); fBox.union(sBox); }); }
   function focusBox(name) {
     const m = models[name]; fBox.makeEmpty(); if (!m) return fBox; const objs = m.focus || (m.interactive || []).map(i => i.object);
     // 按机器摆好时的位置算（开场动画里机器可能还在半空、缩着），所以先换到机器自己的坐标里，再放回它该在的地方
     m.group.updateMatrixWorld(true); const inv = m.group.matrixWorld.clone().invert();
-    for (const o of objs) { if (!o) continue; if (o.isBox3) { fBox.union(o); continue; } let vis = true; for (let p = o; p && p !== m.group; p = p.parent) if (!p.visible) { vis = false; break; } if (vis) fBox.union(pBox.setFromObject(o).applyMatrix4(inv)); }
+    for (const o of objs) { if (!o) continue; if (o.isBox3) { fBox.union(o); continue; } let vis = true; for (let p = o; p && p !== m.group; p = p.parent) if (!p.visible) { vis = false; break; } if (vis) solidBox(o, inv); }
     if (!fBox.isEmpty()) fBox.translate(pV.set(X[name], 0, 0));
     return fBox;
   }
@@ -10887,7 +10896,9 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
   function fitAll() { const r = canvas.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; scene.updateMatrixWorld(true); for (const n in FIT) fitStation(n, r.width, r.height); }
   // 盖住的地方没变时也隔一会儿重算一次（刚开局时机器的零件可能还没摆好、字体还没加载完），真变了才挪镜头
   function refitQuiet() {
-    const o = FIT[station], k = o.k, x = o.x, y = o.y; fitAll(); if (Math.abs(o.k - k) < 1e-3 && Math.abs(o.x - x) < 1e-3 && Math.abs(o.y - y) < 1e-3) return;
+    if (time > 8) return; const keep = {}; for (const n in FIT) keep[n] = Object.assign({}, FIT[n]); fitAll();
+    for (const n in FIT) { const a = FIT[n], b = keep[n]; if (Math.abs(a.k - b.k) < 0.03 && Math.abs(a.x - b.x) < 0.08 && Math.abs(a.y - b.y) < 0.08) Object.assign(a, b); }   /* 差一点点的不算：不然镜头会一跳一跳 */
+    const o = FIT[station], b = keep[station]; if (o.k === b.k && o.x === b.x && o.y === b.y) return;
     const v = viewOf(station); to.look.copy(v.look); to.pos.copy(v.pos); if (tweenK >= 1) { cur.look.copy(v.look); cur.pos.copy(v.pos); }
   }
   function resize() {
@@ -10908,7 +10919,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     for (const k in models) { try { if (models[k].update) models[k].update(dt, time); } catch (e) { if (!models[k]._err) { models[k]._err = 1; console.error(e); } } }
     for (const k in gray) { const g = gray[k]; if (g.wait > 0) { g.wait -= dt; continue; } if (g.t < g.u.value) g.u.value = Math.max(g.t, g.u.value - dt / 1.4); else if (Math.abs(g.t - g.u.value) > 0.002) g.u.value += (g.t - g.u.value) * (1 - Math.pow(0.004, dt)); else g.u.value = g.t; }   // 解锁时等锁打开（0.45 秒），再用 1.4 秒从灰慢慢变回彩色
     for (const k in glow) { const g = glow[k], to = g.on ? 0.6 + 0.4 * Math.sin(time * 4.2) : 0; g.u.value += (to - g.u.value) * Math.min(1, dt * 8); if (!g.on && g.u.value < 0.004) g.u.value = 0;
-      if (g.on && !g.halo) haloOf(g, g.obj); if (g.halo) { g.halo.visible = g.u.value > 0.01; g.halo.material.opacity = Math.min(1, g.u.value * 1.1); const p = 1 + 0.12 * Math.sin(time * 4.2); g.halo.scale.x = g.halo.scale.y = (g.halo.userData.s || (g.halo.userData.s = g.halo.scale.x)) * p; } }
+      if (g.on && !g.halo) haloOf(g, g.obj); if (g.halo) { g.halo.visible = g.u.value > 0.01; g.halo.material.opacity = Math.min(0.4, g.u.value * 0.4); } }
     const r = canvas.getBoundingClientRect();
     renderer.setScissorTest(false); renderer.setViewport(0, 0, r.width, r.height); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, true);
     T.setCamera(cam); renderer.render(scene, cam); placePins();
@@ -11788,11 +11799,13 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       cell(T().metric, s.index.toFixed(1) + ' / 200', left > 0 ? '还差 ' + left.toFixed(1) + ' 点' : '到了'),
       cell('进度款', got + ' / 10 次', '已到账 ' + Core.yuan(got * M.pay))]);
   }
+  // 合同页上那排订单：每一单都提前亮出甲方、名字和一句话（合同正文“预付”前面那句；和标题一样就用甲方的要求），后面的只是还没解锁
+  function ladDesc(x) { const lead = String(x.brief || '').split('预付')[0].trim(), first = (lead.match(/^[^。]*。/) || [lead])[0]; return '甲方：' + x.client + ' · ' + (first && first !== x.title + '。' ? first : x.demand || ''); }
   function drawIntro() {
     const s = S(), M = Core.mods, idx = s.taskIdx, n = Core.tasks.length;
     closeContract(); $('contractSlot').append($('contract')); fillContract(false);
     const lad = $('ladder'); lad.textContent = ''; Core.tasks.forEach((x, i) => { const d = el('span', i < idx ? 'done' : i === idx ? 'now' : 'lock');
-      d.append(el('i', '', String(i + 1)), el('b', '', i <= idx ? x.title : '还没接到'), el('em', '', i < idx ? '已交付' : i === idx ? '这一单' : '未解锁')); lad.append(d); }); lad.hidden = n < 2;
+      d.append(el('i', '', String(i + 1)), el('b', '', x.title), el('small', '', ladDesc(x)), el('em', '', i < idx ? '已交付' : i === idx ? '这一单' : '🔒 未解锁')); d.title = x.title + '：' + ladDesc(x); lad.append(d); }); lad.hidden = n < 2;
     $('introForm').classList.toggle('later', idx > 0); $('introForm').classList.remove('is-signed'); $('bioWrap').hidden = idx > 0;
     $('btnSign').disabled = false; $('btnSignB').textContent = '盖章接单'; $('startSub').textContent = '盖了就生效 · 开始计时';
     $('signTip').classList.remove('ok'); $('signTip').textContent = '还没开始计时。';
