@@ -11123,19 +11123,26 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   /* 调难度用的数值都在这里（tools/bot.js 的自动玩家就是拿它们调出来的）。各单的差别还是在任务包的 mods 里。 */
   const BAL = {
     // 抽卡 Plan（升级项 pool 的等级 0–3）：档位名；每张手牌是五指的机会；每张脸是正常脸的机会；抽情节时每张牌换成沙雕梗牌的机会。要调 SSR 和梗牌的比例就改这四行
-    plan: { name: ['免费版', 'Plus', 'Pro', 'Max'], hand: [0.09, 0.15, 0.22, 0.32], face: [0.07, 0.13, 0.21, 0.32], meme: [0.02, 0.06, 0.15, 0.30] },   // 每一档里，一张牌是 SSR 的机会：hand 五指且没毛病 / face 五官正常且是女主那张脸 / meme 情节那一格出梗牌。最高档三样都不低于 30%（用户 2026-12-03 定的）
+    plan: { name: ['免费版', 'Plus', 'Pro', 'Max'], hand: [0.06, 0.11, 0.17, 0.25], face: [0.05, 0.10, 0.16, 0.25], meme: [0.01, 0.04, 0.10, 0.20] },   // 每一档里，一张牌是 SSR 的机会：hand 五指且没毛病 / face 五官正常且是女主那张脸 / meme 情节那一格出梗牌。2026-12-04 用户要求爆率再降（原来 0.09/0.15/0.22/0.32、0.07/0.13/0.21/0.32、0.02/0.06/0.15/0.30，最高档不低于 30% 那条作废）
+    srHand: 0.04, srFace: 0.07,           // SR 的机会：手是五指但带毛病（原 0.06）；脸是五官正常但不是女主（原 0.1）
     // 图文买量：给手上这条标题多买一颗星要多少 Token（第 1、2、3、4 颗）；一颗星折合多少标题分
     buyStar: [3, 5, 8, 12], buyStarScore: 2,
     decayTau: 600,            // 热度衰减的时间常数（秒）。越大掉得越慢
     hiFloor: 0.85,            // 指标越高越难推：效果从 100 时的 1 线性降到这个下限
     autoOrder: [1, 0.86, 0.74, 0.64],           // 产线发的内容再乘这一层（按接的第几单）：产线和升级会带到下一单，不压的话后面的单反而更快
     orderEase: [1, 0.75, 0.71, 0.68],  // 整体效果倍率，按“这是玩家接的第几单”算（四单开局任选，不按任务排）：第 2 单起越来越难。各单本身的差别用任务包 mods.ease 拉平
-    twBase: 0.06, twPer: 0.036,           // 一条图文的热度 = twBase + twPer × 标题分（3–11）
-    blogHeat: 0.13, blogBase: 10, blogHalf: 18,   // 博客：一篇的热度；垫底的上限；垫底涨到六成三要的篇数
+    twBase: 0.05, twPer: 0.03,            // 一条图文的热度 = twBase + twPer × 标题分（3–11）（2026-12-04 由 0.06 / 0.036 调低，收益挪给升级，见 machUp）
+    blogHeat: 0.11, blogBase: 8, blogHalf: 18,   // 博客：一篇的热度；垫底的上限；垫底涨到六成三要的篇数（2026-12-04 由 0.13 / 10 调低，见 machUp）
+    // 2026-12-04 用户：三台工具都削基础收益、加大升级收益，逼玩家升级。这台工具上的升级（MACH_UP 里列的）每买一级，这台工具的收益 ×(1 + 这个数 × 总级数)：
+    //   图文机（爆款词库、灌铅转轮、错别字喷枪、谐音变体，共 12 级）每条热度，满级 ×1.6；洗稿机（同义词库、对手目录，6 级）每篇热度和垫底上限，满级 ×1.42；抽卡台（抽卡 Plan、保底提前、重抽月卡，7 级）每集热度和播放，满级 ×1.28
+    //   （抽卡台的升级本身还加 SSR 机会、免费重抽和保底，叠起来已经很强，所以每级的数最小。用 tools/bot.js 调的：买升级的打法第 3、4 单 5–6 个账期通关，不买的 8–12 个账期、手慢的几乎过不了）
+    machUp: { tw: 0.05, blog: 0.07, drama: 0.04 },
     edgeBand: 5, edgeMul: 1.3,            // 洗稿擦线过审：查重比线低这么多点以内，流量和热度 ×edgeMul
-    dramaBase: 4, dramaQ: 1.9, tired: 0.75, // 一集短剧的热度（2026-12-04 由 5 / 2.2 调低：只拍短剧太快通关） = dramaBase + dramaQ × 质量分（0–4.1）；同账期每多一集 ×tired
+    dramaBase: 2, dramaQ: 1.9, tired: 0.75, // 一集短剧的热度 = dramaBase + dramaQ × 质量分（0–4.6）；同账期每多一集 ×tired。2026-12-04 由 5 / 2.2 → 4 / 1.9 → 2 / 1.9：底子更低、质量拉开（爆率降了，抽到好牌的一集要值）
+    dramaViews: [0.5, 0.2],               // 一集的播放 = 60000 × (0.5 + 0.2 × 质量分) × …（原来 0.7 + 0.15，同样是拉开好坏）
+    epQ: { five: 0.8, ssrHand: 0.5, plot: [0, 0.2, 0.7, 1.3, 1.8], face: 1, noPatch: 0.5 },   // 一集的质量分：手五指 +five（SSR 再 +ssrHand）；情节按品级 1–4 取 plot；脸没毛病 +face；没圆脸 +noPatch。原来 1 / 0.3 / [0, 0.3, 0.8, 1.3, 1.7]：SR 少给、SSR 多给
     pullFirst: 100, pullAgain: 10, pullAgainMax: 3,   // 抽卡：每格首抽、重新抽的价钱；每格最多重抽几次（最后一次保底）
-    autoQ: [1.4, 3.2],                    // 抽卡师拍的一集的质量分范围（他不重抽，抽到什么发什么；你自己抽满是 4.1）
+    autoQ: [1.4, 3.2],                    // 抽卡师拍的一集的质量分范围（他不重抽，抽到什么发什么；你自己抽满是 4.6）
     gateIdx: 115, gatePeriod: 2,          // 第 1 单抽卡台的解锁条件：指标到过 gateIdx，或进入第 gatePeriod 账期
     rumorBase: 0.1, rumorK: 0.0095,       // 辟谣进度每秒涨 rumorBase + (指标 − 110) × rumorK
     rumorTw: 1.0, rumorBlog: 1.5, rumorDrama: 14,   // 每条内容把辟谣进度压回多少
@@ -11150,9 +11157,9 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     satN: 10,                             // 没有平台管的那一单：20 秒内发超过 satN 条，这一条的效果按 satN / 条数 打折
     // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
     // 标题里有煽动词：有平台管的单，亲手发的直接按个数抽封号 hotBan[个数]（非线性）；所有单监管关注 +hotReg × 个数。产线最多发 1 个、不封号
-    // 2026-12-04：hotBan 由 [0, 0.04, 0.22, 0.75] 大幅调低——三个标红还是高风险，但值得搏一把。
-    // 升级“谐音变体”（cloak 等级 1–3）再把这个概率乘 (1 - cloakCut[等级])。封号、搜索站除名、短剧下架复审（不管什么原因）都让监管关注 +banReg
-    lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.01, 0.05, 0.3], hotReg: 0.12, cloakCut: [0, 0.35, 0.55, 0.7], banReg: 5,
+    // 2026-12-04：hotBan 一度调低到 [0, 0.01, 0.05, 0.3]，同日用户要求改回原来的 [0, 0.04, 0.22, 0.75]，改由升级“谐音变体”大幅压低（cloakCut 由 [0, 0.35, 0.55, 0.7] 加大）。
+    // 升级“谐音变体”（cloak 等级 1–3）再把这个概率乘 (1 - cloakCut[等级])：满级时三个标红 75% → 9%。封号、搜索站除名、短剧下架复审（不管什么原因）都让监管关注 +banReg
+    lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.04, 0.22, 0.75], hotReg: 0.12, cloakCut: [0, 0.45, 0.7, 0.88], banReg: 5,
     // 短剧情节的品级轮换（规则见 plotTier 上面）：hit 拍一集加多少腻味；keep 每拍一集所有情节的腻味留下几成；每 trendEvery 集出一个风口，最多挂 trendLen 集
     plotFat: { hit: 1.5, keep: 0.9, trendEvery: 5, trendLen: 5 },
 
@@ -11425,7 +11432,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const lim = freqLim(); let struck = false, warned = false;
     if (mode && S.postTimes.length > lim) { S.postTimes = []; if (once('freqFree')) warned = true; else struck = true; }   // 每一单的第一次超频只提醒
     if (!mode && S.postTimes.length > satLim()) { const f = satLim() / S.postTimes.length; views *= f; hm *= f; flags.push('刷屏'); }
-    const heat = (BAL.twBase + BAL.twPer * score) * belief() * hm * M.tw * (opt.qm || 1) * pf, dI = addHeat(heat); if (!mir) S.rumor = Math.max(0, S.rumor - BAL.rumorTw * Math.min(1, hm));
+    const heat = (BAL.twBase + BAL.twPer * score) * belief() * hm * M.tw * (opt.qm || 1) * pf * machMul('tw'), dI = addHeat(heat); if (!mir) S.rumor = Math.max(0, S.rumor - BAL.rumorTw * Math.min(1, hm));
     S.followers += views / 50; S.pollution += 0.00002;
     const p = mkPost('tw', title, views, flags, manual, heat, dI);
     if (warned) { news('plat', platTag('tw', '平台提示'), PLAT.tw.name + '：你在 20 秒内发布了超过 ' + lim + ' 篇笔记。本次仅提醒，再超一次直接封号。'); log('第一次发得太快，平台只提醒'); toast('发得太快了，慢一点。', 'bad'); emit('freqWarn', { lim }); }
@@ -11453,7 +11460,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     let q = 1; const flags = [], edge = manual ? line - m.dup <= edgeBand() : !!opt.edge, em = edge ? edgeMul() : 1; if (edge) flags.push('擦线');
     if (m.read < 40) { q = 0.2; flags.push('乱码'); S.discern += 0.1; if (once('garble')) news('npc', '读者留言', '这篇文章是人写的吗？第二句我读了三遍。'); }
     const sand = acc('blog').hp < BAL.sandbox; if (sand) flags.push('降权');
-    const views = 300 * q * em * (sand ? 0.5 : 1) * (0.5 + 0.5 * m.read / 100) * S.boost * rnd(0.8, 1.3) * pf * (cat ? BAL.catViews : 1), heat = BAL.blogHeat * q * em * belief() * M.blog * (opt.qm || 1) * pf;
+    const views = 300 * q * em * (sand ? 0.5 : 1) * (0.5 + 0.5 * m.read / 100) * S.boost * rnd(0.8, 1.3) * pf * (cat ? BAL.catViews : 1), heat = BAL.blogHeat * q * em * belief() * M.blog * (opt.qm || 1) * pf * machMul('blog');
     const dI = addHeat(heat); if (!mir) { S.blogPts += q; S.rumor = Math.max(0, S.rumor - BAL.rumorBlog * q); S.pollution += 0.00004; }
     if (cat) S.reg += BAL.catReg * M.reg * regMul();          // 小猫搜索上的内容监管盯得紧
     const p = mkPost('blog', title, views, flags, manual, heat, dI);
@@ -11466,7 +11473,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 蓝果短剧：好坏差得少（质量分往中间收），同账期连更腻得慢；逗你短视频：看上一集的数据赛马（在 platMul 里）
     const qe = lg ? BAL.languoMid + (q - BAL.languoMid) * BAL.languoFlat : q, pf = platMul('drama', q);
     const tired = Math.pow(lg ? BAL.languoTired : BAL.tired, S.epThisPeriod || 0); if (!mir) S.epThisPeriod = (S.epThisPeriod || 0) + 1;
-    const views = 60000 * (0.7 + 0.15 * qe) * rnd(0.8, 1.5) * S.boost * (1 + 0.03 * S.exp) * tired * pf, heat = (BAL.dramaBase + BAL.dramaQ * qe) * belief() * M.drama * tired * ((opt && opt.qm) || 1) * pf;
+    const um = machMul('drama'), views = 60000 * (BAL.dramaViews[0] + BAL.dramaViews[1] * qe) * rnd(0.8, 1.5) * S.boost * (1 + 0.03 * S.exp) * tired * pf * um, heat = (BAL.dramaBase + BAL.dramaQ * qe) * belief() * M.drama * tired * ((opt && opt.qm) || 1) * pf * um;
     const dI = addHeat(heat); if (!mir) { S.rumor = Math.max(0, S.rumor - BAL.rumorDrama); S.pollution += 0.0002; S.reg += q < 1.5 ? 3 : 1; S.pend.eps++; }
     // 逗你短视频的规矩：拍崩的那一集补打“疑似 AI 生成”，流量减半，扣审核信用；拿说法圆脸的也扣一点。蓝果短剧不管
     const bad = q < 1.5, label = bad && !lg, p = mkPost('drama', title, label ? views * 0.5 : views, bad ? (lg ? ['崩'] : ['崩', '补标']) : [], manual, heat, dI); p.ep = ep; p.q = q; a.lastQ = q;
@@ -11541,20 +11548,20 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   function genCards(step, guarantee) {
     const cards = [];
     if (step === 0) {
-      // SSR（五指且没毛病）的机会就是 Plan 写的那个数；另有 6% 是五指但带毛病（SR）
-      for (let i = 0; i < 10; i++) { const ssr = Math.random() < planOdds().hand, five = ssr || Math.random() < 0.06, fingers = five ? 5 : pick([4, 6, 6, 6, 7, 7, 8]), extra = ssr ? null : (five || Math.random() < 0.45) ? pick(SH.HAND) : null; cards.push({ kind: 'hand', fingers, extra }); }
+      // SSR（五指且没毛病）的机会就是 Plan 写的那个数；另有 BAL.srHand 是五指但带毛病（SR）
+      for (let i = 0; i < 10; i++) { const ssr = Math.random() < planOdds().hand, five = ssr || Math.random() < BAL.srHand, fingers = five ? 5 : pick([4, 6, 6, 6, 7, 7, 8]), extra = ssr ? null : (five || Math.random() < 0.45) ? pick(SH.HAND) : null; cards.push({ kind: 'hand', fingers, extra }); }
       if (guarantee && !cards.some(c => c.fingers === 5 && !c.extra)) { const k = Math.floor(Math.random() * 10); cards[k].fingers = 5; cards[k].extra = null; }
       for (const c of cards) { c.rar = c.fingers === 5 && !c.extra ? 'SSR' : c.fingers === 5 ? 'SR' : c.fingers === 6 ? 'R' : 'N'; c.text = (c.fingers === 5 ? '五根手指' : c.fingers + ' 根手指') + (c.extra ? '，' + c.extra : ''); }
     } else if (step === 1) {
       const pool = SH.TROPES.slice().sort(() => Math.random() - 0.5);
       for (let i = 0; i < 10; i++) cards.push(plotCard(pool[i % pool.length]));   // 品级按 plotTier：拍一集降一档，冷门的补上来
-      // 沙雕梗牌：每张牌有 BAL.plan.meme[档位] 的机会换成一张梗牌（免费版 2%，十连里出现一张的机会约 18%；最高档 30%，十连里平均三张）。本来是 SSR，拍多了一样掉档
+      // 沙雕梗牌：每张牌有 BAL.plan.meme[档位] 的机会换成一张梗牌（免费版 1%，十连里出现一张的机会约 10%；最高档 20%，十连里平均两张）。本来是 SSR，拍多了一样掉档
       { const memes = SH.MEMES || [], rate = planOdds().meme; if (memes.length && rate > 0) for (let i = 0; i < 10; i++) if (Math.random() < rate) cards[i] = plotCard(pick(memes)); }
       // 情节也有保底：第 3 次必出一张没撞过、现在是 SR 及以上的情节（没有就挑现在档位最高的那个）
       if (guarantee && !cards.some(c => !c.stale && c.s >= 3)) { const ok = pool.filter(x => !S.lastTropes.includes(x.t)).sort((a, b) => plotTier(b).s - plotTier(a).s), tr = ok[0]; if (tr) cards[Math.floor(Math.random() * 10)] = plotCard(tr); }
     } else {
-      // SSR（五官正常且是女主那张脸）的机会就是 Plan 写的那个数；定了女主以后另有 10% 是五官正常但不是女主（SR）
-      for (let i = 0; i < 10; i++) { const ssr = Math.random() < planOdds().face, ok = ssr || (!!S.leadFace && Math.random() < 0.1), other = () => pick((K.FACES || ['A', 'B', 'C', 'D', 'E']).filter(x => x !== S.leadFace)),
+      // SSR（五官正常且是女主那张脸）的机会就是 Plan 写的那个数；定了女主以后另有 BAL.srFace 是五官正常但不是女主（SR）
+      for (let i = 0; i < 10; i++) { const ssr = Math.random() < planOdds().face, ok = ssr || (!!S.leadFace && Math.random() < BAL.srFace), other = () => pick((K.FACES || ['A', 'B', 'C', 'D', 'E']).filter(x => x !== S.leadFace)),
           face = S.leadFace ? (ssr ? S.leadFace : ok ? other() : Math.random() < 0.3 ? S.leadFace : other()) : pick(['A', 'B', 'C', 'D', 'E']);
         const d = ok ? null : pick(SH.FACE); cards.push({ kind: 'face', face, defect: d ? d.k : null, dt: d ? d.t : '' }); }
       if (guarantee && !cards.some(c => !c.defect && (!S.leadFace || c.face === S.leadFace))) { const k = Math.floor(Math.random() * 10); cards[k].defect = null; cards[k].dt = ''; if (S.leadFace) cards[k].face = S.leadFace; }
@@ -11564,7 +11571,8 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   }
   function episodeQ(picks, patch) {
     const h = picks[0], p = picks[1], f = picks[2];
-    return (h.fingers === 5 ? 1 : 0) + (h.fingers === 5 && !h.extra ? 0.3 : 0) + (p.stale ? 0 : [0, 0.3, 0.8, 1.3, 1.7][p.s] || 0) + (f.defect ? 0 : 1) + (patch ? 0 : 0.5);
+    const E = BAL.epQ;
+    return (h.fingers === 5 ? E.five : 0) + (h.fingers === 5 && !h.extra ? E.ssrHand : 0) + (p.stale ? 0 : E.plot[p.s] || 0) + (f.defect ? 0 : E.face) + (patch ? 0 : E.noPatch);
   }
 
   /* ---------- 结算 ---------- */
@@ -11691,22 +11699,23 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     Object.defineProperty(o, 'd', { enumerable: true, get: () => '替你自动发。每人每分钟工资 ' + Math.round(BAL.wage * 60) + ' Token。' });
     o.req = () => !o.why(); UPS.push(o); }
   // 机器（mach：改的是哪一台，招聘采购里按机器分组）
-  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [150, 350, 800], d: '转轮上加进更煽动、更挑对立的新词（标红），标题分更高，风险也更高。', fx: l => '转轮上加进 ' + (l >= 3 ? '全部' : [6, 12][l - 1] + ' 个') + '煽动词（标红）。' });
-  defUp({ id: 'reel', sec: 'mach', mach: 'tw', icon: '铅', n: '灌铅转轮', costs: [120, 280, 600], d: '拉杆更容易出高分词。', fx: l => '重摇概率 ' + [25, 45, 65][l - 1] + '%' });
-  defUp({ id: 'typo', sec: 'mach', mach: 'tw', icon: '错', n: '错别字喷枪', costs: [120, 260, 520], d: '加点错字，重复的不容易被抓。',
-    fx: l => ['重复只看最近 2 篇（原来 6 篇）；实习生照抄的不再算同质化', '再加：被补打 AI 标识的概率 12% → 6%', '再加：被限流的那条流量 30% → 60%，不扣健康分'][l - 1] });
-  defUp({ id: 'cloak', sec: 'mach', mach: 'tw', icon: '谐', n: '谐音变体', costs: [160, 360, 760], d: '标红的词改写成谐音、拼音缩写和表情，机审不容易认出来，封号的概率更低。',
-    fx: l => '标红词被判违规封号的概率 −' + Math.round(BAL.cloakCut[l] * 100) + '%' });
-  defUp({ id: 'syn', sec: 'mach', mach: 'blog', icon: '义', n: '同义词库', costs: [140, 300, 640], d: '洗稿更容易过查重。', why: needUn('blog', '洗稿机'),
-    fx: l => '过审线 +' + 2 * l + ' 个点；擦线范围 ' + (BAL.edgeBand + 2 * l) + ' 个点；擦线加成 +' + Math.round((BAL.edgeMul + 0.1 * l - 1) * 100) + '%' });
-  defUp({ id: 'dir', sec: 'mach', mach: 'blog', icon: '抄', n: '对手目录', costs: [160, 340, 700], d: '博客的流量更多、更长久。', why: needUn('blog', '洗稿机'),
-    fx: l => '博客垫底的上限 +' + 2 * l + '；每篇的长尾流量 +' + 25 * l + '%' });
-  defUp({ id: 'pool', sec: 'mach', mach: 'drama', icon: '卡', n: '抽卡 Plan', costs: [200, 420, 860], d: '抽卡工具的会员档位。越贵的档 SSR 越多，梗牌也越多。手指还是会多。', why: needUn('drama', '抽卡台'),
-    fx: l => { const P = BAL.plan, pc = a => +(a[Math.min(l, a.length - 1)] * 100).toFixed(1); return P.name[Math.min(l, P.name.length - 1)] + '：每张牌出 SSR 的机会，手 ' + pc(P.hand) + '%，脸 ' + pc(P.face) + '%，梗牌 ' + pc(P.meme) + '%；短剧线每集质量 +' + (0.15 * l).toFixed(2); } });
-  defUp({ id: 'pity', sec: 'mach', mach: 'drama', icon: '保', n: '保底提前', costs: [260, 620], d: '保底来得更早。', why: needUn('drama', '抽卡台'),
-    fx: l => '保底从第 ' + BAL.pullAgainMax + ' 次重抽提前到第 ' + (BAL.pullAgainMax - l) + ' 次' });
-  defUp({ id: 'again', sec: 'mach', mach: 'drama', icon: '抽', n: '重抽月卡', costs: [180, 420], d: '每格头几次重抽免费。', why: needUn('drama', '抽卡台'),
-    fx: l => '每格前 ' + l + ' 次重抽免费；短剧线每格重抽 ' + l + ' 次，每集质量 +' + (0.3 * l).toFixed(1) });
+  // 2026-12-04 用户：升级价格低级降、高级不变或涨。多级升级第 1 级约 −40%、第 2 级约 −10%、最高级 +5%–10%（机器、账号风控两组）
+  defUp({ id: 'lex', sec: 'mach', mach: 'tw', icon: '词', n: '爆款词库', costs: [90, 300, 880], d: '转轮上加进更煽动、更挑对立的新词（标红），标题分更高，风险也更高。', fx: l => '转轮上加进 ' + (l >= 3 ? '全部' : [6, 12][l - 1] + ' 个') + '煽动词（标红）' + upTxt('tw', l) });
+  defUp({ id: 'reel', sec: 'mach', mach: 'tw', icon: '铅', n: '灌铅转轮', costs: [70, 240, 660], d: '拉杆更容易出高分词。', fx: l => '重摇概率 ' + [25, 45, 65][l - 1] + '%' + upTxt('tw', l) });
+  defUp({ id: 'typo', sec: 'mach', mach: 'tw', icon: '错', n: '错别字喷枪', costs: [70, 220, 560], d: '加点错字，重复的不容易被抓。',
+    fx: l => ['重复只看最近 2 篇（原来 6 篇）；实习生照抄的不再算同质化', '再加：被补打 AI 标识的概率 12% → 6%', '再加：被限流的那条流量 30% → 60%，不扣健康分'][l - 1] + upTxt('tw', l) });
+  defUp({ id: 'cloak', sec: 'mach', mach: 'tw', icon: '谐', n: '谐音变体', costs: [100, 320, 800], d: '标红的词改写成谐音、拼音缩写和表情，机审不容易认出来，封号的概率更低。',
+    fx: l => '标红词被判违规封号的概率 −' + Math.round(BAL.cloakCut[l] * 100) + '%' + upTxt('tw', l) });
+  defUp({ id: 'syn', sec: 'mach', mach: 'blog', icon: '义', n: '同义词库', costs: [80, 260, 700], d: '洗稿更容易过查重。', why: needUn('blog', '洗稿机'),
+    fx: l => '过审线 +' + 2 * l + ' 个点；擦线范围 ' + (BAL.edgeBand + 2 * l) + ' 个点；擦线加成 +' + Math.round((BAL.edgeMul + 0.1 * l - 1) * 100) + '%' + upTxt('blog', l) });
+  defUp({ id: 'dir', sec: 'mach', mach: 'blog', icon: '抄', n: '对手目录', costs: [90, 300, 760], d: '博客的流量更多、更长久。', why: needUn('blog', '洗稿机'),
+    fx: l => '博客垫底的上限 +' + 2 * l + '；每篇的长尾流量 +' + 25 * l + '%' + upTxt('blog', l) });
+  defUp({ id: 'pool', sec: 'mach', mach: 'drama', icon: '卡', n: '抽卡 Plan', costs: [120, 380, 960], d: '抽卡工具的会员档位。越贵的档 SSR 越多，梗牌也越多。手指还是会多。', why: needUn('drama', '抽卡台'),
+    fx: l => { const P = BAL.plan, pc = a => +(a[Math.min(l, a.length - 1)] * 100).toFixed(1); return P.name[Math.min(l, P.name.length - 1)] + '：每张牌出 SSR 的机会，手 ' + pc(P.hand) + '%，脸 ' + pc(P.face) + '%，梗牌 ' + pc(P.meme) + '%；短剧线每集质量 +' + (0.15 * l).toFixed(2) + upTxt('drama', l); } });
+  defUp({ id: 'pity', sec: 'mach', mach: 'drama', icon: '保', n: '保底提前', costs: [150, 680], d: '保底来得更早。', why: needUn('drama', '抽卡台'),
+    fx: l => '保底从第 ' + BAL.pullAgainMax + ' 次重抽提前到第 ' + (BAL.pullAgainMax - l) + ' 次' + upTxt('drama', l) });
+  defUp({ id: 'again', sec: 'mach', mach: 'drama', icon: '抽', n: '重抽月卡', costs: [100, 460], d: '每格头几次重抽免费。', why: needUn('drama', '抽卡台'),
+    fx: l => '每格前 ' + l + ' 次重抽免费；短剧线每格重抽 ' + l + ' 次，每集质量 +' + (0.3 * l).toFixed(1) + upTxt('drama', l) });
   // 套餐
   defUp({ id: 'pro', sec: 'plan', icon: 'P', n: '套餐升级 Pro', costs: [400], cap: 1000, d: '每分钟能烧 1000 Token。', fx: () => '每分钟限速 480 → 1000 Token' });
   defUp({ id: 'max', sec: 'plan', icon: 'M', n: '套餐升级 Max', costs: [1200], cap: 2400, d: '每分钟能烧 2400 Token。客服回复快 0 秒。', why: needUp('pro', ' Pro'), fx: () => '每分钟限速 1000 → 2400 Token' });
@@ -11715,11 +11724,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   // 账号与风控
   defUp({ id: 'course', sec: 'acct', icon: '课', n: '平台规则内部课', costs: [99], d: '买了能在“平台规则”里看到具体数字。', fx: () => '规则显示数字' });
   defUp({ id: 'human', sec: 'acct', icon: '人', n: '雇一个真人按发布键', costs: [200], d: '他只管按键，平台就当是真人发的。', fx: () => PLAT.tw.name + '的频率线 8 → 16 篇；查“非真人自动化”时算有人参与' });
-  defUp({ id: 'matrix', sec: 'acct', icon: '号', n: '小号矩阵', costs: [180, 380, 760], d: '多开几个号轮着发，能发得更快。', fx: l => PLAT.tw.name + '的频率线 +' + 2 * l + ' 篇（20 秒内）' });
-  defUp({ id: 'nurse', sec: 'acct', icon: '养', n: '养号', costs: [120, 260, 540], d: '账号的分数回得更快。', fx: l => '各平台的分数每账期回 ' + (BAL.healthRegen + 5 * l) + '（原来 ' + BAL.healthRegen + '）；封号后新号冷却 ' + Math.max(0, 15 - 5 * l) + ' 秒' });
-  defUp({ id: 'troll', sec: 'acct', icon: '军', n: '水军控评', costs: [200, 420, 880], d: '辟谣来得更慢。前排是“等一个反转”。', fx: l => '辟谣进度涨速 −' + 12 * l + '%' });
-  defUp({ id: 'legal', sec: 'acct', icon: '法', n: '法务公关', costs: [220, 460, 920], d: '监管盯得更慢。', fx: l => '监管关注涨速 −' + 15 * l + '%；情况说明 ' + (80 - 20 * l) + ' Token，冷却 ' + (60 - 10 * l) + ' 秒' });
-  defUp({ id: 'adopt', sec: 'acct', icon: '投', n: '投流优化师', costs: [200, 440, 900], d: '同样的投流钱，曝光更多。', fx: l => '投流 20% 时的曝光 ×' + (1 + (1.5 + 0.25 * l) * 0.2).toFixed(2) + '（原来 ×1.30），下个账期生效' });
+  defUp({ id: 'matrix', sec: 'acct', icon: '号', n: '小号矩阵', costs: [110, 340, 800], d: '多开几个号轮着发，能发得更快。', fx: l => PLAT.tw.name + '的频率线 +' + 2 * l + ' 篇（20 秒内）' });
+  defUp({ id: 'nurse', sec: 'acct', icon: '养', n: '养号', costs: [70, 230, 560], d: '账号的分数回得更快。', fx: l => '各平台的分数每账期回 ' + (BAL.healthRegen + 5 * l) + '（原来 ' + BAL.healthRegen + '）；封号后新号冷却 ' + Math.max(0, 15 - 5 * l) + ' 秒' });
+  defUp({ id: 'troll', sec: 'acct', icon: '军', n: '水军控评', costs: [120, 380, 900], d: '辟谣来得更慢。前排是“等一个反转”。', fx: l => '辟谣进度涨速 −' + 12 * l + '%' });
+  defUp({ id: 'legal', sec: 'acct', icon: '法', n: '法务公关', costs: [130, 420, 960], d: '监管盯得更慢。', fx: l => '监管关注涨速 −' + 15 * l + '%；情况说明 ' + (80 - 20 * l) + ' Token，冷却 ' + (60 - 10 * l) + ' 秒' });
+  defUp({ id: 'adopt', sec: 'acct', icon: '投', n: '投流优化师', costs: [120, 400, 920], d: '同样的投流钱，曝光更多。', fx: l => '投流 20% 时的曝光 ×' + (1 + (1.5 + 0.25 * l) * 0.2).toFixed(2) + '（原来 ×1.30），下个账期生效' });
   // 终局
   const tierAll = n => LINES.every(k => S.lines[k].tier >= n), tierAny = n => LINES.some(k => S.lines[k].tier >= n);
   const flowN = () => LINES.filter(k => S.lines[k].tier >= 3).length;
@@ -11744,6 +11753,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     return T.metric + '到 ' + BAL.gateIdx + '，或者等到第 ' + BAL.gatePeriod + ' 账期'; }
   // 抽卡：每格最多重抽 pullAgainMax 次（再多要报备）；保底在第 pityAt() 次重抽；这一格下一次抽要多少 Token（首抽贵，重抽便宜，买了月卡前几次免费）
   const pityAt = () => Math.max(1, BAL.pullAgainMax - lv('pity'));
+  // 工具升级的总加成（见 BAL.machUp）：这台工具上所有升级的级数加起来，每级 +machUp[台]
+  const MACH_UP = { tw: ['lex', 'reel', 'typo', 'cloak'], blog: ['syn', 'dir'], drama: ['pool', 'pity', 'again'] };
+  const MACH_UP_TXT = { tw: '图文每条热度', blog: '博客每篇热度和垫底上限', drama: '短剧每集热度和播放' };
+  function machMul(k) { let n = 0; for (const id of MACH_UP[k] || []) n += lv(id); return 1 + ((BAL.machUp || {})[k] || 0) * n; }
+  function upTxt(k, l) { return '；' + MACH_UP_TXT[k] + ' +' + Math.round(((BAL.machUp || {})[k] || 0) * l * 100) + '%'; }   // 升级说明里这一项自己那几级的份
   const pullCost = () => (S.D.pulls > 0 ? (S.D.pulls <= lv('again') ? 0 : BAL.pullAgain) : BAL.pullFirst);
   const rumorSpeed = () => (BAL.rumorBase + Math.max(0, S.index - 110) * BAL.rumorK) * M.rumor * X.rumor * Math.pow(0.75, S.rumorHits) * (1 - 0.12 * lv('troll')) * (S.up.synth ? BAL.synthRumor : 1) * (S.platOf.tw === 'dajia' ? BAL.dajiaRumor : 1);
   const regMul = () => (1 - 0.15 * lv('legal')) * (S.up.align ? BAL.alignReg : 1);
@@ -11957,7 +11971,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     tickLines(dt);
     for (let i = S.active.length - 1; i >= 0; i--) { const p = S.active[i], d = (p.target - p.views) * (1 - Math.exp(-dt / 10)); p.views += d; S.pend[p.type] += d; if (p.target - p.views < 1) { p.views = p.target; S.active.splice(i, 1); } }
     S.pend.blog += S.nPost.blog * (1 + 0.25 * lv('dir')) * S.boost * dt;
-    S.heat *= Math.exp(-dt / BAL.decayTau); const base = (BAL.blogBase + 2 * lv('dir')) * M.blog * ease() * (1 - Math.exp(-S.blogPts / BAL.blogHalf)); S.index = clamp(100 + base + S.heat, 100, 215); if (S.index > S.peak) S.peak = S.index;
+    S.heat *= Math.exp(-dt / BAL.decayTau); const base = (BAL.blogBase + 2 * lv('dir')) * machMul('blog') * M.blog * ease() * (1 - Math.exp(-S.blogPts / BAL.blogHalf)); S.index = clamp(100 + base + S.heat, 100, 215); if (S.index > S.peak) S.peak = S.index;
     // 被打回去了：比这一单的最高点低 rescueDrop 以上，甲方追加一次预算（每单一次，直接到账）
     if (S.peak - S.index >= BAL.rescueDrop && S.index < 200 && once('rescue')) { S.token += BAL.rescueTok; S.pend.rescue += BAL.rescueTok;
       const txt = String(T.rescue || '指标从 {peak} 掉到 {now} 了。追加 {n} Token，合同里没有这一条，只此一次。').replace('{peak}', S.peak.toFixed(0)).replace('{now}', S.index.toFixed(0)).replace('{n}', BAL.rescueTok);
@@ -12177,7 +12191,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
 
   window.SlopCore = {
     get S() { return S; }, get paused() { return paused || userPaused; }, set paused(v) { paused = !!v; }, get userPaused() { return userPaused; }, set userPaused(v) { userPaused = !!v; }, get held() { return paused; }, get task() { return T; }, get mods() { return M; }, tasks: TASKS, shared: SH, STEP_NAME, X, BAL,
-    PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
+    PLAT, PLATS, PLAT_ALT, MULTI, platMul, platMod, twMode, liAdj, asPlat, LINES, LINE_NAME, SKILL_NAME, FLOW_NAME, lineInfo, lineLabel, upInfo, flowWatched, lv, machMul, pityAt, stateCost, stateCd, manRate, satLim, edgeBand, edgeMul, boostOf,
     // 第 i 单的数值（补上默认值），合同页拿来和上一单比
     modsOf: i => Object.assign({}, MOD0, (TASKS[i] || {}).mods || {}),
     on, emit, newGame, start, carry, snapshot, loadGame, endInfo, iou, ease, orderPos, tick, A, UPS, UNLOCK, rules, calcSet, planOdds, twBuyInfo, twScore, twHot, hotBanP, twTitle, twDup, blogOut, blogMetric, freqLim, freqCount, simRate, rateUsed, stage, fmt, yuan, stamp, dramaLock, pullCost, rumorSpeed, twDupN, plotTier, shotTrope, tierTable,
@@ -19885,7 +19899,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     campSec: 6,                             // 投放过程几秒
     stale: 0.75,                            // 同一条素材（三项完全相同）每多用一次，效果乘这个数
     entBase: 8, entPer: 14,                 // 进游戏人数 ≈ 花费 × (8 + 14 × 离谱分之和) × 衰减 × 随机
-    payBase: 0.25, payPer: 0.2,             // 分成到账 ≈ 花费 × (0.25 + 0.2 × 离谱分之和) × 衰减 × 随机
+    payBase: 0.325, payPer: 0.26,           // 分成到账 ≈ 花费 × (0.325 + 0.26 × 离谱分之和) × 衰减 × 随机（2026-12-04 由 0.25 / 0.2 各 +30%）
     rand: [0.85, 1.15],
     heatPer: 0.08, heatCap: 0.8,            // 给主指标的热度：0.08 × 离谱分之和 × 衰减，每次不超过 0.8
     cplPer: 3.5, cplDecay: 0.05,            // 投诉率：每次投放 + 离谱分之和 × 3.5，平时每秒 −0.05
@@ -21617,10 +21631,11 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const epQ = q => platId('drama') === 'languo' ? bal('languoMid', 2.2) + (q - bal('languoMid', 2.2)) * bal('languoFlat', 0.4) : q;
     function heatMul() { const s = S() || {}, X = Core.X || {}; return (X.heat || 1) * (s.boost || 1) * (lv('align') ? 1 : clamp(1 - ((s.index || 100) - 100) / 250, bal('hiFloor', 0.85), 1)) * easeNow(); }
     const mulNow = () => heatMul() * (lv('synth') ? 1 : clamp(1 - 0.05 * ((S() || {}).discern || 0), 0.4, 1));
-    const gainTw = sc => (bal('twBase', 0.06) + bal('twPer', 0.036) * sc) * (M().tw || 1) * mulNow() * pMul('tw', sc);
-    const gainEp = q => (bal('dramaBase', 4) + bal('dramaQ', 1.9) * epQ(q)) * (M().drama || 1) * Math.pow(tiredK(), (S() || {}).epThisPeriod || 0) * mulNow() * pMul('drama');
-    const blogCap = () => (bal('blogBase', 10) + 2 * lv('dir')) * (M().blog || 1) * easeNow();
-    function gainBlog() { const p = (S() || {}).blogPts || 0, half = bal('blogHalf', 18); return bal('blogHeat', 0.13) * (M().blog || 1) * mulNow() * pMul('blog') + blogCap() * (Math.exp(-p / half) - Math.exp(-(p + 1) / half)); }
+    const mMul = k => { const r = safe(() => Core.machMul(k)); return r > 0 ? r : 1; };   // 工具升级的加成（core.js 的 machMul，BAL.machUp）
+    const gainTw = sc => (bal('twBase', 0.05) + bal('twPer', 0.03) * sc) * mMul('tw') * (M().tw || 1) * mulNow() * pMul('tw', sc);
+    const gainEp = q => (bal('dramaBase', 2) + bal('dramaQ', 1.9) * epQ(q)) * mMul('drama') * (M().drama || 1) * Math.pow(tiredK(), (S() || {}).epThisPeriod || 0) * mulNow() * pMul('drama');   // 和 core.js 发一集短剧同一个式子
+    const blogCap = () => (bal('blogBase', 8) + 2 * lv('dir')) * mMul('blog') * (M().blog || 1) * easeNow();
+    function gainBlog() { const p = (S() || {}).blogPts || 0, half = bal('blogHalf', 18); return bal('blogHeat', 0.11) * mMul('blog') * (M().blog || 1) * mulNow() * pMul('blog') + blogCap() * (Math.exp(-p / half) - Math.exp(-(p + 1) / half)); }
     const epRange = () => Math.round(gainEp(1.5)) + '～' + Math.round(gainEp(4.1));   // 刚好不崩（质量 1.5）～ 三格全挑到最好（4.1）；崩的一集比这个数还少
     const decayMin = () => ((S() || {}).heat || 0) * (1 - Math.exp(-60 / bal('decayTau', 600)));   // 一分钟不发，热度自己凉掉多少点
     // 每分钟限速还要等几秒才腾得出 n 个 Token（和界面上抽卡按钮的算法一样）；0 是现在就行
