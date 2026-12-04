@@ -11137,6 +11137,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     //   图文机（爆款词库、灌铅转轮、错别字喷枪、谐音变体，共 12 级）每条热度，满级 ×1.6；洗稿机（同义词库、对手目录，6 级）每篇热度和垫底上限，满级 ×1.42；抽卡台（抽卡 Plan、保底提前、重抽月卡，7 级）每集热度和播放，满级 ×1.28
     //   （抽卡台的升级本身还加 SSR 机会、免费重抽和保底，叠起来已经很强，所以每级的数最小。用 tools/bot.js 调的：买升级的打法第 3、4 单 5–6 个账期通关，不买的 8–12 个账期、手慢的几乎过不了）
     machUp: { tw: 0.05, blog: 0.07, drama: 0.04 },
+    upPrice: 0.8,                         // 招聘采购里所有升级（defUp 定义的那些）的价钱打几折（2026-12-04 用户：所有升级再降价）
     edgeBand: 5, edgeMul: 1.3,            // 洗稿擦线过审：查重比线低这么多点以内，流量和热度 ×edgeMul
     dramaBase: 2, dramaQ: 1.9, tired: 0.75, // 一集短剧的热度 = dramaBase + dramaQ × 质量分（0–4.6）；同账期每多一集 ×tired。2026-12-04 由 5 / 2.2 → 4 / 1.9 → 2 / 1.9：底子更低、质量拉开（爆率降了，抽到好牌的一集要值）
     dramaViews: [0.5, 0.2],               // 一集的播放 = 60000 × (0.5 + 0.2 × 质量分) × …（原来 0.7 + 0.15，同样是拉开好坏）
@@ -11688,8 +11689,10 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   const UPS = [];
   const needUp = (id, name) => () => lv(id) ? '' : '先买' + name;
   const needUn = (key, name) => () => S.un[key] ? '' : '先解锁' + name;
+  // 招聘采购里所有升级的价钱 × BAL.upPrice（2026-12-04 用户：所有升级再降价）。100 以下的取整到 5，其余取整到 10；下面各行写的是打折前的原价
+  const upPrice = v => v < 100 ? Math.max(5, Math.round(v * BAL.upPrice / 5) * 5) : Math.round(v * BAL.upPrice / 10) * 10;
   function defUp(o) {
-    const costs = () => typeof o.costs === 'function' ? o.costs() : o.costs;
+    const raw = o.costs, costs = () => (typeof raw === 'function' ? raw() : raw).map(upPrice); o.costs = costs;
     Object.defineProperty(o, 'max', { enumerable: true, get: () => costs().length });
     Object.defineProperty(o, 'c', { enumerable: true, get: () => costs()[Math.min(lv(o.id), costs().length - 1)] });
     o.req = () => !(o.why && o.why()); UPS.push(o); return o;
@@ -11854,7 +11857,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     const L = S.lines[k], t = L.tier; let next = null;
     if (t <= 1) next = { what: 'distill', name: '炼成 ' + SKILL_NAME[k], cost: BAL.distillCost[k], why: distillWhy(k), have: L.data, need: BAL.distillNeed[k] };
     else if (t === 2) next = { what: 'workflow', name: S.rsi.on ? '升级成工作流（直接并入 RSI）' : '升级成工作流', cost: BAL.flowCost[k], why: '' };
-    else if (t === 3) next = { what: 'rsi', name: '内部 RSI', cost: BAL.rsiCost, why: rsiWhy() };
+    else if (t === 3) next = { what: 'rsi', name: '内部 RSI', cost: upPrice(BAL.rsiCost), why: rsiWhy() };
     const mu = UPS.find(u => u.id === MULTI[k]), can = o => { o.can = !o.on && !o.why && S.token >= o.cost; return o; }; if (next) can(next);
     return { line: k, name: LINE_NAME[k], plat: PLAT[k], multi: can({ id: MULTI[k], on: !!lv(MULTI[k]), cost: mu.c, why: lv(MULTI[k]) ? '' : mu.why() }), tier: t, label: lineLabel(k), skillName: SKILL_NAME[k], flowName: FLOW_NAME[k], staff: L.staff.length, staffMax: BAL.lineMax,
       perMin: t ? +(60 / lineEvery(k, L)).toFixed(1) : 0, cost: lineCost(k, L), hire: can({ cost: hireCost(k), why: hireWhy(k) }), next };
@@ -12097,7 +12100,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       emit('buy', { id: 'flow-' + k, up: { id: 'flow-' + k, n: FLOW_NAME[k], c: BAL.flowCost[k] }, lv: 1 }); emit('lineChange', { line: k, what: 'workflow', tier: L.tier, skill: L.skill, merged }); return true;
     },
     rsi() {
-      if (S.rsi.on) return false; const why = rsiWhy(); if (why) { toast('还不能上 RSI：' + why, 'info'); return false; } if (!spend(BAL.rsiCost, false)) return false;
+      if (S.rsi.on) return false; const why = rsiWhy(); if (why) { toast('还不能上 RSI：' + why, 'info'); return false; } if (!spend(upPrice(BAL.rsiCost), false)) return false;
       S.rsi.on = true; S.up.rsi = 1; S.rsi.version = rsiVersion(); const in4 = LINES.filter(k => S.lines[k].tier >= 3); for (const k of in4) { const L = S.lines[k]; L.tier = 4; L.job = null; L.cur = null; } syncUp();
       news('flash', '内部 · 仅限内部', '内部 RSI（递归自我改进）' + S.rsi.version + ' 上线。' + in4.map(k => LINE_NAME[k]).join('、') + '的工作流开始自己改自己' + (in4.length < LINES.length ? '，剩下的线升到工作流后自动并入' : '') + '。本消息仅限内部，董事会还不知道。安全团队只有实习生，而实习生已经被优化了。');
       toast('内部 RSI ' + S.rsi.version + ' 上线。它开始自己改自己。', 'good'); log('上线内部 RSI，' + in4.map(k => LINE_NAME[k]).join('、') + '交给它自己改自己');
