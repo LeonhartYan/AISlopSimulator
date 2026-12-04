@@ -11034,7 +11034,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   // 生成类开销受每分钟限速约束；买升级不受
   function spend(n, gen, quiet) {
     if (S.token < n) { if (!quiet) { toast('Token 不够。', 'bad'); emit('broke'); } return false; }
-    if (gen) { if (rateUsed() + n > S.rateCap) { if (!quiet) { toast('服务器繁忙，请稍后再试。', 'bad'); emit('busy'); } return false; } S.rateLog.push([S.t, n]); }
+    if (gen) { if (rateUsed() + n > S.rateCap) { if (!quiet) { toast('服务器繁忙，请稍后再试。（请升级套餐）', 'bad'); emit('busy'); } return false; } S.rateLog.push([S.t, n]); }
     S.token -= n; S.spent += n; emit('spend', { n }); return true;
   }
   // acc(线)：这条线现在发的那个平台上的号。twMode：图文线现在按哪套规矩，1 大绿书（管得严）/ 0 大绿书自己当甲方的那一单（不管）/ 2 大家号（管得松）
@@ -17218,6 +17218,10 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       const q = s => P.el.querySelector(s);
       Q = { who: q('.rl-sub b'), txt: q('.rl-sub span'), sub: q('.rl-sub'), bar: q('.rl-prog i'), cam: q('.rl-cam'), t1: q('.rl-t1'), cm: q('.rl-cm'), in: q('.rl-in') };
       const cb = q('.rl-cmb'); if (cb) cb.addEventListener('click', e => { e.stopPropagation(); P.comments(Q.cm.hidden); });
+      // 标题字体是按字分片下载的：有的字（如“壁咚”）那一片晚到，Chrome 不会重画渐变填字（background-clip:text），只剩一团描边。没下完就等这几个字到了，把标题整块重画一遍
+      const tt = q('.rl-title'), FF = '900 40px "Noto Serif SC"';
+      if (tt && doc.fonts && doc.fonts.load) { const txt = tt.textContent; let ready = true; try { ready = doc.fonts.check(FF, txt); } catch (e) { /* 查不了就当好了 */ }
+        if (!ready) doc.fonts.load(FF, txt).then(() => { if (!P.dead && tt.isConnected) tt.outerHTML = tt.outerHTML; }).catch(() => { /* 字体下不来就算了 */ }); }
       if (opt.onRender) opt.onRender();
     }
     function show(i) {
@@ -18686,7 +18690,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
         out.push({ t: one(['想明白了！', '逻辑闭环了！']) + '小克受到 ' + r.d + ' 点伤害！' + cutFoe(r), me: 'cast', foe: 'panic', fx: 'meAtk', big: true, pop: ['foe', -r.d, r.cut ? 'cut' : 'big'], snap: snap() });
       } else if (i === 1) {
         const again = B.lastMe === 1, r = hitFoe(rr(BAL.busy)); if (!again) B.skip = true;
-        out.push({ t: head + '「服务器繁忙，请稍后再试。」', me: 'cast', foe: 'surprise', call: ['me', SK[1].name] });
+        out.push({ t: head + '「服务器繁忙，请稍后再试。（请升级套餐）」', me: 'cast', foe: 'surprise', call: ['me', SK[1].name] });
         out.push(again ? { t: '小克学乖了，这次错峰挤了进来！\n不过还是等掉了 ' + r.d + ' 点血。' + cutFoe(r), me: 'idle', foe: 'smirk', fx: 'foeHit', pop: ['foe', -r.d, r.cut ? 'cut' : ''], snap: snap() }
           : { t: '小克对着转圈的图标干等，掉了 ' + r.d + ' 点血，\n下一回合动不了！' + cutFoe(r), me: 'idle', foe: 'speechless', fx: 'foeHit', pop: ['foe', -r.d, r.cut ? 'cut' : ''], snap: snap() });
       } else if (i === 2) {
