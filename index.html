@@ -21028,7 +21028,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
      写  Core.paused：教程气泡（主线、情境讲解、“现在该干嘛？”）开着的时候按住，关掉就放开；只放自己按下去的那一次，别人按的不碰（见 holdTick）；
          为了让“图文机”那几步的高亮有东西可指，会替玩家点一下底栏的 #stSlot
      DOM 挂在 body 下的四个元素：.xk-pet（小克本体）、.xk-bub（气泡）、.xk-spot（高亮框）、.xk-menu（菜单），类名都带 xk- 前缀
-   翻页：气泡不自己翻页；教程气泡不自己消失，不算教程的单页气泡（闲聊、实时提示等）字出完 10 秒后自己收掉。玩家的三种动作等价：鼠标左键、空格、气泡上的按钮；字还在往外出时第一下是把这一句显示完，第二下才是下一句 / 关掉。
+   翻页：气泡不自己翻页；教程气泡不自己消失，不算教程的单页气泡（闲聊、实时提示等）字出完 7 秒后自己收掉。玩家的三种动作等价：鼠标左键、空格、气泡上的按钮；字还在往外出时第一下是把这一句显示完，第二下才是下一句 / 关掉。
          教程气泡开着时游戏暂停、别的操作锁住、选框以外压暗，点屏幕任何地方都算“下一句”（要玩家动手的那几步除外：拉杆、发布、盖章、写简介）；
          别的气泡（闲聊、摸头、待机、实时提示）不暂停不锁：点气泡或它的 × 关，空格也关。
    键盘：自己的按钮不接收焦点。有气泡显示着的时候空格归气泡（这一下不再传给游戏）；没有气泡时空格 / 回车 / 数字键都是游戏的。
@@ -21702,14 +21702,14 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       typeT = setInterval(() => { i = Math.min(chars.length, i + step); tOn.textContent = chars.slice(0, i).join(''); tOff.textContent = chars.slice(i).join(''); if (i >= chars.length) finishTyping(); }, 30);
     }
     /* 气泡不自己翻页；教程气泡也不自己消失：只有玩家的动作（左键 / 空格 / 气泡上的按钮）能让它往下走，见 advance。
-       不算教程的单页气泡（闲聊、摸头、待机嘟囔、实时提示）字出完 10 秒后自己收掉。
+       不算教程的单页气泡（闲聊、摸头、待机嘟囔、实时提示）字出完 7 秒后自己收掉。
        另一个例外是“无人值守”：测试脚本调了 debug.releaseHold()（机器人跑局）之后没有人在点，单页的气泡按老办法过一会儿自己收掉，免得第一条把后面的全堵住。
        玩家真实点一下、或者 debug.allowHold()，就退出这个状态；正常玩的时候这个定时器从来不会被装上。 */
     function armAuto() {
       clearTimeout(autoT); autoT = 0; if (!cur) return; const c = cur, p = pageOf(c);
-      // 不重要的（闲聊、摸头、待机嘟囔、实时提示，即不算教程的单页气泡）：字出完 10 秒后自己收掉（用户 2026-12-04 要求）
+      // 不重要的（闲聊、摸头、待机嘟囔、实时提示，即不算教程的单页气泡）：字出完 7 秒后自己收掉（用户 2026-12-04 要求；原来 10 秒）
       // 情境讲解（tip）：不暂停、不压暗，只画高亮框；每一页字出完 5 秒后自己往下走，最后一页走完就收掉（用户 2026-12-04 要求）
-      if (!unattended) { if (c.kind === 'tip') autoT = setTimeout(() => { if (cur === c && !typing) nextPage(false); }, 5000); else if (!isTeach(c) && c.pages.length <= 1 && !(p && p.wait)) autoT = setTimeout(() => { if (cur === c && !typing) closeBubble(); }, 10000); return; }
+      if (!unattended) { if (c.kind === 'tip') autoT = setTimeout(() => { if (cur === c && !typing) nextPage(false); }, 5000); else if (!isTeach(c) && c.pages.length <= 1 && !(p && p.wait)) autoT = setTimeout(() => { if (cur === c && !typing) closeBubble(); }, 7000); return; }
       if (c.kind === 'guide' || c.pages.length > 1 || p.wait) return;
       const len = (tOn.textContent + tOff.textContent).length, tip = c.kind === 'tip';
       autoT = setTimeout(() => { if (unattended && cur === c) closeBubble(); }, clamp(2600 + len * 95, tip ? 7000 : 4500, tip ? 16000 : 11000));
