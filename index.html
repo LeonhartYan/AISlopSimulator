@@ -20497,7 +20497,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const TIP_OK = {
       settle1: () => vis($('ovSet')), final: () => vis($('ovSet')), endWin: () => vis($('ovEnd')), endLose: () => vis($('ovEnd')), taskDeal: () => vis($('ovIntro')) && !S().started,
       shop: () => vis($('shop')), ops: () => vis($('ops')), cards: () => S().D.cards.length > 0 && station() === 'gacha', patch: () => !!S().D.needPatch, report: () => S().D.wait > 0,
-      tired: () => station() === 'gacha' && (S().epThisPeriod || 0) >= 1 && S().D.step === 0 && !S().D.cards.length, settleMini: () => !vis($('ovEnd')), wageRow: () => !vis($('ovEnd')),
+      tired: () => station() === 'gacha' && (S().epThisPeriod || 0) >= 1 && S().D.step === 0 && !S().D.cards.length, wageRow: () => !vis($('ovEnd')),
       afford: () => running(), milestone: () => !S().done && !S().failed, last: () => S().period === M().deadline && !S().done && !S().failed,
       hire1: () => running(), distillReady: () => running(), rsiReady: () => running(), joinCan: () => running(), autoOffTip: () => running(),
     };
@@ -20768,7 +20768,6 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
     const TIPS = {
       // —— 结算 ——
       settle1: () => ({ target: () => [ledRow('净收入') || $('led')].filter(Boolean), face: 'happy', text: '这是小票。这一期赚了多少，看这一行。' }),
-      settleMini: () => ({ target: ['#mini .mini-rc', '#pTok'], face: 'happy', text: '以后的小票缩在顶上，点它能展开。' }),
       wageRow: () => ({ target: () => [ledRow('实习生工资') || doc.querySelector('#mini .mini-rc')].filter(Boolean), face: 'guilty', text: '小票上多了一行“实习生工资”，是从收入里扣的。' }),
       final: () => ({ target: () => [ledRow('甲方尾款') || $('led')].filter(Boolean), face: 'happy', text: '任务完成，甲方把尾款打来啦！' }),
       milestone: () => ({ target: ['#price'], face: 'happy', text: '过了一个整十，甲方打来一笔进度款！' }),
@@ -20971,7 +20970,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
           flat.push(+d.dIdx || 0); if (flat.length > 4) flat.shift();
           later(650, () => {
             const s3 = S(); if (!s3 || s3.failed || vis($('ovEnd'))) return;   // 最后一期结算完直接出结束页：不讲小票了
-            if (vis($('ovSet'))) { if (fireTip('settle1', d)) return; } else if (fireTip('settleMini', d)) return;
+            if (vis($('ovSet'))) { if (fireTip('settle1', d)) return; }   /* 小票缩到顶上以后不再专门讲一句 */
             if (wage > 0 && fireTip('wageRow', d)) return;
             const n = flat.length;   // 下面四种点评，各自一单只说一次
             if (n >= 2 && flat[n - 1] < 1 && flat[n - 2] < 1 && s3.index < 199 && hint('flat2', { delay: 500 })) return;
@@ -21312,6 +21311,7 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
       // 把一份解开的内容交给播放器。first：刚解锁（置顶）；不然是下次打开页面认回来（回到上次的位置）
       function install(id, man, first) {
         open.set(id, man);
+        try { window.SlopGiftName = String(man.name || ''); window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ }   // 顶上的“欢迎，XXX”用这个称呼（mods/hello.js）
         const list = man.tracks.map(t => { let p = null; return { id: 'g-' + t.h, title: t.title, by: t.by, dur: t.dur, excl: !!t.excl, owner: id, load: () => p || (p = blobUrl(t).catch(e => { p = null; throw e; })) }; });
         api.addGift(list, { top: !!first });
         for (const t of man.tracks) if (t.cover) blobUrl(t.cover).then(u => api.giftImg('g-' + t.h, u), () => {});
@@ -21412,9 +21412,77 @@ body .dm.sys,body.lite .dm.sys{font-family:var(--f-b);font-weight:800;letter-spa
         index: () => loadIndex().then(i => i && { iter: i.iter, n: i.ids.length }),
         close: play => { if (ov) (play ? ov.querySelector('.gf-go') : ov.querySelector('.gf-later')).click(); },
         // 忘掉这个浏览器里解锁过的（测试用）：曲目从播放器里拿走，下次要重新填口令
-        forget() { keep([]); open.clear(); tried.clear(); const n = api.dropGift(); showPublic(); return n; },
+        forget() { keep([]); open.clear(); tried.clear(); window.SlopGiftName = ''; try { window.dispatchEvent(new Event('slopgift:name')); } catch (e) { /* 老浏览器 */ } const n = api.dropGift(); showPublic(); return n; },
         public: () => loadPublic().then(l => l.length),
       };
+    },
+  };
+  window.SlopMods.register(MOD);
+})();
+
+</script>
+<script>
+/* ===== mods/hello.js ===== */
+/* 附加模块：顶上 TOKEN 牌子正下方的一行“欢迎，XXX”（动漫字体）。
+   名字从哪来：
+     解锁过专属 BGM 的 → 口令里的称呼（gift.js 解开时放进 window.SlopGiftName，并在 window 上派发 'slopgift:name'）；
+     没有的话 → 合同上“乙方落款”写的那句（Core.S.studio，太长截成 14 个字）；两个都没有就不显示。
+   什么时候显示：盖章开工以后，而且是沉浸式界面（body.lite：TOKEN 底下是空的舞台）。工作台界面那里是通知条，不显示。
+   只读不写游戏状态。 */
+(function () {
+  'use strict';
+  const CSS = `
+.hello{position:fixed;z-index:29;pointer-events:none;padding:2px 8px 6px 4px;font-family:var(--f-k);font-size:clamp(18px,1.7vw,28px);line-height:1.15;color:var(--yellow);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis;transform:rotate(-3deg);transform-origin:left center;animation:helloIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.hello[hidden]{display:none}
+.hello b{font-weight:400;color:#fff}
+@keyframes helloIn{from{opacity:0;transform:rotate(-3deg) translateY(-8px) scale(.85)}to{opacity:1;transform:rotate(-3deg)}}
+@media (max-width:760px){.hello{font-size:19px;-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink);max-width:70vw}}
+.hello.hello-side{font-size:14px;-webkit-text-stroke:4px var(--ink);text-shadow:0 2px 0 var(--ink);white-space:normal;line-height:1.2;padding:1px 4px 4px 2px}
+.hello.hello-side b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.hello{animation:none}}
+`;
+  const MOD = {
+    id: 'hello',
+    init(ctx) {
+      const Core = ctx.Core, doc = document, $ = id => doc.getElementById(id);
+      window.SlopMods.css('hello', CSS);
+      const el = doc.createElement('div'); el.className = 'hello'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
+      const nm = doc.createElement('b'); el.append('欢迎，', nm); ($('game') || doc.body).appendChild(el);
+      let shown = '';
+
+      const name = () => {
+        const g = String(window.SlopGiftName || '').trim(); if (g) return g;
+        const s = String((Core.S && Core.S.studio) || '').trim(); return s.length > 14 ? s.slice(0, 14) + '…' : s;
+      };
+      function place() {
+        const tok = $('pTok'); if (!tok) return false; const r = tok.getBoundingClientRect(); if (!r.width || !r.height) return false;
+        let bot = r.bottom; const per = $('pPer'); if (per) { const q = per.getBoundingClientRect(); if (q.height && q.top < r.bottom) bot = Math.max(bot, q.bottom); }   // 和账期那块并排的话，取两块里低的那条边
+        const top = Math.round(bot + 8), h = el.offsetHeight || 40; let maxW = innerWidth * (innerWidth <= 760 ? 0.7 : 0.44);
+        const pr = $('price'); if (pr) { const q = pr.getBoundingClientRect(); if (q.width && q.left > r.left + 40 && q.top < top + h && q.bottom > top) maxW = Math.min(maxW, q.left - r.left - 12); }   // 和中间的指数牌同一高度：写到牌子左边为止，长了就省略
+        const box = { l: r.left, r: r.left + 200, t: top, b: top + h }, hit = id => { const e = $(id); if (!e) return false; const q = e.getBoundingClientRect(); return q.width > 0 && q.left < box.r && q.right > box.l && q.top < box.b && q.bottom > box.t; };
+        if (!hit('pHp') && !hit('noteBar') && !(pr && hit('price') && maxW < 120)) { el.classList.remove('hello-side'); el.style.left = Math.round(r.left) + 'px'; el.style.top = top + 'px'; el.style.maxWidth = Math.round(Math.max(120, maxW)) + 'px'; return true; }
+        /* 手机竖屏：TOKEN 底下紧跟着账号条，没空地方。改放在账期右边、菜单按钮左边那块空当里，分两行写 */
+        const side = per && per.getBoundingClientRect().height ? per.getBoundingClientRect() : r, menu = $('btnTools'), mr = menu && menu.getBoundingClientRect().width ? menu.getBoundingClientRect().left : innerWidth - 8, w = mr - side.right - 16;
+        if (w < 64) return false; el.classList.add('hello-side'); el.style.left = Math.round(side.right + 8) + 'px'; el.style.top = Math.round(r.top + 2) + 'px'; el.style.maxWidth = Math.round(w) + 'px'; return true;
+      }
+      function draw() {
+        const n = name(), on = !!n && !!(Core.S && Core.S.started) && doc.body.classList.contains('lite');
+        if (!on) { el.hidden = true; shown = ''; return; }
+        if (n !== nm.textContent) nm.textContent = n;
+        if (!place()) { el.hidden = true; return; }
+        if (el.hidden || shown !== n) { el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }   // 第一次出现、名字换了：重新弹一下
+        shown = n;
+      }
+      const soon = () => requestAnimationFrame(draw);
+
+      Core.on('*', type => { if (type === 'start' || type === 'reset' || type === 'load') soon(); });
+      window.addEventListener('slopgift:name', soon);
+      window.addEventListener('resize', soon);
+      doc.addEventListener('slop:mode', soon); doc.addEventListener('slop:nav', soon);
+      if (window.ResizeObserver) { const top = doc.querySelector('.top'); if (top) new ResizeObserver(soon).observe(top); }
+      setInterval(() => { if (!el.hidden || (Core.S && Core.S.started)) draw(); }, 1500);   // 兜底：界面切换、牌子换行之类没有事件的变化
+      draw();
+      MOD.debug = { draw, name, state: () => ({ hidden: el.hidden, text: el.textContent, left: el.style.left, top: el.style.top }) };
     },
   };
   window.SlopMods.register(MOD);
