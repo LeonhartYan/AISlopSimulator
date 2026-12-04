@@ -11151,7 +11151,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     // 爆款词库（升级 lex 的等级 0–3）：每级往三个转轮的随机池里加任务文件 lexWords 里的煽动词（不换掉原来的词；每个转轮一级 2 个、二级 4 个、三级全部）。
     // 标题里有煽动词：有平台管的单，亲手发的直接按个数抽封号 hotBan[个数]（非线性）；所有单监管关注 +hotReg × 个数。产线最多发 1 个、不封号
     // 2026-12-04：hotBan 由 [0, 0.04, 0.22, 0.75] 大幅调低——三个标红还是高风险，但值得搏一把。
-    // 升级“谐音变体”（cloak 等级 1–3）再把这个概率乘 (1 - cloakCut[等级])。封号（图文平台，不管什么原因）让监管关注 +banReg
+    // 升级“谐音变体”（cloak 等级 1–3）再把这个概率乘 (1 - cloakCut[等级])。封号、搜索站除名、短剧下架复审（不管什么原因）都让监管关注 +banReg
     lexSwap: [[0, 0, 0], [2, 2, 2], [4, 4, 4], [99, 99, 99]], hotBan: [0, 0.01, 0.05, 0.3], hotReg: 0.12, cloakCut: [0, 0.35, 0.55, 0.7], banReg: 5,
     // 短剧情节的品级轮换（规则见 plotTier 上面）：hit 拍一集加多少腻味；keep 每拍一集所有情节的腻味留下几成；每 trendEvery 集出一个风口，最多挂 trendLen 集
     plotFat: { hit: 1.5, keep: 0.9, trendEvery: 5, trendLen: 5 },
@@ -11371,6 +11371,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
   function banPlat(k, reason) {
     if (PLATS[k]) return asPlat(k, () => banPlat(PLATS[k].line, reason));          // 给的是平台 id：封这个平台上的号，不管这条线现在发哪儿
     if (k === 'tw') return ban(reason); const a = acc(k), P = PLAT[k]; a.bans++; a.hp = 100;
+    S.reg = clamp(S.reg + BAL.banReg * M.reg * regMul(), 0, 100);   // 2026-12-04：除名、下架复审和封号一样进监管的账（法务公关照样打折）
     if (k === 'blog') { a.cool = a.hold = S.t + BAL.blogCool; S.blogPts *= BAL.blogBanKeep;
       news('plat', platTag('blog', '站长通知'), P.name + '：你的站点因“' + reason + '”被移出索引。已收录的文章清退四成，' + BAL.blogCool + ' 秒内不再抓取新内容。申诉请提交原创证明。');
       news('npc', '工作室', '换了一个域名。旧站的文章原样搬过去，查重查到的是我们自己。'); log(P.name + '把站点除名了（第 ' + a.bans + ' 次）'); mark(P.name + '除名'); }
@@ -21259,6 +21260,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
     '.xk-btn{border:2.5px solid var(--ink,#1a1420);border-radius:9px;background:var(--yellow,#ffd23a);color:var(--ink,#1a1420);font:400 14px/1.25 var(--f-d,sans-serif);padding:3px 10px;box-shadow:0 3px 0 var(--ink,#1a1420);white-space:nowrap}',
     '.xk-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink,#1a1420)}',
     '.xk-btn.xk-ghost{background:#fff;color:var(--muted,#6a6074)}',
+    '.xk-btn.xk-skip{background:#fff}',   // 2026-12-04 用户要求：引导里“跳过”用白底，黄底只留给“下一步 / 开工！”
     '.xk-tail{position:absolute;width:14px;height:14px;background:#fff;border:3px solid var(--ink,#1a1420);border-right:0;border-bottom:0}',
     '.xk-bub[data-side=top] .xk-tail{top:-10px;left:var(--xk-t,30px);transform:rotate(45deg)}',
     '.xk-bub[data-side=bottom] .xk-tail{bottom:-10px;left:var(--xk-t,30px);transform:rotate(225deg)}',
@@ -21757,7 +21759,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       const multi = c.pages.length > 1, cnt = stepCount(c), lastPage = cnt[0] >= cnt[1];
       const how = '';   // “已暂停 · 点任意处继续”这类脚注 2026-12-04 去掉了：压暗和按钮已经说明了
       if (c.kind === 'guide') {
-        if (!p.noNext) btns.append(btn('xk-nx', nextText(p), () => advance('button')));
+        if (!p.noNext) { const t = nextText(p), b = btn('xk-nx', t, () => advance('button')); b.classList.toggle('xk-skip', t === '跳过'); btns.append(b); }
         btns.append(btn('xk-ghost', '跳过引导', () => finishGuide(true)));
         note.textContent = cnt[0] + '/' + cnt[1] + (p.note ? ' · ' + p.note : '');
       } else if (isTeach(c) || c.kind === 'tip') {   // 情境讲解、“现在该干嘛？”：一定有一个能关掉它的按钮。情境讲解会自己收，脚注写一声
@@ -22853,7 +22855,7 @@ body.lite.land .ctl .tw-tip{font-size:12px}
       if (guideShowing() && !pageOf(cur).ov && anyOverlay()) { susp = cur; cur = null; stopTimers(); typing = false; bub.hidden = true; spot.hidden = true; pet.classList.remove('xk-talk'); }
       if (susp && !cur && !queue.some(q => q.kind === 'tip') && (pageOf(susp).ov || !anyOverlay())) { if (s.done || s.failed || (!s.started && !pageOf(susp).ov)) { susp = null; } else { cur = susp; susp = null; render(); } }
       if (guideShowing()) { const p = pageOf(cur); if (p.auto && safe(p.auto)) nextPage(false); }
-      if (guideShowing()) { const b = btns.querySelector('.xk-nx'), t = nextText(pageOf(cur)); if (b && b.textContent !== t) b.textContent = t; }   // 写了简介：“跳过”变回“下一步”
+      if (guideShowing()) { const b = btns.querySelector('.xk-nx'), t = nextText(pageOf(cur)); if (b && b.textContent !== t) { b.textContent = t; b.classList.toggle('xk-skip', t === '跳过'); } }   // 写了简介：“跳过”变回“下一步”
       // 多页讲解的目标整个没了（抽屉关了、小票关了）：这一条就讲到这儿
       if (cur && cur.kind === 'tip' && cur.pages.length > 1 && !typing) { const id = cur.id; if ((id === 'shop' && !vis($('shop'))) || (id === 'ops' && !vis($('ops'))) || ((id === 'settle1' || id === 'final') && !vis($('ovSet')))) closeBubble(); }
       if (!guideShowing()) { if (vis($('shop'))) fireTip('shop', null, 250); if (vis($('ops'))) fireTip('ops', null, 250); }
